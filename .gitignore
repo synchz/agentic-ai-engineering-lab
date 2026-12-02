@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data
+*.db
+*.sqlite3
+checkpoints/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local tool config
+.claude/
