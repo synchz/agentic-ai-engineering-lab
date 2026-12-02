@@ -1,6 +1,8 @@
 # agentic-ai-engineering-lab
 
-A cumulative engineering lab for building agentic AI systems in Python. Each week adds runnable code, synthetic fixtures, tests, a short README and an honestly labelled result. Weekly git tags `week-01` to `week-24` let a reader reproduce earlier snapshots. All data is synthetic.
+A hands-on engineering lab for building production-oriented LLM applications, RAG systems, AI agents, MCP integrations, evaluation frameworks and reliable AI infrastructure.
+
+Each week will add runnable code, synthetic fixtures, tests, a short README and an honestly labelled result. As each week is completed, a Git tag from week-01 to week-24 will allow a reader to reproduce earlier snapshots. All data is synthetic.
 
 ## Status
 
@@ -19,6 +21,8 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest -q
 ```
+
+The default pytest run excludes tests marked `live`. To opt in to those tests, run `uv run pytest -m live`.
 
 Once a week is delivered, its demo runs with `uv run python -m labs.weekNN.demo`.
 
@@ -49,7 +53,7 @@ Work lands through a focused PR into `main` with CI passing.
 
 ## Principles
 
-- A deterministic fake provider is the default.
+- A deterministic fake provider will be the default when provider integrations are introduced.
 - No paid API calls in tests or CI.
 - Live runs are opt-in and documented.
 - No secrets in the repo.

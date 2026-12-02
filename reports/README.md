@@ -9,4 +9,10 @@ Every results file records:
 - the environment (OS, Python version, uv version)
 - the real outcomes, as observed
 
-Label each result explicitly as one of: not run, mock, estimated, local or live.
+Label each result along these three dimensions:
+
+- Execution status: not run, or executed
+- Data source: synthetic, mock, live, or n/a
+- Execution environment: local, CI, or n/a
+
+If a figure is an estimate rather than a measured value, mark it as estimated separately from those labels.

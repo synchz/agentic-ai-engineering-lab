@@ -1,4 +1,5 @@
 import importlib
+import importlib.metadata
 import re
 import sys
 
@@ -8,7 +9,8 @@ def test_package_exposes_version():
     version = package.__version__
     assert isinstance(version, str)
     assert version
-    assert re.match(r"^\d+\.\d+\.\d+$", version)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+    assert version == importlib.metadata.version("agentic-ai-engineering-lab")
 
 
 def test_labs_package_imports():
