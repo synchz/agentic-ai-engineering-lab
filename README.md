@@ -6,7 +6,11 @@ Each week will add runnable code, synthetic fixtures, tests, a short README and 
 
 ## Status
 
-Week 01 is in review: a typed Python transaction lab with validated immutable records, exact `Decimal` money, strict CSV import with per-row errors, and simulated async lookups with timeouts and clean cancellation. Run it with `uv run python -m labs.week01.demo`. See [labs/week01/README.md](labs/week01/README.md) and the [weekly index](docs/weekly-index.md).
+Week 01 delivers a typed Python transaction lab with validated immutable records, exact `Decimal` money, strict CSV import with per-row errors, and simulated async lookups with timeouts and clean cancellation. Run it with `uv run python -m labs.week01.demo`. See [labs/week01/README.md](labs/week01/README.md).
+
+Week 02 builds on it with a typed local FastAPI service: strict request models, one error envelope for every failure, all or nothing SQLite imports with idempotent retries, and an HTTPX merchant client with timeouts and capped retries. Run it with `uv run python -m labs.week02.demo`. See [labs/week02/README.md](labs/week02/README.md).
+
+Both weeks are in review. Progress is tracked in the [weekly index](docs/weekly-index.md).
 
 ## Requirements
 
