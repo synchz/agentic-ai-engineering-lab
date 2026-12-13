@@ -1,0 +1,13 @@
+transaction_id,account_id,posted_date,amount,currency,merchant,reference
+txn-0001,acct-demo-1001,2026-12-01,2500.00,GBP,Example Payroll,salary-dec
+txn-0002,acct-demo-1001,2026-12-02,-42.15,GBP,Corner Grocer,
+txn-0003,acct-demo-1001,2026-12-03,-19.99,GBP,Sample Books,order-118
+txn-0004,acct-demo-1001,2026-12-05,19.99,GBP,Sample Books,refund-118
+txn-0005,acct-demo-2002,2026-12-04,0.10,EUR,Cafe Demo,
+txn-0006,acct-demo-2002,2026-12-04,0.20,EUR,Cafe Demo,
+txn-0003,acct-demo-1001,2026-12-06,-5.00,GBP,Sample Books,
+txn-0008,acct-demo-1001,2026-12-07,"1,250.00",GBP,Metro Transit,
+txn-0009,acct-demo-1001,2026-02-30,-8.40,GBP,Metro Transit,
+,acct-demo-1001,2026-12-08,-3.00,GBP,Corner Grocer,
+txn-0011,acct-demo-2002,2026-12-09,NaN,EUR,Cafe Demo,
+txn-0012,acct-demo-1001,2026-12-10,-60.00,GBP,Example Utilities,bill-dec
