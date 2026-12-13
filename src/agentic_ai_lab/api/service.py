@@ -10,7 +10,9 @@ from agentic_ai_lab.api.repository import (
     TransactionIdClashError,
     TransactionRepository,
 )
+from agentic_ai_lab.api.schemas import TRANSACTION_ID_MAX_LENGTH
 from agentic_ai_lab.foundations.csv_import import CsvImportError, RowError, parse_transactions_csv
+from agentic_ai_lab.foundations.models import Transaction
 
 logger = logging.getLogger(__name__)
 
@@ -57,14 +59,32 @@ class ImportOutcome:
     created: bool
 
 
+def canonical_text(csv_text: str) -> str:
+    """The text that is both fingerprinted and parsed: no byte order mark, LF line endings.
+
+    Line endings inside quoted fields are normalised too, so a stored value always matches
+    the fingerprint it was stored under.
+    """
+    return csv_text.removeprefix("﻿").replace("\r\n", "\n").replace("\r", "\n")
+
+
 def canonical_payload(csv_text: str) -> bytes:
-    """Canonical form used for the fingerprint: no byte order mark, LF line endings, UTF-8."""
-    text = csv_text.removeprefix("﻿").replace("\r\n", "\n").replace("\r", "\n")
-    return text.encode("utf-8")
+    """Canonical form used for the fingerprint: canonical_text encoded as UTF-8."""
+    return canonical_text(csv_text).encode("utf-8")
 
 
 def fingerprint(csv_text: str) -> str:
     return hashlib.sha256(canonical_payload(csv_text)).hexdigest()
+
+
+def _lookup_limit_errors(records: tuple[Transaction, ...]) -> tuple[RowError, ...]:
+    """Reject ids that GET /transactions/{transaction_id} could never look up."""
+    reason = f"must be at most {TRANSACTION_ID_MAX_LENGTH} characters"
+    return tuple(
+        RowError(record.source_row, "transaction_id", reason)
+        for record in records
+        if len(record.transaction_id) > TRANSACTION_ID_MAX_LENGTH
+    )
 
 
 class ImportService:
@@ -82,19 +102,23 @@ class ImportService:
             logger.info("import %s rejected: payload too large", import_id)
             raise PayloadTooLargeError(self._max_csv_bytes)
 
-        digest = fingerprint(csv_text)
+        text = canonical_text(csv_text)
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
         existing = self._repository.get_import(import_id)
         if existing is not None:
             return self._replay(existing, digest)
 
         try:
-            result = parse_transactions_csv(csv_text)
+            result = parse_transactions_csv(text)
         except CsvImportError as error:
             logger.info("import %s rejected: invalid CSV", import_id)
             raise InvalidCsvError(str(error)) from None
-        if result.errors:
-            logger.info("import %s rejected: %d invalid rows", import_id, len(result.errors))
-            raise InvalidRowsError(result.errors)
+        errors = sorted(
+            (*result.errors, *_lookup_limit_errors(result.records)), key=lambda e: e.row
+        )
+        if errors:
+            logger.info("import %s rejected: %d invalid rows", import_id, len(errors))
+            raise InvalidRowsError(tuple(errors))
         if not result.records:
             logger.info("import %s rejected: no rows", import_id)
             raise EmptyImportError()

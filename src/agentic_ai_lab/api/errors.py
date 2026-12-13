@@ -139,7 +139,15 @@ async def _handle_http(request: Request, error: Exception) -> JSONResponse:
     return error_response(error.status_code, code, str(error.detail), headers=error.headers)
 
 
+async def _handle_unexpected(request: Request, error: Exception) -> JSONResponse:
+    # Only the type name is logged. The message could hold request data.
+    logger.error("unexpected error: %s", type(error).__name__)
+    return error_response(500, "internal_error", "the request could not be completed")
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    # Starlette runs the Exception handler outermost, after every specific handler.
+    app.add_exception_handler(Exception, _handle_unexpected)
     app.add_exception_handler(ApiError, _handle_api_error)
     app.add_exception_handler(ImportRejectedError, _handle_import_rejected)
     app.add_exception_handler(UpstreamError, _handle_upstream)

@@ -15,6 +15,7 @@ from week02_support import AUTH, TEST_KEY, csv_row, csv_text, make_settings
 from agentic_ai_lab.api.main import create_app
 from agentic_ai_lab.api.repository import RepositoryError, StoredImport
 from agentic_ai_lab.api.routes import REPLAY_HEADER, get_repository
+from agentic_ai_lab.api.schemas import TRANSACTION_ID_MAX_LENGTH
 from agentic_ai_lab.api.settings import Settings, SettingsError
 from agentic_ai_lab.foundations.models import Transaction
 
@@ -121,6 +122,24 @@ def test_retry_with_crlf_line_endings_is_identical(client: TestClient) -> None:
     assert post_import(client, "imp-1", VALID.replace("\n", "\r\n")).status_code == 200
 
 
+def test_line_endings_inside_quoted_field_are_stored_as_fingerprinted(
+    client: TestClient,
+) -> None:
+    def quoted(newline: str) -> str:
+        row = f'txn-1,acct-demo-1,2026-12-01,10.50,GBP,"Corner{newline}Grocer",'
+        return csv_text(row)
+
+    first = post_import(client, "imp-1", quoted("\r\n"))
+    assert first.status_code == 201
+    stored = client.get("/transactions/txn-1").json()["data"]["merchant"]
+    assert stored == "Corner\nGrocer"
+
+    # Same fingerprint, so this is a replay, and the stored value matches what it sends.
+    replay = post_import(client, "imp-1", quoted("\n"))
+    assert replay.status_code == 200
+    assert replay.json() == first.json()
+
+
 def test_same_import_id_different_payload_conflicts(client: TestClient, tmp_path: Path) -> None:
     assert post_import(client, "imp-1", VALID).status_code == 201
     changed = csv_text(csv_row("txn-1", "10.51"), csv_row("txn-2", "-3.25"))
@@ -210,6 +229,25 @@ def test_oversized_payload_413(make_client: ClientFactory, tmp_path: Path) -> No
     assert count_rows(tmp_path / "lab.sqlite3", "transactions") == 0
 
 
+def test_transaction_id_over_lookup_limit_rejected_at_import(
+    client: TestClient, tmp_path: Path
+) -> None:
+    longest = "t" * TRANSACTION_ID_MAX_LENGTH
+    too_long = "t" * (TRANSACTION_ID_MAX_LENGTH + 1)
+    text = csv_text(csv_row("txn-1"), csv_row(too_long), csv_row("txn-3", amount="x"))
+    response = post_import(client, "imp-1", text)
+    body = assert_error(response, 422, "invalid_rows")
+    assert [(d["row"], d["field"]) for d in body["error"]["details"]] == [
+        (2, "transaction_id"),
+        (3, "amount"),
+    ]
+    assert too_long not in response.text
+    assert count_rows(tmp_path / "lab.sqlite3", "transactions") == 0
+
+    assert post_import(client, "imp-2", csv_text(csv_row(longest))).status_code == 201
+    assert client.get(f"/transactions/{longest}").status_code == 200
+
+
 def test_missing_transaction_404(client: TestClient) -> None:
     assert_error(client.get("/transactions/txn-404"), 404, "transaction_not_found")
 
@@ -239,6 +277,28 @@ def test_storage_failure_uses_error_envelope(client: TestClient) -> None:
     client.app.dependency_overrides[get_repository] = FailingRepository  # type: ignore[attr-defined]
     response = post_import(client, "imp-1", VALID)
     assert_error(response, 500, "storage_error")
+
+
+class ExplodingRepository(FailingRepository):
+    """Repository that fails with an error no handler knows about."""
+
+    def get_transaction(self, transaction_id: str) -> None:
+        raise RuntimeError("unexpected failure for acct-demo-1")
+
+
+def test_unexpected_error_uses_generic_error_envelope(tmp_path: Path) -> None:
+    app = create_app(make_settings(tmp_path))
+    app.dependency_overrides[get_repository] = ExplodingRepository
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.get("/transactions/txn-1")
+    body = assert_error(response, 500, "internal_error")
+    assert body["error"] == {
+        "code": "internal_error",
+        "message": "the request could not be completed",
+        "details": [],
+    }
+    assert "acct-demo-1" not in response.text
+    assert "RuntimeError" not in response.text
 
 
 # API key

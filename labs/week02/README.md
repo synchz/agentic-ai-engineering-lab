@@ -104,18 +104,23 @@ optional `field` and a `reason`. Rejected values are never echoed back.
 | `unauthorized` | 401 | Missing or wrong `X-API-Key` |
 | `api_key_not_configured` | 503 | `LAB_API_KEY` is unset, so protected endpoints are disabled |
 | `transaction_not_found`, `merchant_not_found`, `not_found` | 404 | Unknown transaction, merchant or route |
-| `upstream_bad_response` | 502 | The merchant service answered with an unexpected status or body |
-| `upstream_unavailable` | 503 | Connect errors, 502 or 503 on every attempt |
+| `upstream_bad_response` | 502 | The merchant service answered with an unexpected status or a body that cannot be read |
+| `upstream_unavailable` | 503 | Connect errors, 502 or 503 on every attempt, or any other transport error such as a dropped connection |
 | `upstream_timeout` | 504 | The merchant service did not connect or answer in time |
 | `storage_error` | 500 | The database failed. Nothing was written |
+| `internal_error` | 500 | Any other unexpected failure. The body never contains exception details |
 
 ## Design notes
 
 - Oversized payloads return 413, because the request is well formed but too big to accept.
   The limit applies to the UTF-8 size of `csv_text`.
 - The fingerprint is the sha256 of the canonical payload: `csv_text` without a leading byte
-  order mark, with CRLF and CR line endings turned into LF, encoded as UTF-8. A retry that
-  only changes line endings is still an identical retry.
+  order mark, with CRLF and CR line endings turned into LF, encoded as UTF-8. The same
+  normalised text is what gets parsed and stored, including line breaks inside quoted fields,
+  so a stored value always matches its fingerprint. A retry that only changes line endings is
+  still an identical retry.
+- A `transaction_id` longer than 128 characters is rejected at import as an invalid row,
+  because `GET /transactions/{transaction_id}` accepts at most 128 characters.
 - A repeated `import_id` with the same fingerprint returns 200, the stored body and the
   header `Idempotent-Replayed: true`. A rejected import stores nothing, so its `import_id`
   can be used again.
@@ -130,7 +135,9 @@ optional `field` and a `reason`. Rejected values are never echoed back.
 - Logs record outcomes, ids and counts. They never contain CSV text, account ids or keys.
 - Merchant lookups retry only `GET` requests, only after a connect error or a 502 or 503,
   and stop after `upstream_max_attempts` (3 by default). Timeouts are reported as 504
-  without a retry.
+  without a retry. Other transport errors, such as a dropped connection or a protocol
+  error, are reported as 503 without a retry, because the request may have reached the
+  service.
 
 See [ADR 0002](../../docs/adr/0002-api-contracts-and-idempotency.md) for the reasoning,
 [the OpenAPI document](../../docs/openapi-week02.json) generated from the app, and

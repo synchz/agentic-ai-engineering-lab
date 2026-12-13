@@ -3,6 +3,9 @@
 Only idempotent GET requests are made. A request is retried only after a connect error or a
 502 or 503 response, up to max_attempts in total. Timeouts are not retried: a read timeout
 may mean the service is overloaded, and repeating the call would add more load.
+
+Other transport errors, such as a dropped connection or a protocol error, are reported as
+unavailable without a retry. A body that cannot be decoded is reported as a bad response.
 """
 
 import asyncio
@@ -87,6 +90,13 @@ class MerchantClient:
                 raise UpstreamTimeoutError("merchant service timed out") from None
             except httpx.ConnectError:
                 logger.warning("merchant service connect error on attempt %d", attempt)
+            except httpx.TransportError as error:
+                # The request may have reached the service, so it is not repeated.
+                logger.warning("merchant service %s on attempt %d", type(error).__name__, attempt)
+                raise UpstreamUnavailableError(attempt) from None
+            except httpx.RequestError as error:
+                logger.warning("merchant service %s on attempt %d", type(error).__name__, attempt)
+                raise UpstreamBadResponseError("response could not be read") from None
             else:
                 if response.status_code not in RETRYABLE_STATUS_CODES:
                     return _parse(response)

@@ -98,6 +98,30 @@ def test_timeout_is_not_retried(timeout: Exception) -> None:
     assert len(recorder.requests) == 1
 
 
+@pytest.mark.parametrize(
+    "failure",
+    [
+        httpx.ReadError("reset"),
+        httpx.WriteError("broken pipe"),
+        httpx.RemoteProtocolError("server disconnected"),
+        httpx.ProxyError("proxy refused"),
+    ],
+)
+def test_other_transport_error_is_unavailable_and_not_retried(failure: Exception) -> None:
+    recorder = Recorder(failure, ok())
+    with pytest.raises(UpstreamUnavailableError) as raised:
+        lookup(recorder)
+    assert len(recorder.requests) == 1
+    assert raised.value.attempts == 1
+
+
+def test_decoding_error_is_bad_response() -> None:
+    recorder = Recorder(httpx.DecodingError("bad gzip"), ok())
+    with pytest.raises(UpstreamBadResponseError):
+        lookup(recorder)
+    assert len(recorder.requests) == 1
+
+
 @pytest.mark.parametrize("status", [400, 500, 504])
 def test_other_status_not_retried(status: int) -> None:
     recorder = Recorder(httpx.Response(status), ok())
@@ -166,6 +190,9 @@ def test_endpoint_success(make_client: ClientFactory) -> None:
         (httpx.ReadTimeout("slow"), 504, "upstream_timeout"),
         (httpx.Response(503), 503, "upstream_unavailable"),
         (httpx.ConnectError("refused"), 503, "upstream_unavailable"),
+        (httpx.ReadError("reset"), 503, "upstream_unavailable"),
+        (httpx.RemoteProtocolError("server disconnected"), 503, "upstream_unavailable"),
+        (httpx.DecodingError("bad gzip"), 502, "upstream_bad_response"),
         (httpx.Response(404), 404, "merchant_not_found"),
         (httpx.Response(500), 502, "upstream_bad_response"),
     ],
