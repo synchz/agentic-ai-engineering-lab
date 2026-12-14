@@ -1,0 +1,115 @@
+{
+  "dataset_id": "week03-merchant-pairs-v1",
+  "provenance": "synthetic_hand_labeled",
+  "labeling_note": "Fictional merchants written by hand for this lab. Each label says whether the candidate is the same merchant as the query. Labels and groups were written before any score was computed and were not changed afterwards. Each group is one query scenario with one true alias and one lookalike that is a different merchant.",
+  "pairs": [
+    {
+      "pair_id": "p01",
+      "group_id": "g01-bakery",
+      "query_id": "q01",
+      "query_text": "Maple Fern Bakery",
+      "candidate_id": "c01",
+      "candidate_text": "maple-fern bakery",
+      "is_match": true
+    },
+    {
+      "pair_id": "p02",
+      "group_id": "g01-bakery",
+      "query_id": "q01",
+      "query_text": "Maple Fern Bakery",
+      "candidate_id": "c02",
+      "candidate_text": "Maple Fern Brewery",
+      "is_match": false
+    },
+    {
+      "pair_id": "p03",
+      "group_id": "g02-cycles",
+      "query_id": "q02",
+      "query_text": "NRTH STAR CYCLES",
+      "candidate_id": "c03",
+      "candidate_text": "Northstar Cycle Works",
+      "is_match": true
+    },
+    {
+      "pair_id": "p04",
+      "group_id": "g02-cycles",
+      "query_id": "q02",
+      "query_text": "NRTH STAR CYCLES",
+      "candidate_id": "c04",
+      "candidate_text": "North Star Cinemas",
+      "is_match": false
+    },
+    {
+      "pair_id": "p05",
+      "group_id": "g03-pharmacy",
+      "query_id": "q03",
+      "query_text": "Willow Creek Pharmacy",
+      "candidate_id": "c05",
+      "candidate_text": "Willow Creek Chemist",
+      "is_match": true
+    },
+    {
+      "pair_id": "p06",
+      "group_id": "g03-pharmacy",
+      "query_id": "q03",
+      "query_text": "Willow Creek Pharmacy",
+      "candidate_id": "c06",
+      "candidate_text": "Willow Creek Pharmacy Supplies",
+      "is_match": false
+    },
+    {
+      "pair_id": "p07",
+      "group_id": "g04-grocer",
+      "query_id": "q04",
+      "query_text": "Juniper Hill Grocers",
+      "candidate_id": "c07",
+      "candidate_text": "JUNIPER HILL GROCERS.",
+      "is_match": true
+    },
+    {
+      "pair_id": "p08",
+      "group_id": "g04-grocer",
+      "query_id": "q04",
+      "query_text": "Juniper Hill Grocers",
+      "candidate_id": "c08",
+      "candidate_text": "Juniper Hall Grocers",
+      "is_match": false
+    },
+    {
+      "pair_id": "p09",
+      "group_id": "g05-cafe",
+      "query_id": "q05",
+      "query_text": "BLUE KETTLE CAFE",
+      "candidate_id": "c09",
+      "candidate_text": "The Blue Kettle Coffee House",
+      "is_match": true
+    },
+    {
+      "pair_id": "p10",
+      "group_id": "g05-cafe",
+      "query_id": "q05",
+      "query_text": "BLUE KETTLE CAFE",
+      "candidate_id": "c10",
+      "candidate_text": "Blue Kestrel Cafe",
+      "is_match": false
+    },
+    {
+      "pair_id": "p11",
+      "group_id": "g06-taxi",
+      "query_id": "q06",
+      "query_text": "OAKRIDGE CABS",
+      "candidate_id": "c11",
+      "candidate_text": "Oak Ridge Taxi Co",
+      "is_match": true
+    },
+    {
+      "pair_id": "p12",
+      "group_id": "g06-taxi",
+      "query_id": "q06",
+      "query_text": "OAKRIDGE CABS",
+      "candidate_id": "c12",
+      "candidate_text": "Oakridge Cables",
+      "is_match": false
+    }
+  ]
+}

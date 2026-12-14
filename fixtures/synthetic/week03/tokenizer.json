@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [],
+  "normalizer": {
+    "type": "Sequence",
+    "normalizers": [
+      {
+        "type": "NFKC"
+      },
+      {
+        "type": "Lowercase"
+      }
+    ]
+  },
+  "pre_tokenizer": {
+    "type": "BertPreTokenizer"
+  },
+  "post_processor": null,
+  "decoder": null,
+  "model": {
+    "type": "WordPiece",
+    "unk_token": "[UNK]",
+    "continuing_subword_prefix": "##",
+    "max_input_chars_per_word": 100,
+    "vocab": {
+      "[PAD]": 0,
+      "[UNK]": 1,
+      "[CLS]": 2,
+      "[SEP]": 3,
+      ".": 4,
+      ",": 5,
+      "!": 6,
+      "-": 7,
+      "&": 8,
+      "=": 9,
+      "*": 10,
+      "2": 11,
+      "the": 12,
+      "bakery": 13,
+      "open": 14,
+      "at": 15,
+      "nine": 16,
+      "maple": 17,
+      "fern": 18,
+      "total": 19,
+      "price": 20,
+      "north": 21,
+      "star": 22,
+      "cycle": 23,
+      "work": 24,
+      "cafe": 25,
+      "नमस्ते": 26,
+      "##s": 27,
+      "##star": 28
+    }
+  }
+}
