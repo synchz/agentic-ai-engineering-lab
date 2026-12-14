@@ -99,7 +99,7 @@ def _lookup_id_problem(transaction_id: str) -> str | None:
     return None
 
 
-def _lookup_limit_errors(records: tuple[Transaction, ...]) -> tuple[RowError, ...]:
+def _lookup_id_errors(records: tuple[Transaction, ...]) -> tuple[RowError, ...]:
     """Reject ids that GET /transactions/{transaction_id} could never look up."""
     errors: list[RowError] = []
     for record in records:
@@ -135,9 +135,7 @@ class ImportService:
         except CsvImportError as error:
             logger.info("import %s rejected: invalid CSV", import_id)
             raise InvalidCsvError(str(error)) from None
-        errors = sorted(
-            (*result.errors, *_lookup_limit_errors(result.records)), key=lambda e: e.row
-        )
+        errors = sorted((*result.errors, *_lookup_id_errors(result.records)), key=lambda e: e.row)
         if errors:
             logger.info("import %s rejected: %d invalid rows", import_id, len(errors))
             raise InvalidRowsError(tuple(errors))

@@ -10,7 +10,7 @@ Week 01 delivers a typed Python transaction lab with validated immutable records
 
 Week 02 builds on it with a typed local FastAPI service: strict request models, one error envelope for every failure, all or nothing SQLite imports with idempotent retries, and an HTTPX merchant client with timeouts and capped retries. Run it with `uv run python -m labs.week02.demo`. See [labs/week02/README.md](labs/week02/README.md).
 
-Both weeks are in review. Progress is tracked in the [weekly index](docs/weekly-index.md).
+Both weeks are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01) and [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02). Progress is tracked in the [weekly index](docs/weekly-index.md).
 
 ## Requirements
 

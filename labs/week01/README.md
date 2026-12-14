@@ -34,7 +34,9 @@ They are optional asides: you can skip every one of them and still follow the wh
 - **Terminal** (or command line): a window where you type commands instead of clicking. Each
   grey box of commands in this guide is meant to be typed or pasted there.
 - **Repository**: the project folder, tracked by **git**, a tool that records every change.
-  A **branch** is a named line of changes; each week of this lab has its own branch.
+  A **branch** is a named line of changes that can keep growing. A **tag** is a fixed label
+  on one commit that never moves; this lab uses tags such as `week-01` to mark each finished
+  week.
 - **Python**: the programming language used in this lab. A **module** is one `.py` file and a
   **package** is a folder of modules.
 - **Function**: a named block of code that takes inputs and returns a result.
@@ -110,10 +112,10 @@ Run these commands one at a time. Every command after `cd` must be run from the 
 root, the folder that contains `pyproject.toml`.
 
 ```bash
-# 1. Get the code and switch to the Week 01 branch
+# 1. Get the code and check out the Week 01 tag
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git checkout feature/w01-python-foundations
+git checkout week-01
 
 # 2. Create .venv and install the exact versions from uv.lock
 uv sync --locked
@@ -131,6 +133,10 @@ uv run ruff format --check .
 
 What each step does:
 
+- `git checkout week-01` checks out the `week-01` tag, a fixed snapshot of the code as it was
+  when Week 01 was finished. Git prints a note starting with `Note: switching to 'week-01'.`
+  and says you are in "detached HEAD" state. That note is expected and harmless when you only
+  want to read and run the code.
 - `uv sync --locked` creates a `.venv` folder in the repository and installs pytest and Ruff
   into it. `--locked` means "use `uv.lock` exactly and fail if it is out of date", so everyone
   gets the same versions.
@@ -206,6 +212,9 @@ was left running.
 176 passed in 0.43s
 ```
 
+This count is for the `week-01` tag. On the current `main` branch the same command reports
+181 passed, because later weeks add tests.
+
 `uv run ruff check .`:
 
 ```text
@@ -219,7 +228,7 @@ All checks passed!
 ```
 
 The file count in the last line covers the whole repository, so it can change as later
-weeks add files.
+weeks add files. On the `week-01` tag it is 24; on the current `main` branch it is 48.
 
 ## How the code fits together
 
@@ -486,8 +495,8 @@ behaviour.
    `Active lookups after run` is still `0`.
 
 When you are comfortable with this week, move on to Week 02, which builds a typed FastAPI
-service on top of these foundations. Its code lives on the `feat/w02-typed-fastapi-service`
-branch and its guide is in `labs/week02/README.md` on that branch.
+service on top of these foundations. Its code is available at the `week-02` tag
+(`git checkout week-02`) and on `main`, and its guide is `labs/week02/README.md`.
 
 ## Recorded results
 
