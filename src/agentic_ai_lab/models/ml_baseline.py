@@ -277,14 +277,78 @@ def read_json_object(path: Path) -> dict[str, Any]:
     except (OSError, UnicodeDecodeError) as err:
         raise FixtureError(f"{path}: cannot read fixture: {err}") from err
     try:
-        data = json.loads(text)
+        data = loads_without_duplicate_keys(text)
     except json.JSONDecodeError as err:
         raise FixtureError(
             f"{path}: malformed JSON at line {err.lineno} column {err.colno}: {err.msg}"
         ) from err
+    except DuplicateKeyError as err:
+        raise FixtureError(f"{path}: {err}") from err
+    except ValueError as err:  # for example an integer literal with more than 4300 digits
+        raise FixtureError(f"{path}: cannot parse JSON: {err}") from err
+    except RecursionError as err:
+        raise FixtureError(f"{path}: JSON is nested too deeply") from err
     if not isinstance(data, dict):
         raise FixtureError(f"{path}: top level must be a JSON object")
     return data
+
+
+class DuplicateKeyError(ValueError):
+    """A JSON object repeats a key. `location` is where the object sits in the document."""
+
+    def __init__(self, location: str, key: str) -> None:
+        super().__init__(
+            f"{location}: duplicate key {key!r}; each key may appear only once in an object"
+        )
+        self.location = location
+        self.key = key
+
+
+class _ObjectWithDuplicates(dict[str, Any]):
+    """A parsed JSON object that repeated at least one key; the first repeat is kept."""
+
+    duplicate: str = ""
+
+
+def loads_without_duplicate_keys(text: str) -> Any:
+    """Parse JSON like json.loads, but reject an object that repeats a key at any depth.
+
+    json.loads would silently keep the last value. The error names the location of the
+    object, such as "top level" or "pairs[3]", and the repeated key.
+    """
+    data = json.loads(text, object_pairs_hook=_collect_object)
+    found = _first_duplicate(data)
+    if found is not None:
+        raise DuplicateKeyError(*found)
+    return data
+
+
+def _collect_object(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in items:
+        if key in result:
+            marked = _ObjectWithDuplicates(items)
+            marked.duplicate = key
+            return marked
+        result[key] = value
+    return result
+
+
+def _first_duplicate(data: Any) -> tuple[str, str] | None:
+    """Walk the parsed document in order and return (location, key) of the first repeat."""
+    stack: list[tuple[Any, str]] = [(data, "")]
+    while stack:
+        item, location = stack.pop()
+        if isinstance(item, _ObjectWithDuplicates):
+            return location or "top level", item.duplicate
+        if isinstance(item, dict):
+            children = [(v, f"{location}.{k}" if location else k) for k, v in item.items()]
+        elif isinstance(item, list):
+            children = [(v, f"{location}[{i}]") for i, v in enumerate(item)]
+        else:
+            continue
+        stack.extend(reversed(children))
+    return None
 
 
 def _check_fields(data: dict[str, Any], expected: frozenset[str], where: str) -> None:

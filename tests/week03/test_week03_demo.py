@@ -116,6 +116,89 @@ def test_demo_fails_cleanly_when_split_rules_break(
     assert "merge the groups" in err
 
 
+@pytest.mark.parametrize(
+    ("name", "old", "new", "message"),
+    [
+        pytest.param(
+            "merchant_vectors.json",
+            '{"id": "c01", "values": [0.9,',
+            '{"id": "c01", "values": [1' + "0" * 400 + ",",
+            "vectors[1] (c01): field 'values' contains a number too large to convert to a float",
+            id="oversized-integer-in-vectors",
+        ),
+        pytest.param(
+            "merchant_pairs.json",
+            '"pair_id": "p01",',
+            '"pair_id": "p01",\n      "is_match": false,',
+            "pairs[0]: duplicate key 'is_match'",
+            id="duplicate-key-in-pairs",
+        ),
+        pytest.param(
+            "merchant_vectors.json",
+            '{"id": "c01", "values"',
+            '{"id": "c01", "values": [0, 0, 0, 0, 1], "values"',
+            "vectors[1]: duplicate key 'values'",
+            id="duplicate-key-in-vectors",
+        ),
+        pytest.param(
+            "tokenizer.json",
+            '"cafe": 25',
+            '"cafx": 25',
+            "tokenizer artifact does not match lab-wordpiece-v1",
+            id="modified-tokenizer",
+        ),
+    ],
+)
+def test_demo_reports_edited_fixture_without_traceback(
+    tmp_path: Path,
+    fixture_dir: Path,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+    old: str,
+    new: str,
+    message: str,
+) -> None:
+    for item in fixture_dir.iterdir():
+        shutil.copy(item, tmp_path / item.name)
+    path = tmp_path / name
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    code, out, err = _run(capsys, tmp_path)
+    assert code == 1
+    assert out == ""
+    assert err.startswith(f"error: {path}: ")
+    assert message in err
+    assert err.count("\n") == 1  # one concise line
+
+
+def test_demo_module_reports_oversized_integer_without_traceback(
+    tmp_path: Path, fixture_dir: Path
+) -> None:
+    for item in fixture_dir.iterdir():
+        shutil.copy(item, tmp_path / item.name)
+    path = tmp_path / "merchant_vectors.json"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("0.9,", "1" + "0" * 400 + ",", 1), encoding="utf-8")
+    script = (
+        "import sys; from pathlib import Path; from labs.week03 import demo; "
+        "sys.exit(demo.main(Path(sys.argv[1])))"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert completed.returncode == 1
+    assert completed.stdout == ""
+    assert "Traceback" not in completed.stderr
+    assert "too large to convert to a float" in completed.stderr
+
+
 def test_demo_runs_as_a_module() -> None:
     completed = subprocess.run(
         [sys.executable, "-m", "labs.week03.demo"],

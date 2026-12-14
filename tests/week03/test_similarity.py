@@ -156,3 +156,26 @@ def test_sample_index_never_picks_zero_probability() -> None:
 def test_sample_index_rejects_invalid_input(probs: object, seed: object) -> None:
     with pytest.raises(ValueError):
         sample_index(probs, seed=seed)  # type: ignore[arg-type]
+
+
+# An int too large for a float must raise ValueError, not OverflowError.
+HUGE = 10**400
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        pytest.param(lambda: cosine_similarity([HUGE, 1], [1, 1]), id="cosine-left"),
+        pytest.param(lambda: cosine_similarity([1, 1], [1, HUGE]), id="cosine-right"),
+        pytest.param(lambda: cosine_similarity_numpy([HUGE, 1], [1, 1]), id="cosine-numpy"),
+        pytest.param(lambda: softmax([1.0, HUGE]), id="softmax"),
+        pytest.param(lambda: sample_index([HUGE], seed=1), id="sample-index"),
+    ],
+)
+def test_integer_too_large_for_a_float_is_a_value_error(call: object) -> None:
+    with pytest.raises(ValueError, match="too large to convert to a float"):
+        call()  # type: ignore[operator]
+
+
+def test_large_integer_that_fits_a_float_is_accepted() -> None:
+    assert cosine_similarity([10**300, 0], [1, 0]) == pytest.approx(1.0)

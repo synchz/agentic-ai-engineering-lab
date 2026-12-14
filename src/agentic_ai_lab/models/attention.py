@@ -15,6 +15,7 @@ supplied by the caller, and there is no positional encoding, no multiple heads a
 from __future__ import annotations
 
 import math
+import numbers
 from dataclasses import dataclass
 
 import numpy as np
@@ -93,15 +94,45 @@ def _masked_softmax(scores: FloatArray, mask: NDArray[np.bool_] | None) -> Float
 
 
 def _matrix(data: ArrayLike, name: str) -> FloatArray:
+    not_real = f"{name} must contain only real numbers (not bools or text)"
+    # NumPy turns [[True, 1.0]] into floats without a word, so look for bools first.
+    if _contains_bool(data):
+        raise ValueError(not_real)
     try:
         raw = np.asarray(data)
     except ValueError as err:  # ragged nested lists
         raise ValueError(f"{name} must be a rectangular 2D matrix") from err
-    if raw.dtype.kind not in "iuf":
-        raise ValueError(f"{name} must contain only real numbers (not bools or text)")
+    if raw.dtype.kind == "O":
+        # Python ints too large for int64 end up here, next to anything that is not a number.
+        if not all(isinstance(x, numbers.Real) for x in raw.flat):
+            raise ValueError(not_real)
+    elif raw.dtype.kind not in "iuf":
+        raise ValueError(not_real)
     if raw.ndim != 2 or raw.shape[0] == 0 or raw.shape[1] == 0:
         raise ValueError(f"{name} must be a non-empty 2D matrix, got shape {raw.shape}")
-    matrix = np.array(raw, dtype=np.float64, copy=True)
+    try:
+        matrix = np.array(raw, dtype=np.float64, copy=True)
+    except OverflowError as err:
+        raise ValueError(
+            f"{name} contains a number too large to convert to a float; use smaller input values"
+        ) from err
     if not np.all(np.isfinite(matrix)):
         raise ValueError(f"{name} must contain only finite numbers")
     return matrix
+
+
+def _contains_bool(data: object) -> bool:
+    """True if a bool or numpy.bool_ appears anywhere in nested lists, tuples or arrays."""
+    stack = [data]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, (bool, np.bool_)):
+            return True
+        if isinstance(item, np.ndarray):
+            if item.dtype.kind == "b":
+                return True
+            if item.dtype.kind == "O":
+                stack.extend(item.flat)
+        elif isinstance(item, (list, tuple)):
+            stack.extend(item)
+    return False

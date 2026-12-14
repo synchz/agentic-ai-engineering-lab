@@ -263,6 +263,62 @@ def test_load_vectors_missing_file(tmp_path: Path, pairs: tuple[MerchantPair, ..
         load_vectors(tmp_path / "missing.json", pairs)
 
 
+def _edited_vectors_file(tmp_path: Path, fixture_dir: Path, old: str, new: str) -> Path:
+    text = (fixture_dir / "merchant_vectors.json").read_text(encoding="utf-8")
+    assert old in text
+    path = tmp_path / "vectors.json"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("{\n", '{\n  "dimension": 4,\n', r"top level: duplicate key 'dimension'"),
+        (
+            '{"id": "c01", "values"',
+            '{"id": "c01", "values": [0, 0, 0, 0, 1], "values"',
+            r"vectors\[1\]: duplicate key 'values'",
+        ),
+        (
+            '{"id": "c12",',
+            '{"id": "c99", "id": "c12",',
+            r"vectors\[17\]: duplicate key 'id'",
+        ),
+    ],
+)
+def test_load_vectors_rejects_duplicate_keys(
+    tmp_path: Path,
+    fixture_dir: Path,
+    pairs: tuple[MerchantPair, ...],
+    old: str,
+    new: str,
+    message: str,
+) -> None:
+    path = _edited_vectors_file(tmp_path, fixture_dir, old, new)
+    json.loads(path.read_text(encoding="utf-8"))  # plain json accepts it
+    with pytest.raises(FixtureError, match=message):
+        load_vectors(path, pairs)
+
+
+@pytest.mark.parametrize("value", ["1" + "0" * 400, "-" + "9" * 309])
+def test_load_vectors_rejects_integer_too_large_for_a_float(
+    tmp_path: Path, fixture_dir: Path, pairs: tuple[MerchantPair, ...], value: str
+) -> None:
+    # A JSON integer literal is parsed as a Python int, which float() cannot always hold.
+    path = _edited_vectors_file(
+        tmp_path,
+        fixture_dir,
+        '{"id": "c01", "values": [0.9,',
+        f'{{"id": "c01", "values": [{value},',
+    )
+    with pytest.raises(
+        FixtureError, match=r"vectors\[1\] \(c01\): field 'values' contains a number too large"
+    ) as info:
+        load_vectors(path, pairs)
+    assert isinstance(info.value.__cause__, OverflowError)
+
+
 def test_load_vectors_malformed_json(tmp_path: Path, pairs: tuple[MerchantPair, ...]) -> None:
     path = tmp_path / "vectors.json"
     path.write_text("{", encoding="utf-8")

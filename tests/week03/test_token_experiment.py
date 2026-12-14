@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from agentic_ai_lab.models.token_experiment import (
+    EXPECTED_TOKENIZER_SHA256,
     TOKENIZER_ID,
     LabTokenizer,
     TokenizerArtifactError,
@@ -16,10 +17,6 @@ from agentic_ai_lab.models.token_experiment import (
 )
 from labs.week03 import build_tokenizer
 
-# Changing tokenizer.json changes this digest on purpose. Rebuild with
-# `uv run python -m labs.week03.build_tokenizer` and update it together with the docs.
-EXPECTED_SHA256 = "32c569a1b07a637dd966493e7ed86ec8215b106d99db8de3e71772f8a30c46b0"
-
 
 @pytest.fixture
 def tokenizer(fixture_dir: Path) -> LabTokenizer:
@@ -27,9 +24,58 @@ def tokenizer(fixture_dir: Path) -> LabTokenizer:
 
 
 def test_committed_artifact_digest_is_fixed(fixture_dir: Path, tokenizer: LabTokenizer) -> None:
+    # Changing tokenizer.json changes this digest on purpose. Rebuild with
+    # `uv run python -m labs.week03.build_tokenizer` and update the constant and the docs.
+    assert EXPECTED_TOKENIZER_SHA256 == (
+        "32c569a1b07a637dd966493e7ed86ec8215b106d99db8de3e71772f8a30c46b0"
+    )
     raw = (fixture_dir / "tokenizer.json").read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == EXPECTED_SHA256
-    assert tokenizer.sha256 == EXPECTED_SHA256
+    assert hashlib.sha256(raw).hexdigest() == EXPECTED_TOKENIZER_SHA256
+    assert tokenizer.sha256 == EXPECTED_TOKENIZER_SHA256
+    assert tokenizer.tokenizer_id == TOKENIZER_ID
+
+
+def test_copy_of_committed_artifact_loads(tmp_path: Path, fixture_dir: Path) -> None:
+    path = tmp_path / "tokenizer.json"
+    path.write_bytes((fixture_dir / "tokenizer.json").read_bytes())
+    assert load_tokenizer(path).sha256 == EXPECTED_TOKENIZER_SHA256
+
+
+def _modified_artifact(tmp_path: Path, fixture_dir: Path, old: bytes, new: bytes) -> Path:
+    raw = (fixture_dir / "tokenizer.json").read_bytes()
+    assert raw.count(old) == 1
+    path = tmp_path / "tokenizer.json"
+    path.write_bytes(raw.replace(old, new))
+    return path
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param(b'"truncation": null', b'"truncation":  null', id="one-extra-byte"),
+        pytest.param(b'"cafe": 25', b'"cafx": 25', id="one-changed-byte-in-vocabulary"),
+        pytest.param(b'"cafe": 25,', b'"cafe": 25,\n      "kettle": 29,', id="added-word"),
+        pytest.param(b'_per_word": 100', b'_per_word": 5', id="changed-setting"),
+    ],
+)
+def test_modified_artifact_is_rejected_by_digest(
+    tmp_path: Path, fixture_dir: Path, old: bytes, new: bytes
+) -> None:
+    path = _modified_artifact(tmp_path, fixture_dir, old, new)
+    with pytest.raises(TokenizerArtifactError, match="does not match lab-wordpiece-v1") as info:
+        load_tokenizer(path)
+    message = str(info.value)
+    assert EXPECTED_TOKENIZER_SHA256 in message
+    assert "build_tokenizer" in message
+    assert "restore it with git" in message
+
+
+def test_artifact_with_duplicate_key_is_rejected(tmp_path: Path, fixture_dir: Path) -> None:
+    path = _modified_artifact(
+        tmp_path, fixture_dir, b'"cafe": 25,', b'"cafe": 25,\n      "cafe": 1,'
+    )
+    with pytest.raises(TokenizerArtifactError, match=r"model\.vocab: duplicate key 'cafe'"):
+        load_tokenizer(path)
 
 
 def test_build_script_reproduces_committed_artifact(fixture_dir: Path) -> None:

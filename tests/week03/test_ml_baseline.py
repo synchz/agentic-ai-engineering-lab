@@ -8,12 +8,15 @@ import pytest
 from week03_support import make_pair, small_pairs
 
 from agentic_ai_lab.models.ml_baseline import (
+    DuplicateKeyError,
     FixtureError,
     classification_metrics,
     format_ratio,
     load_pairs,
+    loads_without_duplicate_keys,
     normalize_name,
     predict_rule,
+    read_json_object,
     split_pairs,
 )
 
@@ -274,6 +277,73 @@ def test_load_rejects_invalid_rows(
     with pytest.raises(FixtureError, match=message) as info:
         load_pairs(path)
     assert str(path) in str(info.value)
+
+
+def _edited_pairs_file(tmp_path: Path, fixture_dir: Path, old: str, new: str) -> Path:
+    text = (fixture_dir / "merchant_pairs.json").read_text(encoding="utf-8")
+    assert text.count(old) >= 1
+    path = tmp_path / "pairs.json"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        # json.loads alone would keep the last value of each repeated key without a word.
+        ("{\n", '{\n  "pairs": [],\n', r"top level: duplicate key 'pairs'"),
+        (
+            '"pair_id": "p01",',
+            '"pair_id": "p01",\n      "is_match": false,',
+            r"pairs\[0\]: duplicate key 'is_match'",
+        ),
+        (
+            '"pair_id": "p12",',
+            '"pair_id": "p99",\n      "pair_id": "p12",',
+            r"pairs\[11\]: duplicate key 'pair_id'",
+        ),
+    ],
+)
+def test_load_rejects_duplicate_keys(
+    tmp_path: Path, fixture_dir: Path, old: str, new: str, message: str
+) -> None:
+    path = _edited_pairs_file(tmp_path, fixture_dir, old, new)
+    json.loads(path.read_text(encoding="utf-8"))  # plain json accepts it
+    with pytest.raises(FixtureError, match=message) as info:
+        load_pairs(path)
+    assert str(path) in str(info.value)
+    assert isinstance(info.value.__cause__, DuplicateKeyError)
+
+
+@pytest.mark.parametrize(
+    ("text", "location", "key"),
+    [
+        ('{"a": 1, "a": 1}', "top level", "a"),
+        ('{"p": [{"x": 1}, {"y": {"z": 1, "z": 2}}]}', "p[1].y", "z"),
+        ('[{"a": 1}, {"b": 2, "b": 3}]', "[1]", "b"),
+        ('{"a": {"k": 1, "k": 2}, "a": 3}', "top level", "a"),  # outermost repeat first
+    ],
+)
+def test_duplicate_key_location(text: str, location: str, key: str) -> None:
+    with pytest.raises(DuplicateKeyError) as info:
+        loads_without_duplicate_keys(text)
+    assert (info.value.location, info.value.key) == (location, key)
+
+
+@pytest.mark.parametrize("name", ["merchant_pairs.json", "merchant_vectors.json"])
+def test_committed_fixtures_have_no_duplicate_keys(fixture_dir: Path, name: str) -> None:
+    text = (fixture_dir / name).read_text(encoding="utf-8")
+    assert loads_without_duplicate_keys(text) == json.loads(text)
+    assert read_json_object(fixture_dir / name) == json.loads(text)
+
+
+def test_load_rejects_integer_with_too_many_digits(tmp_path: Path, fixture_dir: Path) -> None:
+    # Python refuses to parse an int literal over 4300 digits with a plain ValueError.
+    path = _edited_pairs_file(
+        tmp_path, fixture_dir, '"is_match": true', '"is_match": 1' + "0" * 5000
+    )
+    with pytest.raises(FixtureError, match="cannot parse JSON"):
+        load_pairs(path)
 
 
 def test_merchant_pair_is_frozen() -> None:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import numbers
 import random
+import sys
 from collections.abc import Sequence
 
 import numpy as np
@@ -118,7 +119,14 @@ def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     for value in values:
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
             raise ValueError(f"{name} must contain only real numbers, got {value!r}")
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError as err:
+            # Not shown with repr(): a huge int can be too long to turn into text.
+            raise ValueError(
+                f"{name} contains a number too large to convert to a float "
+                f"(the limit is about {sys.float_info.max:.3e}); use smaller values"
+            ) from err
         if not math.isfinite(number):
             raise ValueError(f"{name} must contain only finite numbers, got {value!r}")
         result.append(number)

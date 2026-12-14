@@ -138,7 +138,8 @@ Vector and similarity words:
 - **Dot product**: multiply the two vectors position by position and add up the results.
 - **Norm** (length): the square root of a vector's dot product with itself.
 - **Cosine similarity**: dot product divided by both norms. It measures direction only: 1
-  means same direction, 0 means unrelated (at a right angle), -1 means opposite.
+  means same direction, 0 means the vectors are orthogonal (at a right angle), -1 means
+  opposite. A cosine of 0 says nothing about whether the two items are related.
 - **Jaccard overlap**: shared words divided by all distinct words of the two names.
 - **Logit**: a raw score before it is turned into a probability-like weight.
 - **Softmax**: turns a list of logits into positive weights that add up to 1. Bigger logits
@@ -411,10 +412,11 @@ Real output of `uv run --locked pytest -q tests/week03` (each dot is one passing
 differs on your machine):
 
 ```text
-........................................................................ [ 36%]
-........................................................................ [ 72%]
-.......................................................                  [100%]
-199 passed in 0.43s
+........................................................................ [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+............................................                             [100%]
+260 passed in 0.69s
 ```
 
 How to read the demo, one stage at a time, is in the
@@ -577,8 +579,8 @@ Kotlin `data class` with only `val` properties, and `__post_init__` plays the ro
 
 **The special technique.** Scaling first keeps the direction the same but stops overflow:
 `[1e300, 1e300]` would square to infinity without it (tested in `test_cosine_values`). Values
-that are not finite numbers, booleans, text and a zero vector all raise `ValueError` instead
-of quietly returning 0. `cosine_similarity_numpy` computes the same cosine with NumPy arrays,
+that are not finite numbers, booleans, text, an integer too large for a float (such as
+10 to the power 400) and a zero vector all raise `ValueError` instead of quietly returning 0. `cosine_similarity_numpy` computes the same cosine with NumPy arrays,
 and the demo prints both side by side so you can compare the two styles.
 
 **Softmax.** `softmax([2, 1, 0])` gives `[0.6652, 0.2447, 0.0900]`. The code subtracts the
@@ -609,8 +611,9 @@ Run: `uv run --locked pytest -q tests/week03/test_similarity.py`.
 ```
 
 **What it does.** `load_tokenizer` reads `fixtures/synthetic/week03/tokenizer.json` when it
-is called (never on import), records its SHA-256 digest and loads it with
-`tokenizers.Tokenizer.from_str`. `inspect_text` encodes one text and reports
+is called (never on import), loads it with `tokenizers.Tokenizer.from_str` and refuses it
+unless its SHA-256 digest equals `EXPECTED_TOKENIZER_SHA256`, so an edited file is never
+reported as `lab-wordpiece-v1`. `inspect_text` encodes one text and reports
 `char_count`, `word_count`, `tokens`, `token_ids`, `token_count`, `unknown_count` and the
 tokenizer ID.
 
@@ -661,7 +664,8 @@ Wrote fixtures/synthetic/week03/tokenizer.json
 ```
 
 `test_build_script_reproduces_committed_artifact` rebuilds it in memory and compares bytes,
-and `test_committed_artifact_digest_is_fixed` pins the SHA-256 digest.
+`test_committed_artifact_digest_is_fixed` pins the SHA-256 digest, and
+`test_modified_artifact_is_rejected_by_digest` checks that a one-byte change is refused.
 
 Run: `uv run --locked pytest -q tests/week03/test_token_experiment.py`.
 
@@ -836,16 +840,23 @@ Fix: drop the `--python` option. uv picks or downloads Python 3.12 by itself.
 ### A malformed or edited fixture
 
 The demo checks every fixture before printing anything. Reproduced by pointing `demo.main()`
-at a copy of the fixtures folder with one change each:
+at a copy of the fixtures folder with one change each. The changes, in order: the first
+`"is_match": true` became `"is_match": "true"`; the colon after the last `"is_match"` was
+deleted; the values of `c01` became `[0, 0, 0, 0, 0]`; the first value of `c01` became a 1
+followed by 400 zeros; a second `"is_match"` key was added to the first pair.
 
 ```text
 error: /tmp/tmpXXXXXXXX/week03/merchant_pairs.json: pairs[0]: field 'is_match' must be true or false
-error: /tmp/tmpXXXXXXXX/week03/merchant_pairs.json: malformed JSON at line 112 column 17: Expecting ':' delimiter
+error: /tmp/tmpXXXXXXXX/week03/merchant_pairs.json: malformed JSON at line 112 column 18: Expecting ':' delimiter
 error: /tmp/tmpXXXXXXXX/week03/merchant_vectors.json: vectors[1] (c01): field 'values' must not be all zeros
+error: /tmp/tmpXXXXXXXX/week03/merchant_vectors.json: vectors[1] (c01): field 'values' contains a number too large to convert to a float (the limit is about 1.798e+308); use smaller values
+error: /tmp/tmpXXXXXXXX/week03/merchant_pairs.json: pairs[0]: duplicate key 'is_match'; each key may appear only once in an object
 ```
 
 Each run exits with code 1 and prints no results. Fix the named file, row and field, or
-restore the original with `git checkout -- fixtures/synthetic/week03/`.
+restore the original with `git checkout -- fixtures/synthetic/week03/`. A key written twice
+in one object is always an error: plain `json.loads` would keep the last value without a
+word, so the loaders refuse it instead of guessing which value you meant.
 
 ### The tokenizer artifact is missing
 
@@ -856,12 +867,27 @@ error: /tmp/tmpXXXXXXXX/week03/tokenizer.json: tokenizer artifact not found; res
 The code never guesses a token count from characters. Fix: restore the file with git, or
 rebuild it with the command in the message.
 
+### The tokenizer artifact was edited
+
+Reproduced by renaming the vocabulary entry `cafe` to `cafx` in a copy of `tokenizer.json`:
+
+```text
+error: /tmp/tmpXXXXXXXX/week03/tokenizer.json: tokenizer artifact does not match lab-wordpiece-v1 (sha256 2318faaac336e5a7839c65e4d2b4b82a70e64e7f610e8de0d7874a04cacca4ac, expected 32c569a1b07a637dd966493e7ed86ec8215b106d99db8de3e71772f8a30c46b0); restore it with git, or rebuild it with: uv run python -m labs.week03.build_tokenizer. If you changed the vocabulary on purpose, update EXPECTED_TOKENIZER_SHA256 in token_experiment.py
+```
+
+`load_tokenizer` compares the SHA-256 of the file with `EXPECTED_TOKENIZER_SHA256`. Any other
+bytes, even one extra space, would make every count in this guide describe a different
+tokenizer under the name `lab-wordpiece-v1`, so the file is refused. Fix: restore the file
+with git or rebuild it.
+
 ### Lots of `[UNK]` tokens
 
 Not an error: the vocabulary has only 29 entries. `NRTH`, `Café` and `दुनिया` are not in it.
 Every `[UNK]` loses the original word, and `unknown_count` tells you how many there were. To
-experiment, add a piece to `VOCABULARY` in `build_tokenizer.py`, rebuild, and expect
-`test_committed_artifact_digest_is_fixed` to fail until you update the digest.
+experiment, add a piece to `VOCABULARY` in `build_tokenizer.py` and rebuild. The demo then
+refuses the new file, and `test_committed_artifact_digest_is_fixed` fails, until you update
+`EXPECTED_TOKENIZER_SHA256` in `src/agentic_ai_lab/models/token_experiment.py` and the digest
+in the test.
 
 ### A zero vector
 

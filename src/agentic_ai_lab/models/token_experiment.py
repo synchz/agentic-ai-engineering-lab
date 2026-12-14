@@ -19,13 +19,18 @@ Configuration of `lab-wordpiece-v1`:
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
 from tokenizers import Tokenizer
 
+from agentic_ai_lab.models.ml_baseline import DuplicateKeyError, loads_without_duplicate_keys
+
 TOKENIZER_ID = "lab-wordpiece-v1"
+# SHA-256 of the committed fixtures/synthetic/week03/tokenizer.json. Only a file with exactly
+# these bytes is reported as lab-wordpiece-v1. Rebuilding the same vocabulary gives the same
+# bytes; a changed vocabulary needs a new digest here and in the docs.
+EXPECTED_TOKENIZER_SHA256 = "32c569a1b07a637dd966493e7ed86ec8215b106d99db8de3e71772f8a30c46b0"
 TOKENIZER_ALGORITHM = "WordPiece"
 MODEL_ID = "not_applicable"
 UNK_TOKEN = "[UNK]"
@@ -35,7 +40,7 @@ REBUILD_HINT = (
 
 
 class TokenizerArtifactError(ValueError):
-    """The tokenizer artifact is missing or cannot be used."""
+    """The tokenizer artifact is missing, cannot be used or is not the committed file."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +73,11 @@ class TokenObservation:
 
 
 def load_tokenizer(path: Path) -> LabTokenizer:
-    """Read the artifact file, check it is the expected WordPiece setup and load it."""
+    """Read the artifact file, check it is the expected WordPiece setup and load it.
+
+    The bytes must also match EXPECTED_TOKENIZER_SHA256, so an edited file is rejected
+    instead of being reported as lab-wordpiece-v1.
+    """
     try:
         raw = Path(path).read_bytes()
     except FileNotFoundError as err:
@@ -79,8 +88,10 @@ def load_tokenizer(path: Path) -> LabTokenizer:
         raise TokenizerArtifactError(f"{path}: cannot read tokenizer artifact: {err}") from err
     try:
         text = raw.decode("utf-8")
-        config = json.loads(text)
-    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        config = loads_without_duplicate_keys(text)
+    except DuplicateKeyError as err:
+        raise TokenizerArtifactError(f"{path}: {err}; {REBUILD_HINT}") from err
+    except (UnicodeDecodeError, ValueError, RecursionError) as err:
         raise TokenizerArtifactError(
             f"{path}: tokenizer artifact is not valid UTF-8 JSON ({err}); {REBUILD_HINT}"
         ) from err
@@ -96,10 +107,19 @@ def load_tokenizer(path: Path) -> LabTokenizer:
         raise TokenizerArtifactError(
             f"{path}: tokenizers could not load the artifact: {err}"
         ) from err
+    # Checked last, so a broken file gets the more specific message above. Any other change,
+    # even one byte, would still be reported under the name of the committed artifact.
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != EXPECTED_TOKENIZER_SHA256:
+        raise TokenizerArtifactError(
+            f"{path}: tokenizer artifact does not match {TOKENIZER_ID} (sha256 {digest}, "
+            f"expected {EXPECTED_TOKENIZER_SHA256}); {REBUILD_HINT}. If you changed the "
+            "vocabulary on purpose, update EXPECTED_TOKENIZER_SHA256 in token_experiment.py"
+        )
     return LabTokenizer(
         tokenizer=tokenizer,
         tokenizer_id=TOKENIZER_ID,
-        sha256=hashlib.sha256(raw).hexdigest(),
+        sha256=digest,
         vocab_size=tokenizer.get_vocab_size(),
         unk_id=vocab[UNK_TOKEN],
     )

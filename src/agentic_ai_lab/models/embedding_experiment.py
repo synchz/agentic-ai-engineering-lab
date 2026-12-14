@@ -13,6 +13,7 @@ prediction per pair.
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -298,9 +299,17 @@ def _vector_values(values: object, dimension: int, where: str) -> tuple[float, .
     for value in values:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise FixtureError(f"{where}: field 'values' must contain only numbers, got {value!r}")
-        if not math.isfinite(value):
+        try:
+            number = float(value)
+        except OverflowError as err:
+            # A JSON integer literal such as 1 followed by 400 zeros is a Python int here.
+            raise FixtureError(
+                f"{where}: field 'values' contains a number too large to convert to a float "
+                f"(the limit is about {sys.float_info.max:.3e}); use smaller values"
+            ) from err
+        if not math.isfinite(number):
             raise FixtureError(f"{where}: field 'values' must contain only finite numbers")
-        result.append(float(value))
+        result.append(number)
     if not any(result):
         raise FixtureError(f"{where}: field 'values' must not be all zeros")
     return tuple(result)

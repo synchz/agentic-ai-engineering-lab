@@ -14,10 +14,11 @@ ML intuition, transformers and embeddings. See [labs/week03/README.md](../../lab
 
 ## Environment
 
-- Tested tree: base commit `4964e47` on `main`, with the Week 03 changes applied in the
-  working tree of the feature branch `feat/w03-ml-transformers-embeddings`. The pull request
-  head SHA is added after commit; this file cannot contain its own final commit hash.
-- Date: 2026-12-14, 09:36 IST
+- Results below were measured on code commit MEASURED_SHA. A commit cannot contain its own
+  hash, so this line names the commit that holds the code and tests, and the commit that adds
+  this line comes after it.
+- Branch: `feat/w03-ml-transformers-embeddings`, based on commit `4964e47` on `main`.
+- Date: 2026-12-14, 10:01 IST
 - OS: Linux, x86_64, CPU only
 - Python 3.12.16
 - uv 0.13.8 (CI pins uv 0.13.12)
@@ -47,7 +48,8 @@ ML intuition, transformers and embeddings. See [labs/week03/README.md](../../lab
 - Tokenizer: Hugging Face `tokenizers` 0.23.3, WordPiece, NFKC plus lowercase normalization,
   BERT-style pre-tokenization on whitespace and punctuation, `[UNK]` for unknown words, no
   automatic special tokens, model ID `not_applicable`. Built by
-  `labs/week03/build_tokenizer.py`; a test rebuilds it and pins its digest.
+  `labs/week03/build_tokenizer.py`; a test rebuilds it byte for byte, and the loader refuses
+  any file whose SHA-256 differs from the digest above.
 - Seeds: group split seed `20261221` (the only seed used, fixed before results were seen);
   sampling seeds 1 to 5 for the softmax draw demonstration.
 
@@ -71,23 +73,25 @@ All commands were run from the repository root.
 Week 03 only:
 
 ```text
-........................................................................ [ 36%]
-........................................................................ [ 72%]
-.......................................................                  [100%]
-199 passed in 0.47s
+........................................................................ [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+............................................                             [100%]
+260 passed in 0.61s
 ```
 
 Full suite:
 
 ```text
-........................................................................ [ 15%]
-........................................................................ [ 30%]
-........................................................................ [ 45%]
-........................................................................ [ 61%]
-........................................................................ [ 76%]
-........................................................................ [ 91%]
-......................................                                   [100%]
-470 passed in 2.72s
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+........................................................................ [ 67%]
+........................................................................ [ 81%]
+........................................................................ [ 94%]
+...........................                                              [100%]
+531 passed in 2.39s
 ```
 
 Ruff:
@@ -97,7 +101,7 @@ All checks passed!
 68 files already formatted
 ```
 
-The Week 03 tests account for 199 of the 470; the other 271 are the Week 01, Week 02 and
+The Week 03 tests account for 260 of the 531; the other 271 are the Week 01, Week 02 and
 smoke tests, the same count as recorded for Week 02. The Week 01 and Week 02 demos ran with
 exit code 0 and unchanged output. There are no live or
 slow tests for Week 03; none are needed for a fixture-only lab.

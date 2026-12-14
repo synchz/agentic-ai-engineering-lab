@@ -115,3 +115,52 @@ def test_inputs_are_not_mutated_and_results_are_read_only() -> None:
 def test_invalid_inputs(q: object, k: object, v: object, causal: object, message: str) -> None:
     with pytest.raises(ValueError, match=message):
         scaled_dot_product_attention(q, k, v, causal=causal)  # type: ignore[arg-type]
+
+
+# NumPy would turn a bool next to a number into 0 or 1 without a word, so bools are rejected.
+BOOL_MATRICES = [
+    pytest.param([[True, 1.0], [0.0, 1.0]], id="python-bool-in-list"),
+    pytest.param(((1.0, False), (0.0, 1.0)), id="python-bool-in-tuple"),
+    pytest.param([[np.True_, 1.0], [0.0, 1.0]], id="numpy-bool-in-list"),
+    pytest.param([np.array([True, False]), [0.0, 1.0]], id="bool-array-row"),
+    pytest.param(np.array([[1.0, True], [0.0, 1.0]], dtype=object), id="object-array"),
+    pytest.param([[True, False], [False, True]], id="all-bools"),
+    pytest.param(np.array([[True, False], [False, True]]), id="bool-dtype-array"),
+]
+
+
+def _two_by_two_inputs() -> dict[str, object]:
+    return {"query": [[1.0, 0.0]], "key": [[1.0, 0.0], [0.0, 1.0]], "value": [[1.0], [0.0]]}
+
+
+@pytest.mark.parametrize("matrix", BOOL_MATRICES)
+@pytest.mark.parametrize("position", ["query", "key", "value"])
+def test_bools_are_rejected_in_every_input(matrix: object, position: str) -> None:
+    inputs = _two_by_two_inputs()
+    inputs[position] = matrix
+    with pytest.raises(ValueError, match=f"^{position} must contain only real numbers"):
+        scaled_dot_product_attention(**inputs)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        [[1, 0], [0, 1]],
+        [[1.0, 0.5], [0.0, 1.0]],
+        np.array([[1, 0], [0, 1]], dtype=np.int64),
+        np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32),
+        np.array([[1, 0.5], [0, 1]], dtype=object),
+    ],
+)
+def test_plain_numbers_are_still_accepted(matrix: object) -> None:
+    result = scaled_dot_product_attention(matrix, matrix, matrix)  # type: ignore[arg-type]
+    assert result.output.shape == (2, 2)
+    assert result.weights.sum(axis=1) == pytest.approx([1.0, 1.0])
+
+
+@pytest.mark.parametrize("position", ["query", "key", "value"])
+def test_integer_too_large_for_a_float_is_rejected(position: str) -> None:
+    inputs: dict[str, object] = {"query": [[1.0]], "key": [[1.0]], "value": [[1.0]]}
+    inputs[position] = [[10**400]]
+    with pytest.raises(ValueError, match=f"^{position} contains a number too large"):
+        scaled_dot_product_attention(**inputs)  # type: ignore[arg-type]

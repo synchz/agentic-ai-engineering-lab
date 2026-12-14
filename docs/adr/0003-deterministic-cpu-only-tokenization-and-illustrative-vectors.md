@@ -25,13 +25,17 @@ questions for every downloaded file.
   unknown words. The 29-entry vocabulary is written by hand in
   `labs/week03/build_tokenizer.py`, and its output is committed as
   `fixtures/synthetic/week03/tokenizer.json` with ID `lab-wordpiece-v1`. It is loaded with
-  `Tokenizer.from_str` when called, never at import time and never from the Hub. A test
-  rebuilds the file and pins its SHA-256 digest. No special tokens are added automatically,
+  `Tokenizer.from_str` when called, never at import time and never from the Hub. The loader
+  refuses any file whose SHA-256 digest differs from the pinned `EXPECTED_TOKENIZER_SHA256`,
+  so an edited file cannot be reported under that ID, and a test rebuilds the file and checks
+  it matches byte for byte. No special tokens are added automatically,
   so counts show only what the text produced.
 - **Hand-authored illustrative vectors.** The dense vectors in
   `fixtures/synthetic/week03/merchant_vectors.json` are written by hand, 5 named dimensions,
   with provenance `hand_authored_illustrative_fixture` and a version. The loader rejects any
-  other provenance, so a generated file cannot pass as this one.
+  other provenance, so a generated file cannot pass as this one. Every JSON fixture loader
+  also rejects a key written twice in one object, which plain `json.loads` would accept by
+  keeping the last value.
 - **Pure Python cosine, small NumPy attention.** Cosine, Jaccard, softmax and sampling are
   pure Python, so every step can be read and checked by hand. Cosine scales each vector by
   its largest absolute value first, to avoid overflow. One scaled dot-product attention head
