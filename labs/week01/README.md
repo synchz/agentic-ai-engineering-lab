@@ -7,43 +7,78 @@ with timeouts and clean cancellation. These are the foundations later weeks buil
 All data is synthetic. Nothing in this week touches the network: the "merchant lookup" is an
 in-memory fake that only pretends to be slow.
 
-This guide is written for someone who already programs, perhaps in Kotlin or Java, but is new
-to Python tooling. Where it helps, Python ideas are compared with their Kotlin equivalents.
+This guide is written for complete beginners and fresh graduates. No prior programming
+experience is assumed. Every term is explained in plain words when it first appears, and the
+most common ones are collected in [Key words](#key-words) below. You can follow every step by
+copying the commands exactly as written.
+
+If you already know Kotlin or Java, some sections add short comparisons with those languages.
+They are optional asides: you can skip every one of them and still follow the whole guide.
 
 ## Contents
 
-1. [What you will learn](#what-you-will-learn)
-2. [Prerequisites](#prerequisites)
-3. [Setup from a fresh clone](#setup-from-a-fresh-clone)
-4. [Expected output](#expected-output)
-5. [How the code fits together](#how-the-code-fits-together)
-6. [File by file walkthrough](#file-by-file-walkthrough)
-7. [Design notes](#design-notes)
-8. [Money as Decimal: Kotlin and Python](#money-as-decimal-kotlin-and-python)
-9. [Common errors and fixes](#common-errors-and-fixes)
-10. [What to try next](#what-to-try-next)
+1. [Key words](#key-words)
+2. [What you will learn](#what-you-will-learn)
+3. [Prerequisites](#prerequisites)
+4. [Setup from a fresh clone](#setup-from-a-fresh-clone)
+5. [Expected output](#expected-output)
+6. [How the code fits together](#how-the-code-fits-together)
+7. [File by file walkthrough](#file-by-file-walkthrough)
+8. [Design notes](#design-notes)
+9. [Money as Decimal: Kotlin and Python](#money-as-decimal-kotlin-and-python)
+10. [Common errors and fixes](#common-errors-and-fixes)
+11. [What to try next](#what-to-try-next)
+
+## Key words
+
+- **Terminal** (or command line): a window where you type commands instead of clicking. Each
+  grey box of commands in this guide is meant to be typed or pasted there.
+- **Repository**: the project folder, tracked by **git**, a tool that records every change.
+  A **branch** is a named line of changes; each week of this lab has its own branch.
+- **Python**: the programming language used in this lab. A **module** is one `.py` file and a
+  **package** is a folder of modules.
+- **Function**: a named block of code that takes inputs and returns a result.
+- **Class**: a template for creating objects that hold data together, such as one
+  transaction with its date, amount and currency.
+- **Type hint**: a note in the code such as `amount: Decimal` that says what kind of value
+  a variable should hold.
+- **CSV**: a plain text table where each line is a row and commas separate the columns.
+- **Validation**: checking that data follows the rules (a real date, a valid amount) before
+  using it.
+- **Test**: a small piece of code that runs the real code and checks the answer. **pytest**
+  runs all of them.
+- **Linter**: a tool that reads code and points out mistakes and style problems. This lab
+  uses **Ruff**.
 
 ## What you will learn
 
-Each item points to the place in the code where you can see it.
+Each item points to the place in the code where you can see it. A sentence that starts with
+"If you know Kotlin" is an optional aside; skip it if Kotlin means nothing to you.
 
-- **Dataclasses.** `Transaction` in `models.py` is a `@dataclass(frozen=True, slots=True,
-  kw_only=True)`. It is close to a Kotlin `data class` with only `val` properties: equality
-  and a readable `repr` come for free, and fields cannot be reassigned after creation.
-  `__post_init__` runs validation every time an instance is built.
-- **Typing.** Every function has type hints. You will see `str | None` (like Kotlin `String?`),
-  `TypedDict` for a dictionary with known keys (`RawTransaction`), `Protocol` for structural
-  interfaces (`TransactionValidator`, `MerchantLookup`) and `StrEnum` (`FetchOutcome`).
+- **Dataclasses.** A dataclass is a class whose main job is to hold data. `Transaction` in
+  `models.py` is a `@dataclass(frozen=True, slots=True, kw_only=True)`: equality checks and
+  a readable printed form (its `repr`) come for free, and `frozen=True` means fields cannot be
+  changed after creation. `__post_init__` runs validation every time an instance is built.
+  If you know Kotlin: it is close to a `data class` with only `val` properties.
+- **Typing.** Every function has type hints. You will see `str | None` (a text value or
+  nothing at all), `TypedDict` for a dictionary with known keys (`RawTransaction`), `Protocol`
+  for interfaces defined by the methods an object has (`TransactionValidator`,
+  `MerchantLookup`) and `StrEnum` for a fixed set of named text values (`FetchOutcome`).
   Python does not enforce hints at run time, so the code also validates values explicitly.
-- **Decimal.** Money is `decimal.Decimal` built from strings, never `float`. `sum_by_currency`
-  adds amounts under a strict decimal context so a total that would need rounding raises an
-  error instead of quietly losing a digit.
-- **csv.** `csv_import.py` uses `csv.DictReader` with a strict header check and reports bad
-  rows one by one instead of failing on the first problem.
-- **asyncio.** `async_fetch.py` uses `asyncio.timeout` for a per-call deadline (similar to
-  Kotlin `withTimeout`), `asyncio.TaskGroup` for structured concurrency (similar to
-  `coroutineScope`), and lets `asyncio.CancelledError` propagate (similar to not swallowing
-  `CancellationException`).
+  If you know Kotlin: `str | None` is like `String?`.
+- **Decimal.** Money is `decimal.Decimal` built from strings, never `float`. A `float` stores
+  numbers in binary and cannot hold values such as `0.1` exactly; `Decimal` can.
+  `sum_by_currency` adds amounts under a strict decimal context so a total that would need
+  rounding raises an error instead of quietly losing a digit.
+- **csv.** `csv_import.py` uses `csv.DictReader` with a strict header check (the header is the
+  first line, naming the columns) and reports bad rows one by one instead of failing on the
+  first problem.
+- **asyncio.** Async code can wait for several slow operations at the same time instead of
+  one after another. `async_fetch.py` uses `asyncio.timeout` for a per-call deadline,
+  `asyncio.TaskGroup` to run several lookups together and make sure none is left running
+  afterwards, and lets `asyncio.CancelledError` (the signal that a task was stopped)
+  propagate. If you know Kotlin: these are similar to `withTimeout`, `coroutineScope` and not
+  swallowing `CancellationException`.
 - **pytest.** The tests in `tests/week01/` are plain functions with `assert`, use
   `@pytest.mark.parametrize` for tables of bad inputs, `tmp_path` for throwaway CSV files and
   `capsys` to capture the demo output.
@@ -223,8 +258,9 @@ end to show timeouts and cleanup.
 
 **`__init__.py`** contains only a one-line docstring. Its job is to make `labs/week01` a
 regular package, so that `import labs.week01.models` and `python -m labs.week01.demo` work.
-The parent folder `labs/` has its own `__init__.py` for the same reason. In Kotlin terms, this
-is roughly what a package declaration gives you, except that Python decides it from folders.
+The parent folder `labs/` has its own `__init__.py` for the same reason. (If you know Kotlin:
+this is roughly what a package declaration gives you, except that Python decides it from
+folders.)
 
 **`models.py`** is the domain model. It defines:
 
@@ -297,6 +333,9 @@ The reasoning behind the package layout and the money model is recorded in
 [ADR 0001](../../docs/adr/0001-python-package-and-money-model.md).
 
 ## Money as Decimal: Kotlin and Python
+
+This section is an optional aside for readers who know Kotlin. If you do not, read only the
+Python example and the explanation after it.
 
 Kotlin, using `BigDecimal` from a string:
 

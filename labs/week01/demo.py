@@ -27,13 +27,19 @@ def _demo_directory() -> FakeMerchantDirectory:
     return FakeMerchantDirectory(entries, delays)
 
 
+def plural(count: int, singular: str, plural_form: str) -> str:
+    """Return "1 row" for one and "N rows" for any other count."""
+    return f"{count} {singular if count == 1 else plural_form}"
+
+
 def main() -> int:
     print("Week 01 transaction lab demo (synthetic data)")
 
     result = load_transactions(FIXTURE)
-    print(f"Loaded {len(result.records)} records from {FIXTURE.relative_to(REPO_ROOT)}")
+    loaded = plural(len(result.records), "record", "records")
+    print(f"Loaded {loaded} from {FIXTURE.relative_to(REPO_ROOT)}")
 
-    print(f"Rejected {len(result.errors)} rows:")
+    print(f"Rejected {plural(len(result.errors), 'row', 'rows')}:")
     for error in result.errors:
         print(f"  row {error.row}: {error.field}: {error.reason}")
 
