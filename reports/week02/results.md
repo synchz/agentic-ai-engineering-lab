@@ -33,10 +33,10 @@ All six commands exited with status 0.
 ## Test summary (local)
 
 ```text
-255 passed in 1.44s
+271 passed in 1.86s
 ```
 
-The Week 02 tests in `tests/week02` account for 76 of these.
+The Week 02 tests in `tests/week02` account for 87 of these.
 
 ## Demo output (local)
 

@@ -9,63 +9,129 @@ capped retries.
 All data is synthetic. The tests and the demo never use the network: the merchant service is
 replaced by `httpx.MockTransport`, and the app runs in process through FastAPI's `TestClient`.
 
-This guide is written for someone who already programs, perhaps in Kotlin or Java, perhaps
-with Ktor or Spring, but is new to FastAPI. Where it helps, FastAPI ideas are compared with
-their Ktor or Spring equivalents. If Python tooling itself is new to you, read
-[the Week 01 guide](../week01/README.md) first.
+This guide is written for complete beginners and fresh graduates. No prior programming
+experience is assumed. Every term is explained in plain words when it first appears, and the
+most common ones are collected in [Key words](#key-words) below. If you have never used
+Python or the command line, work through [the Week 01 guide](../week01/README.md) first; it
+starts from zero.
+
+If you already know Kotlin or Java, perhaps with Ktor or Spring, some sections add short
+comparisons with those tools. They are optional asides: you can skip every one of them and
+still follow the whole guide.
 
 ## Contents
 
-1. [What you will learn](#what-you-will-learn)
-2. [Prerequisites](#prerequisites)
-3. [Setup from a fresh clone](#setup-from-a-fresh-clone)
-4. [Expected output](#expected-output)
-5. [Optional interactive run](#optional-interactive-run)
-6. [How the code fits together](#how-the-code-fits-together)
-7. [File by file walkthrough](#file-by-file-walkthrough)
-8. [API reference](#api-reference)
-9. [Design notes](#design-notes)
-10. [Common errors and fixes](#common-errors-and-fixes)
-11. [What to try next](#what-to-try-next)
+1. [Quick start](#quick-start)
+2. [Key words](#key-words)
+3. [What you will learn](#what-you-will-learn)
+4. [Prerequisites](#prerequisites)
+5. [Setup from a fresh clone](#setup-from-a-fresh-clone)
+6. [Expected output](#expected-output)
+7. [Optional interactive run](#optional-interactive-run)
+8. [How the code fits together](#how-the-code-fits-together)
+9. [File by file walkthrough](#file-by-file-walkthrough)
+10. [API reference](#api-reference)
+11. [Design notes](#design-notes)
+12. [Common errors and fixes](#common-errors-and-fixes)
+13. [What to try next](#what-to-try-next)
+
+## Quick start
+
+The shortest path from nothing to a running Week 02 demo. You need git and uv installed (see
+[Prerequisites](#prerequisites)). Type each command in a terminal, one at a time.
+
+```bash
+git clone https://github.com/synchz/agentic-ai-engineering-lab.git
+cd agentic-ai-engineering-lab
+git checkout feat/w02-typed-fastapi-service
+uv sync --locked
+uv run python -m labs.week02.demo
+```
+
+- `git clone ...` downloads a copy of the project to your machine.
+- `cd agentic-ai-engineering-lab` moves the terminal into the downloaded folder.
+- `git checkout feat/w02-typed-fastapi-service` switches to the branch that holds the Week 02
+  code.
+- `uv sync --locked` installs Python and the exact library versions the project needs.
+- `uv run python -m labs.week02.demo` runs the demo, which calls the API in memory and prints
+  each result.
+
+To run the API as a real local server instead, see
+[Optional interactive run](#optional-interactive-run). For what each step prints and how to
+run the tests, see [Setup from a fresh clone](#setup-from-a-fresh-clone).
+
+## Key words
+
+- **Terminal** (or command line): a window where you type commands instead of clicking.
+- **Repository**: the project folder, tracked by **git**, a tool that records every change.
+  A **branch** is a named line of changes; each week of this lab has its own branch.
+- **HTTP**: the way programs talk over a network. A **client** sends a **request**, for
+  example "give me transaction `try-0001`", and a **server** sends back a **response**.
+- **API**: a set of requests a program accepts from other programs. Each request type is an
+  **endpoint**, such as `GET /health`. `GET` reads something and `POST` sends new data.
+- **Status code**: a number in every HTTP response. `200` and `201` mean success, `4xx` means
+  the request was wrong (for example `404` not found), and `5xx` means the server or something
+  it depends on failed.
+- **JSON**: a plain text format for data, such as `{"ok": true}`. Every response of this API
+  is JSON.
+- **CSV**: a plain text table where each line is a row and commas separate the columns.
+- **Database**: a program or file that stores data safely. This lab uses **SQLite**, a
+  database kept in a single file.
+- **FastAPI**: the Python library used here to build the API.
+- **Test**: a small piece of code that runs the real code and checks the answer. **pytest**
+  runs all of them.
 
 ## What you will learn
 
-Each item points to the place in the code where you can see it.
+Each item points to the place in the code where you can see it. A sentence that starts with
+"If you know Kotlin or Java" is an optional aside; skip it if those names mean nothing to you.
 
 - **App factory and routing.** `create_app(settings)` in `api/main.py` builds a new `FastAPI`
-  object from explicit settings, the same idea as a Ktor `Application.module()` function. The
-  routes live on an `APIRouter` in `api/routes.py`, declared with decorators such as
-  `@router.post("/transactions/import")`, which is close to Spring's `@PostMapping` on a
-  `@RestController`.
-- **Pydantic strict models.** `api/schemas.py` defines request and response models as
-  `BaseModel` classes with `strict=True, extra="forbid", frozen=True`. Strict means a number is
-  never silently accepted where a string is expected, and `extra="forbid"` rejects unknown
-  fields. Think of a Kotlin `data class` with kotlinx.serialization plus Bean Validation
-  annotations, where validation always runs.
-- **Dependency injection.** Route parameters such as
+  object, the app, from explicit settings. A **route** connects one endpoint to the Python
+  function that answers it. The routes live on an `APIRouter` in `api/routes.py`, declared
+  with **decorators** (lines starting with `@` placed just above a function) such as
+  `@router.post("/transactions/import")`. If you know Kotlin or Java: `create_app` is the same
+  idea as a Ktor `Application.module()` function, and the decorator is close to Spring's
+  `@PostMapping` on a `@RestController`.
+- **Pydantic strict models.** A **model** is a class that describes the exact shape of some
+  data and checks it. `api/schemas.py` defines request and response models as `BaseModel`
+  classes with `strict=True, extra="forbid", frozen=True`. Strict means a number is never
+  silently accepted where a string is expected, and `extra="forbid"` rejects unknown fields.
+  If you know Kotlin or Java: think of a Kotlin `data class` with kotlinx.serialization plus
+  Bean Validation annotations, where validation always runs.
+- **Dependency injection.** Instead of each route building the objects it needs, it asks for
+  them and FastAPI hands them over. Route parameters such as
   `service: Annotated[ImportService, Depends(get_import_service)]` ask FastAPI to call a
-  provider function for each request. Providers can depend on other providers. This plays the
-  role of Spring constructor injection, but it is resolved per request, and tests can swap
-  any provider through `app.dependency_overrides`.
+  provider function for each request. Providers can depend on other providers, and tests can
+  swap any provider through `app.dependency_overrides`. If you know Kotlin or Java: this plays
+  the role of Spring constructor injection, but it is resolved per request.
 - **Lifespan.** The `lifespan` function inside `create_app` opens the SQLite repository and the
-  HTTP client when the server starts and closes the client when it stops. It is similar to
-  Spring's `@PostConstruct` and `@PreDestroy`, or Ktor's `ApplicationStarted` and
-  `ApplicationStopped` events. Nothing touches the disk or network at import time.
-- **Typed response envelopes and error handling.** Every success is `SuccessEnvelope[T]` and
-  every failure is `ErrorEnvelope`. `api/errors.py` registers exception handlers, the FastAPI
-  version of Spring's `@ControllerAdvice` or Ktor's `StatusPages` plugin, so even FastAPI's own
-  validation errors and unknown routes use the same JSON shape.
-- **Idempotency with a payload fingerprint.** `api/service.py` hashes a canonical form of the
-  CSV text with sha256. A repeat of the same `import_id` with the same fingerprint returns the
+  HTTP client when the server starts and closes the client when it stops. Nothing touches the
+  disk or network at import time, that is, merely when Python loads the file. If you know
+  Kotlin or Java: it is similar to Spring's `@PostConstruct` and `@PreDestroy`, or Ktor's
+  `ApplicationStarted` and `ApplicationStopped` events.
+- **Typed response envelopes and error handling.** An **envelope** is a fixed outer JSON shape
+  that wraps every answer. Every success is `SuccessEnvelope[T]` and every failure is
+  `ErrorEnvelope`. `api/errors.py` registers **exception handlers**, functions that turn a
+  raised error into a response, so even FastAPI's own validation errors and unknown routes use
+  the same JSON shape. If you know Kotlin or Java: this is the FastAPI version of Spring's
+  `@ControllerAdvice` or Ktor's `StatusPages` plugin.
+- **Idempotency with a payload fingerprint.** Idempotent means that sending the same request
+  twice has the same effect as sending it once, so a client can safely retry. A
+  **fingerprint** is a short code computed from the data; the same data always gives the same
+  code. `api/service.py` hashes a canonical form of the CSV text with sha256. A repeat of the same `import_id` with the same fingerprint returns the
   stored result with 200; a repeat with a different fingerprint is a 409 conflict.
 - **SQLite transactions.** `api/repository.py` uses the standard library `sqlite3` module and
   writes each import inside `BEGIN IMMEDIATE` ... `COMMIT`, rolling back on any error.
-- **HTTPX client with timeouts and retries.** `api/upstream.py` wraps `httpx.AsyncClient`
-  (comparable to Ktor's `HttpClient` or Spring's `WebClient`) with separate connect and read
-  timeouts and a small, capped retry loop for safe cases only.
+- **HTTPX client with timeouts and retries.** `api/upstream.py` wraps `httpx.AsyncClient`, a
+  library for sending HTTP requests to another service, with separate connect and read
+  **timeouts** (how long to wait before giving up) and a small, capped retry loop for safe
+  cases only. If you know Kotlin or Java: it is comparable to Ktor's `HttpClient` or Spring's
+  `WebClient`.
 - **TestClient.** `fastapi.testclient.TestClient` sends real HTTP requests to the app in
-  memory, without opening a port. It plays the part of Ktor's `testApplication` or Spring's
-  `MockMvc`. `httpx.MockTransport` replaces the merchant service, much like Ktor's
+  memory, without opening a **port** (the numbered network door a server listens on).
+  `httpx.MockTransport` replaces the merchant service with a fake one. If you know Kotlin or
+  Java: these play the part of Ktor's `testApplication` or Spring's `MockMvc`, and Ktor's
   `MockEngine`.
 - **OpenAPI.** FastAPI generates an OpenAPI document from the routes and models. It is served
   at `/openapi.json`, rendered at `/docs`, and exported to `docs/openapi-week02.json` by
@@ -91,9 +157,10 @@ uv --version
 curl --version
 ```
 
-You should be comfortable with the Week 01 ideas: dataclasses, type hints, `Decimal` money,
-the CSV import that reports bad rows one by one, and `asyncio` timeouts. They are explained in
-[the Week 01 guide](../week01/README.md). Week 02 reuses that code directly.
+Week 02 reuses the Week 01 code directly and builds on its ideas: dataclasses, type hints,
+`Decimal` money, the CSV import that reports bad rows one by one, and `asyncio` timeouts. If
+any of those are new to you, that is fine: they are explained from the beginning in
+[the Week 01 guide](../week01/README.md), and it is worth reading that first.
 
 ## Setup from a fresh clone
 
@@ -227,9 +294,9 @@ How to read it, line by line:
 `uv run pytest -q tests/week02` (each dot is one passing test):
 
 ```text
-........................................................................ [ 94%]
-....                                                                     [100%]
-76 passed in 0.83s
+........................................................................ [ 82%]
+...............                                                          [100%]
+87 passed in 1.04s
 ```
 
 `uv run ruff check .`:
@@ -336,7 +403,8 @@ idempotent-replayed: true
 The status is 200 instead of 201, the body is identical, and the `idempotent-replayed: true`
 header tells the client that nothing new was written. The `date` line shows your own time.
 
-Read one transaction back, no key needed:
+Read one transaction back, no key needed (see
+[Design notes](#design-notes) for why this read is open in this lab only):
 
 ```bash
 curl -s http://127.0.0.1:8000/transactions/try-0001
@@ -545,7 +613,8 @@ suits the async HTTPX client.
 **`schemas.py`** holds every model that crosses the HTTP boundary. `ImportRequest` accepts only
 `import_id` (1 to 64 characters, matching `IMPORT_ID_PATTERN`) and `csv_text`. There is no file
 path field, so a client can never ask the server to read a local file. `SuccessEnvelope[DataT]`
-is a generic model, the Python version of `data class SuccessEnvelope<T>(val data: T)`.
+is a generic model: `DataT` is a placeholder for whatever type of data a given route returns.
+(If you know Kotlin: it is the Python version of `data class SuccessEnvelope<T>(val data: T)`.)
 `MerchantData` is the one model that is not strict, because it reads another service's
 answer: it ignores extra fields but still checks the fields it needs.
 
@@ -560,8 +629,10 @@ request data.
 **`service.py`** contains the import rules and knows nothing about HTTP. `ImportService.import_csv`
 checks the UTF-8 size, builds the canonical text, computes the sha256 fingerprint, and checks
 whether the `import_id` is already stored. If it is, `_replay` returns the stored result or
-raises `ImportIdConflictError`. Otherwise it parses the CSV with the Week 01 parser, rejects
-the whole import if any row is invalid or there are no rows, and saves it. Each outcome has
+raises `ImportIdConflictError`. Otherwise it parses the CSV with the Week 01 parser, checks
+that every `transaction_id` can be looked up later (at most 128 characters, only letters,
+digits, `-` and `_`), rejects the whole import if any row is invalid or there are no rows,
+and saves it. Each outcome has
 its own exception class, so `errors.py` can map it precisely.
 
 **`repository.py`** stores and reads imports with `sqlite3`. `TransactionRepository` is a
@@ -655,11 +726,12 @@ Success:
 Every error, including FastAPI request validation errors and unknown routes:
 
 ```json
-{"ok": false, "error": {"code": "invalid_rows", "message": "2 rows are invalid, nothing was imported", "details": [{"row": 2, "field": "amount", "reason": "must be a plain decimal number with an optional sign"}]}}
+{"ok": false, "error": {"code": "invalid_rows", "message": "1 row is invalid, nothing was imported", "details": [{"row": 2, "field": "amount", "reason": "must be a plain decimal number with an optional sign"}]}}
 ```
 
 `details` lists one entry per problem with an optional `row` (1-based CSV data row), an
-optional `field` and a `reason`. Rejected values are never echoed back.
+optional `field` and a `reason`. Rejected values are never echoed back. The `invalid_rows`
+message says "1 row is invalid" for one bad row and "N rows are invalid" otherwise.
 
 ### Error codes
 
@@ -690,8 +762,13 @@ optional `field` and a `reason`. Rejected values are never echoed back.
   normalised text is what gets parsed and stored, including line breaks inside quoted fields,
   so a stored value always matches its fingerprint. A retry that only changes line endings is
   still an identical retry.
-- A `transaction_id` longer than 128 characters is rejected at import as an invalid row,
-  because `GET /transactions/{transaction_id}` accepts at most 128 characters.
+- A `transaction_id` must be 1 to 128 characters long and use only letters `A-Z` and `a-z`,
+  digits `0-9`, `-` and `_` (`TRANSACTION_ID_PATTERN` in `schemas.py`), for example
+  `txn-0001` or `try-0001`. Any other id is rejected at import as an invalid row on the
+  field `transaction_id`, and the whole import is rejected, because
+  `GET /transactions/{transaction_id}` could not reach it: the route accepts at most 128
+  characters, and a character such as `/`, a space, `?` or `#` would change or break the URL
+  path. The reason in the error never repeats the rejected id.
 - A repeated `import_id` with the same fingerprint returns 200, the stored body and the
   header `Idempotent-Replayed: true`. A rejected import stores nothing, so its `import_id`
   can be used again.
@@ -703,6 +780,8 @@ optional `field` and a `reason`. Rejected values are never echoed back.
 - The API key check is for local demos only. The key is compared in constant time and never
   logged. When `LAB_API_KEY` is unset the write and merchant endpoints return 503, so the
   service is never open by accident. Reading a transaction and the health check stay open.
+- Reading a transaction without a key is intentional for this synthetic, local-only lab. It is
+  not a production pattern: a real service must authenticate every read of transaction data.
 - Logs record outcomes, ids and counts. They never contain CSV text, account ids or keys.
 - Merchant lookups retry only `GET` requests, only after a connect error or a 502 or 503,
   and stop after `upstream_max_attempts` (3 by default). Timeouts are reported as 504

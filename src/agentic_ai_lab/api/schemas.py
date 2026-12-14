@@ -11,6 +11,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 IMPORT_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
 TRANSACTION_ID_MAX_LENGTH = 128
+# An imported transaction id must fit in one URL path segment of
+# GET /transactions/{transaction_id}, so only letters, digits, "-" and "_" are allowed.
+TRANSACTION_ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 MERCHANT_NAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9 &.'-]{0,99}$"
 
 _STRICT = ConfigDict(strict=True, extra="forbid", frozen=True)

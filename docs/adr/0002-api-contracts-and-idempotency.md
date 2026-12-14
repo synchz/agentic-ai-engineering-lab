@@ -31,8 +31,10 @@ cases apart.
   returns 201. The same `import_id` with the same fingerprint returns 200 and the stored body.
   The same `import_id` with a different fingerprint returns 409.
 - An import is all or nothing. Any invalid row rejects the import with 422 and lists every
-  row error. A transaction id longer than the 128 characters that the lookup route accepts is
-  one of those row errors. A transaction id already stored by another import rejects it with 409. The
+  row error. A transaction id that the lookup route could not reach is one of those row
+  errors: it must be at most 128 characters and use only letters, digits, `-` and `_`, so it
+  always fits in one URL path segment. A transaction id already stored by another import
+  rejects it with 409. The
   import row and its transaction rows are written in one SQLite `BEGIN IMMEDIATE`
   transaction, and any failure rolls it back.
 - An oversized `csv_text` returns 413 rather than 422, because the request is valid but too

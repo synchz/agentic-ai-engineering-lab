@@ -248,6 +248,55 @@ def test_transaction_id_over_lookup_limit_rejected_at_import(
     assert client.get(f"/transactions/{longest}").status_code == 200
 
 
+@pytest.mark.parametrize(
+    "bad_id",
+    ["txn/0001", "txn 0001", "txn?1", "txn%2F1", "txn#1", "txn.1", "txné1"],
+)
+def test_url_unsafe_transaction_id_rejected_at_import(
+    client: TestClient, tmp_path: Path, bad_id: str
+) -> None:
+    text = csv_text(csv_row("txn-1"), csv_row(bad_id))
+    response = post_import(client, "imp-1", text)
+    body = assert_error(response, 422, "invalid_rows")
+    assert body["error"]["message"] == "1 row is invalid, nothing was imported"
+    [detail] = body["error"]["details"]
+    assert (detail["row"], detail["field"]) == (2, "transaction_id")
+    assert detail["reason"] == "must contain only letters, digits, '-' and '_'"
+    assert bad_id not in response.text
+    assert count_rows(tmp_path / "lab.sqlite3", "transactions") == 0
+    assert count_rows(tmp_path / "lab.sqlite3", "imports") == 0
+    assert_error(client.get("/transactions/txn-1"), 404, "transaction_not_found")
+
+
+def test_url_safe_transaction_ids_import_and_can_be_fetched(client: TestClient) -> None:
+    ids = ["txn-0001", "try-0001", "txn-1", "TXN_2", "9", "a_b-C_9"]
+    response = post_import(client, "imp-1", csv_text(*(csv_row(i) for i in ids)))
+    assert response.status_code == 201, response.text
+    assert response.json()["data"]["transaction_ids"] == ids
+    for transaction_id in ids:
+        fetched = client.get(f"/transactions/{transaction_id}")
+        assert fetched.status_code == 200, transaction_id
+        assert fetched.json()["data"]["transaction_id"] == transaction_id
+
+
+@pytest.mark.parametrize(
+    ("bad_rows", "message"),
+    [
+        (1, "1 row is invalid, nothing was imported"),
+        (2, "2 rows are invalid, nothing was imported"),
+        (3, "3 rows are invalid, nothing was imported"),
+    ],
+)
+def test_invalid_rows_message_is_pluralized(
+    client: TestClient, bad_rows: int, message: str
+) -> None:
+    rows = [csv_row(f"txn-{n}", amount="x") for n in range(bad_rows)]
+    response = post_import(client, "imp-1", csv_text(csv_row("txn-ok"), *rows))
+    body = assert_error(response, 422, "invalid_rows")
+    assert body["error"]["message"] == message
+    assert len(body["error"]["details"]) == bad_rows
+
+
 def test_missing_transaction_404(client: TestClient) -> None:
     assert_error(client.get("/transactions/txn-404"), 404, "transaction_not_found")
 

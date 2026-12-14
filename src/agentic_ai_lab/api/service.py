@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import re
 from dataclasses import dataclass
 
 from agentic_ai_lab.api.repository import (
@@ -10,7 +11,7 @@ from agentic_ai_lab.api.repository import (
     TransactionIdClashError,
     TransactionRepository,
 )
-from agentic_ai_lab.api.schemas import TRANSACTION_ID_MAX_LENGTH
+from agentic_ai_lab.api.schemas import TRANSACTION_ID_MAX_LENGTH, TRANSACTION_ID_PATTERN
 from agentic_ai_lab.foundations.csv_import import CsvImportError, RowError, parse_transactions_csv
 from agentic_ai_lab.foundations.models import Transaction
 
@@ -31,9 +32,15 @@ class InvalidCsvError(ImportRejectedError):
     """The CSV text as a whole cannot be parsed, for example because of a bad header."""
 
 
+def invalid_rows_message(count: int) -> str:
+    """The invalid_rows message, with "row is" for one row and "rows are" otherwise."""
+    noun = "row is" if count == 1 else "rows are"
+    return f"{count} {noun} invalid, nothing was imported"
+
+
 class InvalidRowsError(ImportRejectedError):
     def __init__(self, errors: tuple[RowError, ...]) -> None:
-        super().__init__(f"{len(errors)} rows are invalid, nothing was imported")
+        super().__init__(invalid_rows_message(len(errors)))
         self.errors = errors
 
 
@@ -77,14 +84,29 @@ def fingerprint(csv_text: str) -> str:
     return hashlib.sha256(canonical_payload(csv_text)).hexdigest()
 
 
+_TRANSACTION_ID_RE = re.compile(TRANSACTION_ID_PATTERN)
+
+
+def _lookup_id_problem(transaction_id: str) -> str | None:
+    """Why GET /transactions/{transaction_id} could not reach this id, or None if it can.
+
+    The reason never repeats the id itself.
+    """
+    if len(transaction_id) > TRANSACTION_ID_MAX_LENGTH:
+        return f"must be at most {TRANSACTION_ID_MAX_LENGTH} characters"
+    if _TRANSACTION_ID_RE.fullmatch(transaction_id) is None:
+        return "must contain only letters, digits, '-' and '_'"
+    return None
+
+
 def _lookup_limit_errors(records: tuple[Transaction, ...]) -> tuple[RowError, ...]:
     """Reject ids that GET /transactions/{transaction_id} could never look up."""
-    reason = f"must be at most {TRANSACTION_ID_MAX_LENGTH} characters"
-    return tuple(
-        RowError(record.source_row, "transaction_id", reason)
-        for record in records
-        if len(record.transaction_id) > TRANSACTION_ID_MAX_LENGTH
-    )
+    errors: list[RowError] = []
+    for record in records:
+        problem = _lookup_id_problem(record.transaction_id)
+        if problem is not None:
+            errors.append(RowError(record.source_row, "transaction_id", problem))
+    return tuple(errors)
 
 
 class ImportService:
