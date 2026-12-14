@@ -10,9 +10,9 @@ Week 01 delivers a typed Python transaction lab with validated immutable records
 
 Week 02 builds on it with a typed local FastAPI service: strict request models, one error envelope for every failure, all or nothing SQLite imports with idempotent retries, and an HTTPX merchant client with timeouts and capped retries. Run it with `uv run python -m labs.week02.demo`. See [labs/week02/README.md](labs/week02/README.md).
 
-Both weeks are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01) and [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02). Progress is tracked in the [weekly index](docs/weekly-index.md).
+Weeks 01, 02 and 03 are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01), [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02) and [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03). Progress is tracked in the [weekly index](docs/weekly-index.md).
 
-Week 03 (In review) covers ML intuition, transformers and embeddings on one synthetic merchant matching problem: a fixed rule baseline with a group-level train, validation and test split, cosine similarity and a stable softmax, a local WordPiece tokenizer with a hand-written vocabulary, one fixed attention head with a causal mask, and lexical vs hand-authored vector ranking. It runs on the CPU with no model and no network. Run it with `uv run python -m labs.week03.demo`. See [labs/week03/README.md](labs/week03/README.md).
+Week 03 (released as [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03)) covers ML intuition, transformers and embeddings on one synthetic merchant matching problem: a fixed rule baseline with a group-level train, validation and test split, cosine similarity and a stable softmax, a local WordPiece tokenizer with a hand-written vocabulary, one fixed attention head with a causal mask, and lexical vs hand-authored vector ranking. It runs on the CPU with no model and no network. Run it with `uv run python -m labs.week03.demo`. See [labs/week03/README.md](labs/week03/README.md).
 
 ## Requirements
 

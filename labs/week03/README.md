@@ -70,13 +70,9 @@ uv run --locked python -m labs.week03.demo
 uv run --locked pytest -q tests/week03
 ```
 
-**Important:** the `week-03` tag is created only when this week is released. Until then,
-`git checkout week-03` fails because the tag does not exist yet. Reviewers use the pull
-request branch instead:
-
-```bash
-git checkout feat/w03-ml-transformers-embeddings
-```
+`git checkout week-03` checks out the `week-03` tag, a fixed snapshot of the code as it was
+when Week 03 was finished. Git prints a "detached HEAD" note here; that is expected and
+harmless when you only want to read and run the code.
 
 `uv sync --locked` needs internet once, to download Python and the free packages listed in
 `uv.lock`. After that, the demo and the tests need no network at all.
@@ -90,7 +86,7 @@ Tools and project words:
 - **Terminal**: a window where you type commands instead of clicking.
 - **Git**: a tool that records every change to a project folder (a **repository**). A
   **branch** is a named line of changes that can keep moving. A **tag** is a fixed label on
-  one snapshot that never moves; `week-03` will mark the finished Week 03 code.
+  one snapshot that never moves; `week-03` marks the finished Week 03 code.
 - **Python**: the programming language of this lab. **uv** is the tool that installs Python
   and the libraries the project needs, and runs commands inside the project.
 - **Dependency lock**: the file `uv.lock` lists the exact version of every library. `--locked`
@@ -208,7 +204,7 @@ folder that contains `pyproject.toml`.
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 03 (the tag exists only after release, see below)
+# 2. Check out Week 03
 git checkout week-03
 
 # 3. Install the exact versions from uv.lock
@@ -223,10 +219,9 @@ uv run --locked pytest -q tests/week03
 
 - `git clone ...` downloads the project into a new folder `agentic-ai-engineering-lab`.
 - `cd agentic-ai-engineering-lab` moves the terminal into that folder.
-- `git checkout week-03` switches to the fixed Week 03 snapshot. **The `week-03` tag is
-  created only when this week is released.** Until then, use
-  `git checkout feat/w03-ml-transformers-embeddings`, the pull request branch under review.
-  Git prints a "detached HEAD" note for a tag; that is expected and harmless.
+- `git checkout week-03` checks out the `week-03` tag, a fixed snapshot of the code as it was
+  when Week 03 was finished. Git prints a "detached HEAD" note here; that is expected and
+  harmless when you only want to read and run the code.
 - `uv sync --locked` creates a `.venv` folder and installs the libraries. This is the only step
   that needs internet. This week adds two free libraries: `tokenizers` (Apache-2.0), the
   Hugging Face tokenizer library, and `numpy` (BSD-3-Clause), for arrays and matrices.
@@ -972,5 +967,5 @@ production-quality system.
 - Recorded run, environment and evidence labels: [Week 03 results](../../reports/week03/results.md).
 - Design decision: [ADR 0003](../../docs/adr/0003-deterministic-cpu-only-tokenization-and-illustrative-vectors.md).
 - Earlier weeks: [Week 01 guide](../week01/README.md), [Week 02 guide](../week02/README.md).
-- After release, every path in this guide can be read at the tag:
+- Every path in this guide can be read at the tag:
   `https://github.com/synchz/agentic-ai-engineering-lab/tree/week-03/labs/week03`.
