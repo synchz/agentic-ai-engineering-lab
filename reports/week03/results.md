@@ -14,7 +14,7 @@ ML intuition, transformers and embeddings. See [labs/week03/README.md](../../lab
 
 ## Environment
 
-- Results below were measured on code commit `MEASURED_SHA`. A commit cannot contain its own
+- Results below were measured on code commit `7254ff1`. A commit cannot contain its own
   hash, so this line names the commit that holds the code and tests, and the commit that adds
   this line comes after it.
 - Branch: `feat/w03-ml-transformers-embeddings`, based on commit `4964e47` on `main`.
