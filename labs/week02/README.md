@@ -43,15 +43,16 @@ The shortest path from nothing to a running Week 02 demo. You need git and uv in
 ```bash
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git checkout feat/w02-typed-fastapi-service
+git checkout week-02
 uv sync --locked
 uv run python -m labs.week02.demo
 ```
 
 - `git clone ...` downloads a copy of the project to your machine.
 - `cd agentic-ai-engineering-lab` moves the terminal into the downloaded folder.
-- `git checkout feat/w02-typed-fastapi-service` switches to the branch that holds the Week 02
-  code.
+- `git checkout week-02` checks out the `week-02` tag, a fixed snapshot of the code as it was
+  when Week 02 was finished. Git prints a "detached HEAD" note here; that is expected and
+  harmless when you only want to read and run the code.
 - `uv sync --locked` installs Python and the exact library versions the project needs.
 - `uv run python -m labs.week02.demo` runs the demo, which calls the API in memory and prints
   each result.
@@ -64,7 +65,9 @@ run the tests, see [Setup from a fresh clone](#setup-from-a-fresh-clone).
 
 - **Terminal** (or command line): a window where you type commands instead of clicking.
 - **Repository**: the project folder, tracked by **git**, a tool that records every change.
-  A **branch** is a named line of changes; each week of this lab has its own branch.
+  A **branch** is a named line of changes that can keep growing. A **tag** is a fixed label
+  on one commit that never moves; this lab uses tags such as `week-02` to mark each finished
+  week.
 - **HTTP**: the way programs talk over a network. A **client** sends a **request**, for
   example "give me transaction `try-0001`", and a **server** sends back a **response**.
 - **API**: a set of requests a program accepts from other programs. Each request type is an
@@ -168,10 +171,10 @@ Run these commands one at a time. Every command after `cd` must be run from the 
 root, the folder that contains `pyproject.toml`.
 
 ```bash
-# 1. Get the code and switch to the Week 02 branch
+# 1. Get the code and check out the Week 02 tag
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git checkout feat/w02-typed-fastapi-service
+git checkout week-02
 
 # 2. Create .venv and install the exact versions from uv.lock
 uv sync --locked
@@ -189,8 +192,8 @@ uv run ruff format --check .
 
 What each step does:
 
-- `git checkout feat/w02-typed-fastapi-service` switches to the branch that holds the Week 02
-  code. It also contains everything from Week 01.
+- `git checkout week-02` checks out the `week-02` tag, a fixed snapshot of the code as it was
+  when Week 02 was finished. It also contains everything from Week 01.
 - `uv sync --locked` creates `.venv` and installs FastAPI, Pydantic, HTTPX and Uvicorn (the
   web server) as well as pytest and Ruff, at the exact versions in `uv.lock`.
 - `uv run python -m labs.week02.demo` runs the demo as a module from the repository root. The
@@ -205,12 +208,32 @@ The blocks below are real output from the commands above. Version numbers and ti
 example `in 274ms` or `0.83s`) will differ on your machine. In this guide, `/path/to/` stands
 for the folder on your machine; your output shows the real location.
 
-`git checkout feat/w02-typed-fastapi-service`:
+`git checkout week-02`:
 
 ```text
-Switched to a new branch 'feat/w02-typed-fastapi-service'
-branch 'feat/w02-typed-fastapi-service' set up to track 'origin/feat/w02-typed-fastapi-service'.
+Note: switching to 'week-02'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at bf02e2f Merge pull request #3 from synchz/feat/w02-typed-fastapi-service
 ```
+
+This note is expected. A tag points at one fixed commit rather than a branch, so git says
+you are in "detached HEAD" state. It is harmless when you only want to read and run the
+code.
 
 `uv sync --locked` on a fresh clone:
 
