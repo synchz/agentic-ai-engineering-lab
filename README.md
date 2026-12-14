@@ -6,7 +6,7 @@ Each week will add runnable code, synthetic fixtures, tests, a short README and 
 
 ## Status
 
-Just starting. Week 01 begins 7 Dec 2026. Nothing beyond the skeleton exists yet.
+Week 01 is in review: a typed Python transaction lab with validated immutable records, exact `Decimal` money, strict CSV import with per-row errors, and simulated async lookups with timeouts and clean cancellation. Run it with `uv run python -m labs.week01.demo`. See [labs/week01/README.md](labs/week01/README.md) and the [weekly index](docs/weekly-index.md).
 
 ## Requirements
 
