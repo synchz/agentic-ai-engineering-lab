@@ -28,3 +28,13 @@ Data rows are numbered from 1, not counting the header.
 | 12 | Ordinary GBP debit |
 
 Expected import result: 7 records and 5 row errors. Totals are GBP `2397.85` and EUR `0.30`.
+
+## week03/
+
+Week 03 fixtures. All merchant names are fictional.
+
+| File | Contents |
+| ---- | -------- |
+| `merchant_pairs.json` | 12 hand-labeled query and candidate pairs in 6 groups. Each group has one true alias and one lookalike that is a different merchant. Labels were written before any score was computed. |
+| `merchant_vectors.json` | 18 hand-authored 5-dimensional vectors, one per query and candidate id, provenance `hand_authored_illustrative_fixture`. Not produced by any model. |
+| `tokenizer.json` | The WordPiece tokenizer `lab-wordpiece-v1` with a 29-entry hand-written vocabulary. Rebuild it with `uv run python -m labs.week03.build_tokenizer`. |

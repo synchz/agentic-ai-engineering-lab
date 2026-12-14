@@ -12,6 +12,8 @@ Week 02 builds on it with a typed local FastAPI service: strict request models, 
 
 Both weeks are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01) and [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02). Progress is tracked in the [weekly index](docs/weekly-index.md).
 
+Week 03 (In review) covers ML intuition, transformers and embeddings on one synthetic merchant matching problem: a fixed rule baseline with a group-level train, validation and test split, cosine similarity and a stable softmax, a local WordPiece tokenizer with a hand-written vocabulary, one fixed attention head with a causal mask, and lexical vs hand-authored vector ranking. It runs on the CPU with no model and no network. Run it with `uv run python -m labs.week03.demo`. See [labs/week03/README.md](labs/week03/README.md).
+
 ## Requirements
 
 - Python 3.12
