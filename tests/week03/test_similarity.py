@@ -158,6 +158,40 @@ def test_sample_index_rejects_invalid_input(probs: object, seed: object) -> None
         sample_index(probs, seed=seed)  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize(
+    "probs",
+    [
+        pytest.param([1e308, 1e308], id="sum-would-overflow"),
+        pytest.param([1.5], id="single-above-one"),
+        pytest.param([0.0, 1.0000001], id="slightly-above-one"),
+    ],
+)
+def test_sample_index_rejects_probability_above_one(probs: list[float]) -> None:
+    with pytest.raises(ValueError, match="probabilities must be between 0 and 1"):
+        sample_index(probs, seed=1)
+
+
+@pytest.mark.parametrize(
+    ("probs", "allowed"),
+    [
+        pytest.param([0.5, 0.5], {0, 1}, id="half-half"),
+        pytest.param([1.0], {0}, id="single"),
+        pytest.param([0.1] * 10, set(range(10)), id="sums-to-one-within-tolerance"),
+        pytest.param([1 / 3, 1 / 3, 1 / 3], {0, 1, 2}, id="thirds"),
+    ],
+)
+def test_sample_index_accepts_valid_distributions(probs: list[float], allowed: set[int]) -> None:
+    draws = {sample_index(probs, seed=s) for s in range(30)}
+    assert draws <= allowed
+    assert sample_index(probs, seed=5) == sample_index(probs, seed=5)
+
+
+def test_sample_index_seeded_draws_are_unchanged() -> None:
+    # Same draws the Week 03 demo prints for softmax([2, 1, 0]).
+    probs = softmax((2.0, 1.0, 0.0))
+    assert [sample_index(probs, seed=s) for s in (1, 2, 3, 4, 5)] == [0, 2, 0, 0, 0]
+
+
 # An int too large for a float must raise ValueError, not OverflowError.
 HUGE = 10**400
 

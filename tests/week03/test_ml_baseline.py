@@ -342,8 +342,26 @@ def test_load_rejects_integer_with_too_many_digits(tmp_path: Path, fixture_dir: 
     path = _edited_pairs_file(
         tmp_path, fixture_dir, '"is_match": true', '"is_match": 1' + "0" * 5000
     )
-    with pytest.raises(FixtureError, match="cannot parse JSON"):
+    with pytest.raises(FixtureError, match="cannot parse JSON") as info:
         load_pairs(path)
+    message = str(info.value)
+    assert message == (
+        f"{path}: cannot parse JSON: an integer has more than 4300 digits, "
+        "which is too large to read; use smaller numbers"
+    )
+    assert "set_int_max_str_digits" not in message
+
+
+def test_negative_integer_with_too_many_digits_gives_plain_message() -> None:
+    text = '{"n": -' + "9" * 5000 + "}"
+    with pytest.raises(ValueError, match="more than 4300 digits") as info:
+        loads_without_duplicate_keys(text)
+    assert "set_int_max_str_digits" not in str(info.value)
+
+
+def test_integer_at_the_digit_limit_still_parses() -> None:
+    digits = "9" * 4300
+    assert loads_without_duplicate_keys('{"n": ' + digits + "}") == {"n": int(digits)}
 
 
 def test_merchant_pair_is_frozen() -> None:

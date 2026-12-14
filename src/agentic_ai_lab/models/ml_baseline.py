@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -284,7 +285,7 @@ def read_json_object(path: Path) -> dict[str, Any]:
         ) from err
     except DuplicateKeyError as err:
         raise FixtureError(f"{path}: {err}") from err
-    except ValueError as err:  # for example an integer literal with more than 4300 digits
+    except ValueError as err:  # for example IntegerTooLongError
         raise FixtureError(f"{path}: cannot parse JSON: {err}") from err
     except RecursionError as err:
         raise FixtureError(f"{path}: JSON is nested too deeply") from err
@@ -304,6 +305,17 @@ class DuplicateKeyError(ValueError):
         self.key = key
 
 
+class IntegerTooLongError(ValueError):
+    """A JSON integer literal has more digits than Python will convert."""
+
+    def __init__(self, limit: int) -> None:
+        super().__init__(
+            f"an integer has more than {limit} digits, which is too large to read; "
+            "use smaller numbers"
+        )
+        self.limit = limit
+
+
 class _ObjectWithDuplicates(dict[str, Any]):
     """A parsed JSON object that repeated at least one key; the first repeat is kept."""
 
@@ -314,13 +326,21 @@ def loads_without_duplicate_keys(text: str) -> Any:
     """Parse JSON like json.loads, but reject an object that repeats a key at any depth.
 
     json.loads would silently keep the last value. The error names the location of the
-    object, such as "top level" or "pairs[3]", and the repeated key.
+    object, such as "top level" or "pairs[3]", and the repeated key. An integer literal
+    longer than Python's digit limit raises IntegerTooLongError with a plain message.
     """
-    data = json.loads(text, object_pairs_hook=_collect_object)
+    data = json.loads(text, object_pairs_hook=_collect_object, parse_int=_parse_int)
     found = _first_duplicate(data)
     if found is not None:
         raise DuplicateKeyError(*found)
     return data
+
+
+def _parse_int(literal: str) -> int:
+    limit = sys.get_int_max_str_digits()
+    if limit and len(literal.lstrip("-")) > limit:
+        raise IntegerTooLongError(limit)
+    return int(literal)
 
 
 def _collect_object(items: list[tuple[str, Any]]) -> dict[str, Any]:

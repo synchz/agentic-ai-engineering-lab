@@ -78,6 +78,19 @@ def test_artifact_with_duplicate_key_is_rejected(tmp_path: Path, fixture_dir: Pa
         load_tokenizer(path)
 
 
+def test_artifact_with_too_long_integer_gives_plain_message(
+    tmp_path: Path, fixture_dir: Path
+) -> None:
+    path = _modified_artifact(
+        tmp_path, fixture_dir, b'"cafe": 25,', b'"cafe": 2' + b"5" * 5000 + b","
+    )
+    with pytest.raises(TokenizerArtifactError, match="more than 4300 digits") as info:
+        load_tokenizer(path)
+    message = str(info.value)
+    assert "too large to read; use smaller numbers" in message
+    assert "set_int_max_str_digits" not in message
+
+
 def test_build_script_reproduces_committed_artifact(fixture_dir: Path) -> None:
     committed = (fixture_dir / "tokenizer.json").read_bytes()
     assert build_tokenizer.render().encode("utf-8") == committed

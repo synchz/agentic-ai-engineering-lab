@@ -97,7 +97,13 @@ def sample_index(probabilities: Sequence[float], *, seed: int) -> int:
     probs = _finite_vector(probabilities, "probabilities")
     if any(p < 0 for p in probs):
         raise ValueError("probabilities must not be negative")
-    total = math.fsum(probs)
+    if any(p > 1.0 for p in probs):
+        raise ValueError("probabilities must be between 0 and 1")
+    try:
+        total = math.fsum(probs)
+    except OverflowError as err:
+        # Safety net: each value is at most 1, so this needs an absurdly long input.
+        raise ValueError("probabilities are too large to add up; use a valid distribution") from err
     if abs(total - 1.0) > PROBABILITY_TOLERANCE:
         raise ValueError(f"probabilities must sum to 1, got {total!r}")
     draw = random.Random(seed).random() * total
