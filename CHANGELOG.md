@@ -26,6 +26,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   lab README, results and ADR 0002 on API contracts and idempotency.
 - `parse_transactions_csv(text)`, the single CSV parser used by `load_transactions(path)`.
 - Runtime dependencies: FastAPI, Pydantic, HTTPX and Uvicorn.
+- Week 03 (in review): `agentic_ai_lab.models` with a labeled synthetic merchant pairs
+  fixture, a seeded group-level train, validation and test split, a fixed normalized
+  equality rule and confusion matrix metrics that report undefined precision or recall as
+  undefined.
+- Week 03 (in review): pure Python Jaccard overlap, overflow-safe cosine similarity, a stable
+  softmax and seeded sampling, with a NumPy cosine for comparison.
+- Week 03 (in review): a local WordPiece tokenizer `lab-wordpiece-v1` built from a
+  hand-written vocabulary with `labs/week03/build_tokenizer.py`, committed as
+  `fixtures/synthetic/week03/tokenizer.json` with a pinned SHA-256 digest.
+- Week 03 (in review): NumPy scaled dot-product attention with an optional causal mask on
+  fixed matrices.
+- Week 03 (in review): lexical vs hand-authored illustrative vector ranking with hit@k,
+  precision@k and recall@k, and a deliberately misleading near match.
+- Week 03 (in review): demo (`uv run python -m labs.week03.demo`), lab README, results and
+  ADR 0003 on deterministic CPU-only tokenization and illustrative vectors.
+- Runtime dependencies: `tokenizers` and `numpy`.
 
 ### Changed
 

@@ -1,0 +1,27 @@
+{
+  "provenance": "hand_authored_illustrative_fixture",
+  "version": "merchant-vectors-v1",
+  "dimension": 5,
+  "axes": ["food_and_drink", "transport", "health", "leisure", "goods"],
+  "construction_note": "Written by hand, not produced by any model. Each number says roughly how strongly a name suggests that kind of business, from 0 to 1. The values describe the kind of business only, never which exact merchant it is, so two different merchants of the same kind get similar vectors on purpose. They were written after the labels and chosen to show how geometry can agree or disagree with word overlap. They say nothing about how a real embedding model would score these names.",
+  "vectors": [
+    {"id": "q01", "values": [0.9, 0.0, 0.0, 0.1, 0.3], "note": "bakery: food, some goods"},
+    {"id": "c01", "values": [0.9, 0.0, 0.0, 0.1, 0.3], "note": "same bakery, same reading as q01"},
+    {"id": "c02", "values": [0.8, 0.0, 0.0, 0.4, 0.2], "note": "brewery: drink with more leisure"},
+    {"id": "q02", "values": [0.0, 0.8, 0.1, 0.3, 0.4], "note": "bicycle shop: transport and goods"},
+    {"id": "c03", "values": [0.0, 0.9, 0.1, 0.2, 0.4], "note": "same bicycle shop, full name"},
+    {"id": "c04", "values": [0.1, 0.0, 0.0, 0.9, 0.1], "note": "cinema: leisure"},
+    {"id": "q03", "values": [0.0, 0.0, 0.9, 0.0, 0.4], "note": "pharmacy: health and goods"},
+    {"id": "c05", "values": [0.0, 0.0, 0.7, 0.1, 0.6], "note": "chemist: health, read as more of a shop"},
+    {"id": "c06", "values": [0.0, 0.0, 0.9, 0.0, 0.45], "note": "pharmacy supplier: health and goods"},
+    {"id": "q04", "values": [0.8, 0.0, 0.0, 0.0, 0.6], "note": "grocer: food and goods"},
+    {"id": "c07", "values": [0.8, 0.0, 0.0, 0.0, 0.6], "note": "same grocer, same reading as q04"},
+    {"id": "c08", "values": [0.8, 0.0, 0.0, 0.1, 0.6], "note": "another grocer: food and goods"},
+    {"id": "q05", "values": [0.9, 0.0, 0.0, 0.3, 0.1], "note": "cafe: drink with some leisure"},
+    {"id": "c09", "values": [0.9, 0.0, 0.0, 0.4, 0.1], "note": "coffee house: drink with some leisure"},
+    {"id": "c10", "values": [0.8, 0.0, 0.0, 0.3, 0.2], "note": "another cafe"},
+    {"id": "q06", "values": [0.0, 0.9, 0.0, 0.1, 0.0], "note": "taxi: transport"},
+    {"id": "c11", "values": [0.0, 0.9, 0.0, 0.0, 0.1], "note": "same taxi firm, different wording"},
+    {"id": "c12", "values": [0.0, 0.1, 0.0, 0.1, 0.9], "note": "cable supplier: goods"}
+  ]
+}

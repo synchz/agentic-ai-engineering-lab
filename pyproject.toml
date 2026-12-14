@@ -9,7 +9,9 @@ license-files = ["LICENSE"]
 dependencies = [
     "fastapi>=0.168.0",
     "httpx>=0.29.0",
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
+    "tokenizers>=0.23.3",
     "uvicorn>=0.56.0",
 ]
 
