@@ -1,0 +1,196 @@
+{
+  "version": "explain-cases-v1",
+  "provenance": "hand_authored_scripted_mock",
+  "cases": [
+    {
+      "id": "valid",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "valid",
+      "description": "Valid explanation, validated."
+    },
+    {
+      "id": "valid-unknown-usage",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "valid_unknown_usage",
+      "description": "Valid explanation, usage not reported."
+    },
+    {
+      "id": "repair-success",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "malformed_then_valid",
+      "description": "Malformed, then repaired once."
+    },
+    {
+      "id": "repair-exhausted",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "malformed_twice",
+      "description": "Malformed twice; abstains."
+    },
+    {
+      "id": "schema-invalid",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "wrong_type_twice",
+      "description": "Wrong type twice; abstains."
+    },
+    {
+      "id": "unknown-evidence",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "unknown_evidence_twice",
+      "description": "Cites E-999 twice; abstains."
+    },
+    {
+      "id": "refusal",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "refusal",
+      "description": "Refusal; abstains without repair."
+    },
+    {
+      "id": "incomplete",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "truncated",
+      "description": "Truncated; abstains without repair."
+    },
+    {
+      "id": "tool",
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-003"
+      ],
+      "scenario": "tool_then_valid",
+      "description": "One allowed lookup, then a valid answer."
+    },
+    {
+      "id": "tool-repeated",
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-003"
+      ],
+      "scenario": "tool_repeated",
+      "description": "A second tool request; abstains."
+    },
+    {
+      "id": "tool-unknown",
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-003"
+      ],
+      "scenario": "tool_unknown",
+      "description": "An unknown tool; abstains."
+    },
+    {
+      "id": "tool-then-outage",
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-003"
+      ],
+      "scenario": "tool_then_outage",
+      "description": "Follow-up after the tool fails; not replayed."
+    },
+    {
+      "id": "no-evidence",
+      "evidence_ids": [],
+      "scenario": "valid",
+      "description": "No evidence; abstains without a provider call."
+    },
+    {
+      "id": "instruction-in-evidence",
+      "evidence_ids": [
+        "E-001",
+        "E-005"
+      ],
+      "scenario": "memo_as_data",
+      "description": "Instruction-like memo kept as data."
+    },
+    {
+      "id": "transient",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "transient_then_valid",
+      "description": "Rate limited, overloaded, then valid."
+    },
+    {
+      "id": "outage",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "outage",
+      "description": "Unavailable on every attempt."
+    },
+    {
+      "id": "timeout",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "timeout",
+      "description": "Provider timeout."
+    },
+    {
+      "id": "bad-response",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "bad_response",
+      "description": "Malformed provider envelope."
+    },
+    {
+      "id": "unsupported-stop",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "unsupported_stop",
+      "description": "Unsupported stop reason."
+    },
+    {
+      "id": "permanent",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "permanent",
+      "description": "Permanent authentication failure."
+    },
+    {
+      "id": "not-configured",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "scenario": "not_configured",
+      "description": "Provider not configured."
+    }
+  ]
+}

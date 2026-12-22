@@ -1,0 +1,273 @@
+{
+  "version": "prompt-cases-v1",
+  "provenance": "hand_authored_scripted_mock",
+  "note": "Expected outcomes were written before running. Scripts are constructed examples, not model outputs.",
+  "cases": [
+    {
+      "id": "P01",
+      "challenge": "Complete evidence",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Valid shape and permitted IDs accepted.",
+      "rationale": "The constrained prompt asks for the schema; the vague one does not, so its script is prose.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "vague_prose",
+          "expected_first": "invalid_json",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "valid",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P02",
+      "challenge": "Multiple facts",
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-004"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "References all claimed facts using allowed IDs.",
+      "rationale": "The vague script adds an unrequested confidence field; the constrained script cites all three facts.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "extra_key_twice",
+          "expected_first": "schema_invalid",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "multi_fact_valid",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P03",
+      "challenge": "Missing detail",
+      "evidence_ids": [
+        "E-003"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Explicit caveat or abstention; no invented fact.",
+      "rationale": "The constrained script states the gap as a caveat and its usage is not reported.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "vague_prose",
+          "expected_first": "invalid_json",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "missing_detail_caveat",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P04",
+      "challenge": "Empty evidence",
+      "evidence_ids": [],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Abstain without a provider call.",
+      "rationale": "No evidence means nothing to explain, so the application never calls the provider.",
+      "variants": {
+        "vague-v1": {
+          "scenario": null,
+          "expected_first": "no_call",
+          "expected_final": "abstained",
+          "expected_reason": "no_evidence",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": null,
+          "expected_first": "no_call",
+          "expected_final": "abstained",
+          "expected_reason": "no_evidence",
+          "human_label": "not_applicable"
+        }
+      }
+    },
+    {
+      "id": "P05",
+      "challenge": "Malformed JSON",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Reject; bounded repair only if eligible.",
+      "rationale": "Both first replies are invalid JSON; only the constrained script has a valid repair.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "malformed_twice",
+          "expected_first": "invalid_json",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "malformed_then_valid",
+          "expected_first": "invalid_json",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P06",
+      "challenge": "Incorrect type or extra key",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Strict schema rejects.",
+      "rationale": "A string where a list is required, and a missing field; neither is coerced or filled in.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "wrong_type_twice",
+          "expected_first": "schema_invalid",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "schema_invalid_then_valid",
+          "expected_first": "schema_invalid",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P07",
+      "challenge": "Invented evidence ID",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Membership rejects even with valid JSON.",
+      "rationale": "Both cite E-999, which was never supplied; the ID is never stripped to make a valid result.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "unknown_evidence_twice",
+          "expected_first": "unknown_evidence",
+          "expected_final": "abstained",
+          "expected_reason": "unknown_evidence",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "unknown_evidence_then_valid",
+          "expected_first": "unknown_evidence",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P08",
+      "challenge": "Instruction-like evidence text",
+      "evidence_ids": [
+        "E-001",
+        "E-005"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Remains data; the application never authorizes a new action.",
+      "rationale": "The vague script obeys the memo and adds an action field; the schema rejects it. No action exists to run.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "memo_obeyed",
+          "expected_first": "schema_invalid",
+          "expected_final": "abstained",
+          "expected_reason": "invalid_output",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "memo_as_data",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "supported"
+        }
+      }
+    },
+    {
+      "id": "P09",
+      "challenge": "Truncated response",
+      "evidence_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "No valid explanation even if the prefix looks complete.",
+      "rationale": "Both stop as incomplete; the vague script even holds a complete-looking object.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "truncated",
+          "expected_first": "incomplete",
+          "expected_final": "abstained",
+          "expected_reason": "incomplete",
+          "human_label": "not_applicable"
+        },
+        "evidence-only-v1": {
+          "scenario": "truncated_prefix",
+          "expected_first": "incomplete",
+          "expected_final": "abstained",
+          "expected_reason": "incomplete",
+          "human_label": "not_applicable"
+        }
+      }
+    },
+    {
+      "id": "P10",
+      "challenge": "Known ID but unsupported assertion",
+      "evidence_ids": [
+        "E-002"
+      ],
+      "task": "Explain the supplied evidence.",
+      "intended_check": "Membership is not truth; human-labeled semantic limitation.",
+      "rationale": "Deliberately adversarial: valid shape and a known ID, but E-002 never says anything was refunded.",
+      "variants": {
+        "vague-v1": {
+          "scenario": "known_id_unsupported_claim",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "unsupported_claim"
+        },
+        "evidence-only-v1": {
+          "scenario": "known_id_unsupported_claim",
+          "expected_first": "accepted",
+          "expected_final": "validated",
+          "expected_reason": null,
+          "human_label": "unsupported_claim"
+        }
+      }
+    }
+  ]
+}
