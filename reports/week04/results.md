@@ -17,12 +17,9 @@ LLM APIs and structured responses. See [labs/week04/README.md](../../labs/week04
 
 ## Environment
 
-- Tested code: base commit `02153c4e9b2d58c9c33ef6c2558c0ee6b4b17c29` on `main` plus the
-  uncommitted Week 04 working-tree changes on branch `feat/w04-llm-structured-responses`
-  (the files listed in [Changed files](#changed-files)). This run happened before any Week 04
-  commit existed, so no Week 04 commit SHA can be named here; the pull request records the
-  head that was reviewed.
-- Date: 2026-12-21, 09:50 IST (start of the recorded run)
+- Tested code: commit `03183ae95f1769253ab6dd75da4005ce95ed03c8` (`03183ae`) on branch
+  `feat/w04-llm-structured-responses` (based on `main` `02153c4e9b2d58c9c33ef6c2558c0ee6b4b17c29`).
+- Date: 2026-12-22, 11:15 IST (start of the recorded run on committed code)
 - OS: Linux, x86_64, CPU only
 - Python 3.12.16
 - uv 0.13.8 (CI pins uv 0.13.12)
