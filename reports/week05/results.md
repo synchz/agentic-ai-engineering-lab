@@ -15,10 +15,11 @@ Document ingestion and chunking. See [labs/week05/README.md](../../labs/week05/R
 
 ## Environment
 
-- Tested code: commit `046a360cbb0c731906e1ad18e735cb89276a2573` (`046a360`) on branch
-  `feat/w05-document-ingestion-chunking` (based on `b78e4bd8a16b728ee9000551621caac5dd5395cd`
-  (`b78e4bd`), head of `feat/w04-llm-structured-responses`, Week 04 PR #7, not yet merged).
-- Date: 2026-12-24, 00:38 IST (start of the recorded run on committed code)
+- Tested code: commit `55b97bc147139adcd95ad2a53e0c3cf06b000da6` (`55b97bc`) on branch
+  `feat/w05-document-ingestion-chunking`, after the review fixes for manifest paths. That
+  commit follows merge commit `c022794`, which brings in `6718b17` (the merge of Week 04
+  PR #7 into `main`). The earlier recorded run was on `046a360`.
+- Date: 2026-12-24, 02:53 IST (start of the recorded run on committed code)
 - OS: Linux, x86_64, CPU only
 - Python 3.12.16
 - uv 0.13.8 (CI pins uv 0.13.12)
