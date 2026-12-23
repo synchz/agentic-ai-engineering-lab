@@ -15,11 +15,11 @@ Document ingestion and chunking. See [labs/week05/README.md](../../labs/week05/R
 
 ## Environment
 
-- Tested code: commit `55b97bc147139adcd95ad2a53e0c3cf06b000da6` (`55b97bc`) on branch
-  `feat/w05-document-ingestion-chunking`, after the review fixes for manifest paths. That
-  commit follows merge commit `c022794`, which brings in `6718b17` (the merge of Week 04
-  PR #7 into `main`). The earlier recorded run was on `046a360`.
-- Date: 2026-12-24, 02:53 IST (start of the recorded run on committed code)
+- Tested code: commit `483034c72362f4cd5317529f00ee7d03a7a2e6f2` (`483034c`) on branch
+  `feat/w05-document-ingestion-chunking`, after the review fix for the first metadata check
+  in `read_source`. Earlier recorded runs were on `046a360` and `55b97bc`. The CI run for
+  pull request #8 is linked in the `CI run` row under Open items.
+- Date: 2026-12-24, 03:04 IST (start of the recorded run on committed code)
 - OS: Linux, x86_64, CPU only
 - Python 3.12.16
 - uv 0.13.8 (CI pins uv 0.13.12)
