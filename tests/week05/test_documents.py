@@ -110,6 +110,36 @@ def test_manifest_entry_rejects_unsafe_paths(path: str) -> None:
         make_entry(b"x", path=path)
 
 
+INVALID_PATH_CHARS = ["\x00", "\x01", "\t", "\n", "\r", "\x1b", "\x1f", "\x7f"]
+
+
+@pytest.mark.parametrize("char", INVALID_PATH_CHARS)
+def test_manifest_entry_rejects_nul_and_control_characters_in_paths(char: str) -> None:
+    with pytest.raises(ValidationError, match="control characters"):
+        make_entry(b"x", path=f"tenant-t/doc{char}-v1.md")
+
+
+@pytest.mark.parametrize("char", INVALID_PATH_CHARS)
+def test_parse_manifest_rejects_control_characters_in_paths(char: str) -> None:
+    with pytest.raises(ManifestError, match="control characters") as info:
+        parse_manifest(_manifest_json(path=f"tenant-a/policy{char}-01-v1.md"))
+    assert info.value.code == "manifest_invalid"
+
+
+def test_manifest_entry_rejects_paths_that_cannot_be_encoded() -> None:
+    with pytest.raises(ValidationError, match="unicode") as info:
+        make_entry(b"x", path="tenant-t/doc-\ud800-v1.md")
+    assert info.value.errors()[0]["loc"] == ("path",)
+    raw = _manifest_json().replace('"tenant-a/policy-01-v1.md"', '"tenant-a/\\ud800-v1.md"')
+    assert "\\ud800" in raw
+    with pytest.raises(ManifestError):
+        parse_manifest(raw)
+
+
+def test_manifest_entry_accepts_non_ascii_printable_paths() -> None:
+    assert make_entry(b"x", path="tenant-t/r\u00e9gle-v1.md").path == "tenant-t/r\u00e9gle-v1.md"
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [

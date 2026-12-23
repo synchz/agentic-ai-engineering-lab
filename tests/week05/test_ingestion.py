@@ -18,8 +18,9 @@ from week05_support import (
     variants_manifest,
 )
 
+from agentic_ai_lab.rag import ingestion
 from agentic_ai_lab.rag.chunking import FixedSizeChunker, StructuralChunker
-from agentic_ai_lab.rag.documents import PolicyManifest, sha256_digest
+from agentic_ai_lab.rag.documents import ManifestEntry, PolicyManifest, sha256_digest
 from agentic_ai_lab.rag.errors import (
     ContentHashMismatchError,
     DocumentNotFoundError,
@@ -29,6 +30,7 @@ from agentic_ai_lab.rag.errors import (
     NoTextLayerError,
     OversizedDocumentError,
     SourceNotFoundError,
+    SourceUnreadableError,
     StaleVersionError,
     UnsupportedFormatError,
     VersionConflictError,
@@ -344,6 +346,84 @@ def test_missing_and_escaping_paths_are_not_found(tmp_path: Path) -> None:
     linked = make_entry(MARKDOWN, path="link-v1.md")
     with pytest.raises(SourceNotFoundError):
         DocumentIndex().ingest_file(linked, inner)
+
+
+def _bypassed(path: str) -> ManifestEntry:
+    """An entry that skipped validation, as a caller using `model_construct` could build."""
+    return ManifestEntry.model_construct(**{**make_entry(MARKDOWN).model_dump(), "path": path})
+
+
+@pytest.mark.parametrize("path", ["doc\x00-v1.md", "doc\x00/../x-v1.md", "doc-\ud800-v1.md"])
+def test_an_unvalidated_invalid_path_is_a_typed_error(tmp_path: Path, path: str) -> None:
+    index = DocumentIndex()
+    with pytest.raises(SourceUnreadableError) as info:
+        index.ingest_file(_bypassed(path), tmp_path)
+    assert info.value.code == "source_unreadable"
+    assert "\x00" not in str(info.value) and "\ud800" not in str(info.value)
+    assert index.events[-1].code == "source_unreadable"
+    assert not index.records()
+
+
+def test_a_path_too_long_for_the_filesystem_is_a_typed_error(tmp_path: Path) -> None:
+    with pytest.raises(SourceUnreadableError, match="OSError"):
+        DocumentIndex().ingest_file(_bypassed("x" * 300 + "-v1.md"), tmp_path)
+
+
+def test_a_symlink_loop_is_a_typed_error(tmp_path: Path) -> None:
+    (tmp_path / "loop-v1.md").symlink_to(tmp_path / "loop-v1.md")
+    with pytest.raises(IngestionError) as info:
+        DocumentIndex().ingest_file(make_entry(MARKDOWN, path="loop-v1.md"), tmp_path)
+    assert info.value.code in {"source_unreadable", "source_not_found"}
+
+
+def test_a_permission_error_while_reading_is_a_typed_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "doc-01-v1.md").write_bytes(MARKDOWN)
+
+    def denied(self: Path) -> bytes:
+        raise PermissionError(13, "Permission denied", str(self))
+
+    monkeypatch.setattr(Path, "read_bytes", denied)
+    with pytest.raises(SourceUnreadableError, match="PermissionError") as info:
+        DocumentIndex().ingest_file(make_entry(MARKDOWN), tmp_path)
+    assert str(tmp_path) not in str(info.value)
+
+
+def test_a_batch_reports_a_bad_path_and_ingests_every_other_entry() -> None:
+    entries = list(main_manifest().documents)
+    entries.insert(3, _bypassed("doc\x00-v1.md"))
+    index = DocumentIndex()
+    report = index.ingest_manifest(entries, POLICY_DIR)
+    assert report.count("added") == 10
+    assert [(f.source_uri, f.code) for f in report.failures] == [
+        ("synthetic://tenant-t/doc-01/v1", "source_unreadable")
+    ]
+    assert len(index.records()) == 10
+
+
+def test_a_batch_survives_a_raw_path_error_from_the_reader(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Defence in depth: even if the reader let a raw path error out, the batch goes on.
+    real_read = ingestion.read_source
+    broken = entry_for(main_manifest(), "tenant-a/policy-02")
+
+    def flaky(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -> bytes:
+        if entry is broken:
+            raise ValueError("embedded null byte")
+        return real_read(entry, base_dir, limits)
+
+    monkeypatch.setattr(ingestion, "read_source", flaky)
+    manifest = PolicyManifest(
+        manifest_version="flaky-v1",
+        documents=tuple(e if e.key != broken.key else broken for e in main_manifest().documents),
+    )
+    report = DocumentIndex().ingest_manifest(manifest, POLICY_DIR)
+    assert report.count("added") == 9
+    assert [(f.source_uri, f.code) for f in report.failures] == [
+        (broken.source_uri, "source_unreadable")
+    ]
 
 
 def test_build_document_uses_manifest_identity_and_metadata() -> None:

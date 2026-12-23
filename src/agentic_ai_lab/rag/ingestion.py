@@ -18,7 +18,8 @@ Rules, applied in this order for every document version (`DocumentIndex.ingest`)
 6. **Parsing and chunking**: typed parser errors are raised, never swallowed.
 
 Every rejection raises an `IngestionError` and leaves the index exactly as it was. Batch
-methods collect the failures in their report instead of hiding them.
+methods collect the failures in their report instead of hiding them; a filesystem path error
+on one entry is reported as `source_unreadable` and the batch goes on with the next entry.
 
 Document text is data. Nothing in this module interprets, executes or acts on what a
 document says; logs and events carry source IDs and counts only, never document text.
@@ -55,6 +56,7 @@ from agentic_ai_lab.rag.errors import (
     IngestionError,
     OversizedDocumentError,
     SourceNotFoundError,
+    SourceUnreadableError,
     StaleVersionError,
     UnsupportedFormatError,
     VersionConflictError,
@@ -111,8 +113,28 @@ def check_bytes(entry: ManifestEntry, data: bytes, limits: IngestionLimits) -> N
 
 
 def read_source(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -> bytes:
-    """Read a manifest entry's file safely. Format and size are checked before reading."""
+    """Read a manifest entry's file safely. Format and size are checked before reading.
+
+    Raises only `IngestionError`: a filesystem path error (embedded NUL, a name that is too
+    long, permission denied, a symlink loop) becomes `SourceUnreadableError`.
+    """
     check_format(entry, limits)
+    try:
+        return _read_checked(entry, base_dir, limits)
+    except IngestionError:
+        raise
+    except FileNotFoundError:
+        # The file vanished between the check and the read.
+        raise SourceNotFoundError(
+            entry.source_uri, "file not found in the manifest folder"
+        ) from None
+    except (OSError, ValueError, RuntimeError) as err:
+        # ValueError: embedded NUL. OSError: name too long, permission denied, and so on.
+        # RuntimeError: a symlink loop in `Path.resolve` on Python 3.12.
+        raise _unreadable(entry, err) from None
+
+
+def _read_checked(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -> bytes:
     root = base_dir.resolve()
     path = (root / entry.path).resolve()
     if not path.is_relative_to(root) or not path.is_file():
@@ -125,6 +147,13 @@ def read_source(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -
             entry.source_uri, f"{size} bytes, the limit is {limits.max_bytes}"
         )
     return path.read_bytes()
+
+
+def _unreadable(entry: ManifestEntry, err: BaseException) -> SourceUnreadableError:
+    """A filesystem path error as a typed error. Names the error type, never the path."""
+    return SourceUnreadableError(
+        entry.source_uri, f"path cannot be read on this filesystem ({type(err).__name__})"
+    )
 
 
 def build_document(
@@ -295,7 +324,14 @@ class DocumentIndex:
     def ingest_file(self, entry: ManifestEntry, base_dir: Path) -> IngestOutcome:
         """Read the entry's file from `base_dir` and ingest it."""
         try:
-            data = read_source(entry, base_dir, self.limits)
+            try:
+                data = read_source(entry, base_dir, self.limits)
+            except IngestionError:
+                raise
+            except (OSError, ValueError, RuntimeError) as err:
+                # Defence in depth: `read_source` already maps path errors, but a raw path
+                # error must never end a batch, so it becomes a typed error here too.
+                raise _unreadable(entry, err) from None
         except IngestionError as err:
             self._record(IndexEvent("rejected", entry.source_uri, 0, err.code))
             raise

@@ -13,6 +13,7 @@ ErrorCode = Literal[
     "manifest_invalid",
     "unsupported_format",
     "source_not_found",
+    "source_unreadable",
     "empty",
     "too_large",
     "malformed",
@@ -27,6 +28,7 @@ ERROR_CODES: Final[tuple[ErrorCode, ...]] = (
     "manifest_invalid",
     "unsupported_format",
     "source_not_found",
+    "source_unreadable",
     "empty",
     "too_large",
     "malformed",
@@ -65,6 +67,14 @@ class SourceNotFoundError(IngestionError):
     """The manifest points at a file that does not exist or is outside the fixture folder."""
 
     code = "source_not_found"
+
+
+class SourceUnreadableError(IngestionError):
+    """The manifest path cannot be used on this filesystem: an invalid character such as NUL,
+    a name that is too long, a permission error or a symlink loop. The message names the
+    error type only, never the path."""
+
+    code = "source_unreadable"
 
 
 class EmptyDocumentError(IngestionError):

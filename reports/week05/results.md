@@ -66,13 +66,13 @@ All commands were run from the repository root.
 
 ## Test summary (local)
 
-Week 05 only (`uv run --locked pytest -q tests/week05`): `170 passed`.
+Week 05 only (`uv run --locked pytest -q tests/week05`): `196 passed`.
 
-By file (collected with `pytest --co`): `test_documents.py` 36, `test_parsing.py` 37,
-`test_chunking.py` 27, `test_ingestion.py` 34, `test_access.py` 23, `test_week05_demo.py` 13.
+By file (collected with `pytest --co`): `test_documents.py` 54, `test_parsing.py` 37,
+`test_chunking.py` 27, `test_ingestion.py` 42, `test_access.py` 23, `test_week05_demo.py` 13.
 
 Full suite, CI invocation (`uv run --locked pytest -q -m 'not live and not slow'`):
-`1146 passed`.
+`1172 passed`.
 
 Earlier weeks without Week 05 (`--ignore=tests/week05`): `976 passed`, the same count as
 recorded for Week 04. No earlier test was edited. There are no live, slow or skipped tests.
@@ -265,6 +265,13 @@ demo and checked by `check_lineage`:
   `malformed` (missing `%%EOF`), image-only PDF `no_text_layer`; plus in tests: unterminated
   code fence, control characters, bad PDF header, missing catalog, encryption, object
   streams, Type0 fonts, wrong stream length, corrupt Flate stream, page limit.
+- Manifest paths: absolute paths, `..`, backslashes, non-normalized paths, NUL and other
+  control characters (U+0000-U+001F, U+007F) and strings that are not valid Unicode are
+  rejected when the manifest is validated (`manifest_invalid`). A path that escapes the
+  folder through a symlink, or a missing file, is `source_not_found`. An entry that skipped
+  validation (`model_construct`) with such a path, a name too long for the filesystem, a
+  permission error or a symlink loop is `source_unreadable`; the message names the error
+  type, never the path, and a batch reports it and ingests every other entry.
 
 ### D03: chunking
 
@@ -335,7 +342,9 @@ demo and checked by `check_lineage`:
 
 ## Changed files
 
-Modified: `CHANGELOG.md`, `README.md`, `docs/weekly-index.md`, `fixtures/synthetic/README.md`.
+Modified: `CHANGELOG.md`, `README.md`, `docs/openapi-week02.json` (`info` title and
+description only), `docs/weekly-index.md`, `fixtures/synthetic/README.md`,
+`src/agentic_ai_lab/api/main.py` (API title and description only).
 
 Added: `.gitattributes`, `docs/adr/0005-manifest-bound-document-ids-and-structural-chunking.md`,
 `fixtures/synthetic/policies/` (`manifest.json`, `variants.json`, 10 policy files, 9 variant

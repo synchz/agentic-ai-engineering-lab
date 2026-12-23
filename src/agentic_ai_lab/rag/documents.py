@@ -48,6 +48,11 @@ SOURCE_SCHEME: Final = "synthetic"
 MAX_TITLE_CHARS: Final = 120
 MAX_MANIFEST_DOCUMENTS: Final = 200
 
+_INVALID_PATH_CHARS: Final = re.compile(r"[\x00-\x1f\x7f]")
+"""NUL and the other ASCII control characters, which no manifest path may contain. A string
+that cannot be encoded as UTF-8 (a lone surrogate) is already rejected by the `str` field
+itself, and the strict JSON reader rejects it in a manifest file."""
+
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,31}$")]
 """Tenant and document IDs: lower-case ASCII letters, digits and hyphens, at most 32."""
 TenantId = Slug
@@ -119,6 +124,10 @@ class ManifestEntry(BaseModel):
         expected = make_source_uri(self.tenant_id, self.document_id, self.version)
         if self.source_uri != expected:
             raise ValueError("source_uri must equal synthetic://<tenant>/<document>/v<version>")
+        if _INVALID_PATH_CHARS.search(self.path):
+            raise ValueError(
+                "path must not contain NUL or other control characters (U+0000-U+001F, U+007F)"
+            )
         pure = PurePosixPath(self.path)
         if "\\" in self.path or pure.is_absolute() or ".." in pure.parts or str(pure) != self.path:
             raise ValueError("path must be a plain relative POSIX path inside the manifest folder")

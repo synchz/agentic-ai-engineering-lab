@@ -350,6 +350,12 @@ confused. Because the version is in every chunk ID, a v2 chunk can never be mist
 chunk. If someone renames or swaps a file, its bytes no longer match the declared hash and
 it is rejected (`hash_mismatch`): the file name gives no identity.
 
+A manifest `path` must be a plain relative POSIX path inside the manifest folder: no
+absolute path, `..`, backslash, NUL or other control character (U+0000-U+001F, U+007F).
+Such a manifest is rejected as a whole (`manifest_invalid`). If an entry that skipped
+validation still reaches the reader, a filesystem path error is reported as
+`source_unreadable` instead of escaping as a raw Python exception.
+
 ### D02: parsers
 
 - **Markdown**: one section per `#` heading, keeping heading text and level. The title block
@@ -470,6 +476,9 @@ PDF (`.pdf`) up to 32 KiB are accepted; scanned PDFs would need OCR.
   Flate content streams, text in content-stream order. Encryption, object streams, composite
   fonts, other filters, layout, columns and tables are not handled. No OCR.
 - **Markdown subset.** `#` headings only (no underlined headings); no table or list structure.
+- **Small structural chunks.** A Markdown section made only of a heading (such as the title
+  block) still forms its own chunk, so some structural chunks are short titles (the smallest
+  is 22 characters). Small neighbours are not merged.
 - **No CSV parser.** The Week 01 CSV importer stays the path for tabular data; CSV is not an
   allowed policy format here.
 - **Keyword lookup is a placeholder.** It only demonstrates filter-before-score order.

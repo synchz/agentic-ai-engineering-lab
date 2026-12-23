@@ -88,9 +88,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `labs/week05/build_pdf_fixtures.py`; `.gitattributes` keeps those bytes unconverted.
 - Week 05 (in progress, not yet released): demo (`uv run python -m labs.week05.demo`), lab
   README, results and ADR 0005.
+- Week 05 (in progress, not yet released): manifest paths containing NUL or other control
+  characters (U+0000-U+001F, U+007F) are rejected during manifest validation. Filesystem path
+  errors in `read_source` (embedded NUL, a name too long, permission denied, a symlink loop)
+  raise the typed `SourceUnreadableError` (code `source_unreadable`), so batch ingestion
+  reports the entry and continues with the others.
 
 ### Changed
 
 - Default pytest runs exclude tests marked `live`; opt in with `uv run pytest -m live`.
+- API title is now "Agentic AI Lab: transactions and explain API" and the description
+  mentions the optional Week 04 `POST /explain` route; `docs/openapi-week02.json` was
+  regenerated (only `info` changed). No endpoint, schema or status code changed.
 - Week 01 models and CSV parsing moved to `agentic_ai_lab.foundations`. The `labs.week01`
   modules re-export them, so existing imports keep working.

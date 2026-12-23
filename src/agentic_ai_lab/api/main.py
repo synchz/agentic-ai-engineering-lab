@@ -61,9 +61,12 @@ def create_app(
             yield
 
     app = FastAPI(
-        title="Agentic AI Lab: Week 02 transactions API",
+        title="Agentic AI Lab: transactions and explain API",
         version=__version__,
-        description="Local API over synthetic transactions. Every error uses the error envelope.",
+        description=(
+            "Local API over synthetic transactions (Week 02), with an optional mock-only "
+            "POST /explain route (Week 04) when enabled. Every error uses the error envelope."
+        ),
         lifespan=lifespan,
     )
     install_error_handlers(app)
