@@ -1,0 +1,3 @@
+# Week 05 policy fixtures are identified by the SHA-256 of their exact bytes, and one file
+# deliberately uses CRLF line endings. Never convert line endings in this folder.
+fixtures/synthetic/policies/** -text

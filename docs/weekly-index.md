@@ -6,5 +6,6 @@
 | 02 | 14-20 Dec 2026 | [Typed local transactions API](../labs/week02/README.md) | [`week-02`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02) | Released |
 | 03 | 21-27 Dec 2026 | [ML intuition, transformers and embeddings](../labs/week03/README.md) | [`week-03`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03) | Released |
 | 04 | 28 Dec 2026-3 Jan 2027 | [LLM APIs and structured responses](../labs/week04/README.md) | Not tagged | In progress, not yet released |
+| 05 | 4-10 Jan 2027 | [Document ingestion and chunking](../labs/week05/README.md) | Not tagged | In progress, not yet released |
 
 Rows are added as each week is delivered. Links only point to delivered work.

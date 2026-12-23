@@ -1,0 +1,122 @@
+{
+  "manifest_version": "policy-variants-v1",
+  "documents": [
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-01",
+      "version": 2,
+      "title": "Card Dispute Policy",
+      "owner": "card-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-12-01",
+      "media_type": "text/markdown",
+      "path": "variants/tenant-a-policy-01-v2.md",
+      "source_uri": "synthetic://tenant-a/policy-01/v2",
+      "content_hash": "sha256:91cfbdb68d6c90e7653a0e645ebb0d2099edf37591b520ad3247c5d7f482ac04"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-01",
+      "version": 1,
+      "title": "Card Dispute Policy",
+      "owner": "card-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-09-01",
+      "media_type": "text/markdown",
+      "path": "variants/tenant-a-policy-01-v1-edited.md",
+      "source_uri": "synthetic://tenant-a/policy-01/v1",
+      "content_hash": "sha256:8ab2adcb02d27f426eff94fc3b8075b11057b3b2272adc653672e34fa474ac40"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-03",
+      "version": 1,
+      "title": "Account Closure Policy",
+      "owner": "retail-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-07-01",
+      "media_type": "text/plain",
+      "path": "variants/tenant-a-policy-03-v1-swapped.txt",
+      "source_uri": "synthetic://tenant-a/policy-03/v1",
+      "content_hash": "sha256:8e0bfc5c19a4571125a275e0213721258bd59b88410ece58057a4a7c1cfa52e0"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-06",
+      "version": 1,
+      "title": "Branch Hours Policy",
+      "owner": "branch-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "text/html",
+      "path": "variants/tenant-a-policy-06-v1.html",
+      "source_uri": "synthetic://tenant-a/policy-06/v1",
+      "content_hash": "sha256:f6b7fca1ed533b3292ed010f0be1d362735b288b973ad1c8dcb7402da4ddac68"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-07",
+      "version": 1,
+      "title": "Empty Draft Policy",
+      "owner": "retail-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "text/markdown",
+      "path": "variants/tenant-a-policy-07-v1.md",
+      "source_uri": "synthetic://tenant-a/policy-07/v1",
+      "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-08",
+      "version": 1,
+      "title": "Oversized Notice",
+      "owner": "retail-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "text/plain",
+      "path": "variants/tenant-a-policy-08-v1.txt",
+      "source_uri": "synthetic://tenant-a/policy-08/v1",
+      "content_hash": "sha256:f7703bd67148da7a822c42ef73ab07558ba51d4d44b4a70496eac7480e078320"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-09",
+      "version": 1,
+      "title": "Savings Rate Notice",
+      "owner": "retail-pricing-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "text/plain",
+      "path": "variants/tenant-a-policy-09-v1.txt",
+      "source_uri": "synthetic://tenant-a/policy-09/v1",
+      "content_hash": "sha256:c882b523a4ed4e599a656860ba1df9071e2a4fad8ab0d5c96cb8b6d2d6170714"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-10",
+      "version": 1,
+      "title": "Truncated Cash Handling Copy",
+      "owner": "branch-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "application/pdf",
+      "path": "variants/tenant-a-policy-10-v1.pdf",
+      "source_uri": "synthetic://tenant-a/policy-10/v1",
+      "content_hash": "sha256:ff2edbd3be2c88196b9ec4c8e027ed14b0c955ac786baf2ce6ce27bd1a29abd3"
+    },
+    {
+      "tenant_id": "tenant-a",
+      "document_id": "policy-11",
+      "version": 1,
+      "title": "Scanned Branch Notice",
+      "owner": "branch-operations-a",
+      "access_label": "internal",
+      "revision_date": "2026-11-01",
+      "media_type": "application/pdf",
+      "path": "variants/tenant-a-policy-11-v1.pdf",
+      "source_uri": "synthetic://tenant-a/policy-11/v1",
+      "content_hash": "sha256:e3cd6895023270a41ac8271b0b47f66e7b955c8532ec68587cd35632e8670e92"
+    }
+  ]
+}

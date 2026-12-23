@@ -68,9 +68,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `create_app(settings)` API is unchanged.
 - Week 04 (in progress, not yet released): demo (`uv run python -m labs.week04.demo`), synthetic fixtures, lab
   README, test plan, results and ADR 0004.
+- Week 05 (in progress, not yet released): `agentic_ai_lab.rag` document contract in
+  `rag/documents.py`: strict `ManifestEntry` and `PolicyManifest` validation, `Document`,
+  `Section`, `Chunk` and `SourceLocator`, stable tenant-scoped document keys, version-bound
+  source URIs and chunk IDs, and typed ingestion errors with stable codes in `rag/errors.py`.
+- Week 05 (in progress, not yet released): parsers for Markdown (heading sections), plain text
+  (paragraphs) and a minimal standard-library text-layer PDF reader (page sections), with
+  visible UTF-8, BOM, line-ending and NFC normalization and typed failures for unsupported,
+  empty, oversized, malformed and scanned input.
+- Week 05 (in progress, not yet released): `FixedSizeChunker` (300 characters, 60 overlap) and
+  `StructuralChunker` (whole paragraphs up to 400 characters within one section), exact source
+  offsets and `chunk_stats` for the comparison.
+- Week 05 (in progress, not yet released): in-memory `DocumentIndex` with a format allowlist,
+  a 32 KiB size limit, hash checks against the manifest, deduplication, version updates that
+  remove stale chunks, delete, block, reconciliation and a fingerprinted snapshot; access
+  filtering by tenant and access label before any chunk text is returned (`rag/access.py`).
+- Week 05 (in progress, not yet released): ten fictional policies for two tenants with a
+  versioned manifest, nine negative-test variants and three tiny PDF fixtures built by
+  `labs/week05/build_pdf_fixtures.py`; `.gitattributes` keeps those bytes unconverted.
+- Week 05 (in progress, not yet released): demo (`uv run python -m labs.week05.demo`), lab
+  README, results and ADR 0005.
+- Week 05 (in progress, not yet released): manifest paths containing NUL or other control
+  characters (U+0000-U+001F, U+007F) are rejected during manifest validation. Filesystem path
+  errors in `read_source` (embedded NUL, a name too long, permission denied, a symlink loop)
+  raise the typed `SourceUnreadableError` (code `source_unreadable`), so batch ingestion
+  reports the entry and continues with the others. The reader checks the file with an
+  explicit `stat()` instead of `Path.is_file()`, so a permission error is never reported as
+  `source_not_found`; a missing file, a path through a file, or a directory stays
+  `source_not_found`.
 
 ### Changed
 
 - Default pytest runs exclude tests marked `live`; opt in with `uv run pytest -m live`.
+- API title is now "Agentic AI Lab: transactions and explain API" and the description
+  mentions the optional Week 04 `POST /explain` route; `docs/openapi-week02.json` was
+  regenerated (only `info` changed). No endpoint, schema or status code changed.
 - Week 01 models and CSV parsing moved to `agentic_ai_lab.foundations`. The `labs.week01`
   modules re-export them, so existing imports keep working.

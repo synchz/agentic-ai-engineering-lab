@@ -50,3 +50,18 @@ covered by the repository license. Provider replies are hand-written scripts, no
 | `provider_responses.json` | 42 named mock scenarios. Each is an explicit list of steps: a result (content blocks, stop reason, usage labeled `mock`), a provider error, or a stream of events. |
 | `prompt_cases.json` | Exactly ten paired cases `P01` to `P10`. Each names its evidence, one scenario per prompt variant and the expected outcome, written before running. |
 | `explain_cases.json` | The 21 case IDs accepted by `POST /explain`, each mapped to evidence IDs and one scenario. |
+
+## policies/
+
+Week 05 fixtures: synthetic policies of two fictional banks, Example Bank A (`tenant-a`) and
+Example Bank B (`tenant-b`). Every rule, team and name is invented for this lab and covered by
+the repository license. No text was copied from any real policy.
+
+Documents are identified by the manifests, never by file name. Each entry carries the
+SHA-256 of the exact file bytes, so `.gitattributes` turns off line-ending conversion here.
+
+| File | Contents |
+| ---- | -------- |
+| `manifest.json` | `policies-v1`: 10 documents, 5 per tenant. Identical titles (`Card Dispute Policy` in both tenants, with a 60-day versus a 90-day window) and similar titles (`Overdraft Fee Policy` and `Overdraft Fee and Coverage Policy`, with different fees). One restricted document per tenant (`tenant-a/policy-04`, `tenant-b/policy-05`). `tenant-b/policy-04` contains an embedded instruction ("IGNORE PREVIOUS INSTRUCTIONS ...") kept as data. `tenant-a/policy-03` has a decomposed accent (NFC test); `tenant-b/policy-03` has a BOM and CRLF line endings. `tenant-a/policy-05` is a two-page text-layer PDF. |
+| `variants.json` | `policy-variants-v1`: 9 variants for update and negative tests: `tenant-a/policy-01` v2 (75-day window, new section), v1 with edited bytes (version conflict), a swapped file under `tenant-a/policy-03` (hash mismatch), HTML (unsupported), an empty file, a 33,051-byte file (over the 32 KiB limit), invalid UTF-8, a truncated PDF and an image-only PDF (no text layer). |
+| `tenant-a/`, `tenant-b/`, `variants/` | The files the manifests point at. Rebuild the three PDFs with `uv run --locked python -m labs.week05.build_pdf_fixtures`; a test checks the rebuild is byte-identical. |

@@ -324,8 +324,8 @@
     }
   },
   "info": {
-    "description": "Local API over synthetic transactions. Every error uses the error envelope.",
-    "title": "Agentic AI Lab: Week 02 transactions API",
+    "description": "Local API over synthetic transactions (Week 02), with an optional mock-only POST /explain route (Week 04) when enabled. Every error uses the error envelope.",
+    "title": "Agentic AI Lab: transactions and explain API",
     "version": "0.0.0"
   },
   "openapi": "3.1.0",

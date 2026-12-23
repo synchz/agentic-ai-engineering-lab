@@ -1,0 +1,11 @@
+Account Closure Policy
+
+Synthetic policy of Example Bank A, a fictional bank. Written for a teaching lab; it is not a real policy and must not be used as one.
+
+A customer may close a current account at any time, in a branch, by phone or in the app. The bank confirms the closure in writing within 5 business days.
+
+Before closing, staff move any remaining balance to an account the customer names. Rewards earned under the Café Rewards scheme are paid out with the final balance.
+
+Accounts with a negative balance cannot be closed until the balance is repaid. Standing orders and direct debits are cancelled on the closure date.
+
+Closed account records are kept for 6 years after closure and then deleted.

@@ -16,6 +16,8 @@ Week 03 (released as [week-03](https://github.com/synchz/agentic-ai-engineering-
 
 Week 04 (in progress, not yet released) covers LLM APIs and structured responses: a typed provider contract with a deterministic scripted mock provider, an optional Claude adapter over the pinned official `anthropic` SDK (tested offline only), versioned prompts compared on ten paired synthetic cases, strict validation of a generated explanation against the evidence IDs the application supplied, one bounded repair and one read-only tool, stream handling with a terminal boundary, bounded retries, and a local mock-only `POST /explain` endpoint. It needs no API key and no network. Run it with `uv run python -m labs.week04.demo`. See [labs/week04/README.md](labs/week04/README.md).
 
+Week 05 (in progress, not yet released) covers document ingestion and chunking for fictional banking policies of two tenants: a hash-checked versioned manifest as the only source of document identity, Markdown, text and minimal text-layer PDF parsers with visible Unicode normalization and typed failures, fixed-size and structural chunkers with exact source offsets and stable version-bound chunk IDs, an in-memory index with deduplication, update, delete and reconciliation, and tenant and access-label filtering before any text is returned. Run it with `uv run python -m labs.week05.demo`. See [labs/week05/README.md](labs/week05/README.md).
+
 ## Requirements
 
 - Python 3.12
