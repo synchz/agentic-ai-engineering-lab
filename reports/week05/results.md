@@ -15,11 +15,10 @@ Document ingestion and chunking. See [labs/week05/README.md](../../labs/week05/R
 
 ## Environment
 
-- Tested code: **uncommitted working tree** on branch `feat/w05-document-ingestion-chunking`,
-  based on `b78e4bd8a16b728ee9000551621caac5dd5395cd` (`b78e4bd`, head of
-  `feat/w04-llm-structured-responses`, Week 04 PR #7, not yet merged). The commit SHA of the
-  measured Week 05 code is to be recorded here once it is committed, as was done for Week 04.
-- Date: 2026-12-24, about 00:35 IST (start of the recorded run)
+- Tested code: commit `046a360cbb0c731906e1ad18e735cb89276a2573` (`046a360`) on branch
+  `feat/w05-document-ingestion-chunking` (based on `b78e4bd8a16b728ee9000551621caac5dd5395cd`
+  (`b78e4bd`), head of `feat/w04-llm-structured-responses`, Week 04 PR #7, not yet merged).
+- Date: 2026-12-24, 00:38 IST (start of the recorded run on committed code)
 - OS: Linux, x86_64, CPU only
 - Python 3.12.16
 - uv 0.13.8 (CI pins uv 0.13.12)
@@ -349,7 +348,6 @@ files), `labs/week05/` (`__init__.py`, `demo.py`, `build_pdf_fixtures.py`, `READ
 
 | Item | Status | Reason | Next action |
 | ---- | ------ | ------ | ----------- |
-| Commit SHA of the measured code | Not recorded | The work is uncommitted in this run. | Record the SHA here after committing. |
 | CI run | NOT_RUN | Only local runs are recorded here. | Check the pull request. |
 | pypdf-based parser | Not implemented | Package not available offline; no new dependency added. | Revisit if real PDFs are needed; pin exactly and record its license. |
 | OCR for scanned PDFs | Not implemented | Out of scope; scans fail with `no_text_layer`. | Later week, if ever needed. |
