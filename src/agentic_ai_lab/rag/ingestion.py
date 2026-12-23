@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import stat
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -115,8 +116,10 @@ def check_bytes(entry: ManifestEntry, data: bytes, limits: IngestionLimits) -> N
 def read_source(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -> bytes:
     """Read a manifest entry's file safely. Format and size are checked before reading.
 
-    Raises only `IngestionError`: a filesystem path error (embedded NUL, a name that is too
-    long, permission denied, a symlink loop) becomes `SourceUnreadableError`.
+    Raises only `IngestionError`. A missing file, a path through a non-directory, a directory
+    or another non-regular file, or a path outside `base_dir` is `SourceNotFoundError`. Any
+    other filesystem path error (embedded NUL, a name that is too long, permission denied, a
+    symlink loop) becomes `SourceUnreadableError`.
     """
     check_format(entry, limits)
     try:
@@ -137,9 +140,22 @@ def read_source(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -
 def _read_checked(entry: ManifestEntry, base_dir: Path, limits: IngestionLimits) -> bytes:
     root = base_dir.resolve()
     path = (root / entry.path).resolve()
-    if not path.is_relative_to(root) or not path.is_file():
+    if not path.is_relative_to(root):
         raise SourceNotFoundError(entry.source_uri, "file not found in the manifest folder")
-    size = path.stat().st_size
+    # An explicit stat, not `Path.is_file`, which turns every OSError (permission denied
+    # included) into False and so would report an unreadable file as not found.
+    try:
+        info = path.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        raise SourceNotFoundError(
+            entry.source_uri, "file not found in the manifest folder"
+        ) from None
+    except OSError as err:
+        raise _unreadable(entry, err) from None
+    if not stat.S_ISREG(info.st_mode):
+        # A directory, FIFO, socket or device is not a document file.
+        raise SourceNotFoundError(entry.source_uri, "file not found in the manifest folder")
+    size = info.st_size
     if size == 0:
         raise EmptyDocumentError(entry.source_uri, "file is empty")
     if size > limits.max_bytes:

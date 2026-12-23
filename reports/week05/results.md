@@ -67,13 +67,13 @@ All commands were run from the repository root.
 
 ## Test summary (local)
 
-Week 05 only (`uv run --locked pytest -q tests/week05`): `196 passed`.
+Week 05 only (`uv run --locked pytest -q tests/week05`): `249 passed`.
 
-By file (collected with `pytest --co`): `test_documents.py` 54, `test_parsing.py` 37,
-`test_chunking.py` 27, `test_ingestion.py` 42, `test_access.py` 23, `test_week05_demo.py` 13.
+By file (collected with `pytest --co`): `test_documents.py` 104, `test_parsing.py` 37,
+`test_chunking.py` 27, `test_ingestion.py` 45, `test_access.py` 23, `test_week05_demo.py` 13.
 
 Full suite, CI invocation (`uv run --locked pytest -q -m 'not live and not slow'`):
-`1172 passed`.
+`1225 passed`.
 
 Earlier weeks without Week 05 (`--ignore=tests/week05`): `976 passed`, the same count as
 recorded for Week 04. No earlier test was edited. There are no live, slow or skipped tests.
@@ -269,10 +269,13 @@ demo and checked by `check_lineage`:
 - Manifest paths: absolute paths, `..`, backslashes, non-normalized paths, NUL and other
   control characters (U+0000-U+001F, U+007F) and strings that are not valid Unicode are
   rejected when the manifest is validated (`manifest_invalid`). A path that escapes the
-  folder through a symlink, or a missing file, is `source_not_found`. An entry that skipped
-  validation (`model_construct`) with such a path, a name too long for the filesystem, a
-  permission error or a symlink loop is `source_unreadable`; the message names the error
-  type, never the path, and a batch reports it and ingests every other entry.
+  folder through a symlink, a missing file, a path through a file, or a directory or other
+  non-regular file is `source_not_found`. The reader checks the file with an explicit
+  `stat()`, not `Path.is_file()`, which on newer Python versions turns every `OSError` into
+  "not a file". An entry that skipped validation (`model_construct`) with such a path, a
+  name too long for the filesystem, a permission error (including on that first `stat()`)
+  or a symlink loop is `source_unreadable`; the message names the error type, never the
+  path, and a batch reports it and ingests every other entry.
 
 ### D03: chunking
 

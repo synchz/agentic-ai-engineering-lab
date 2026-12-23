@@ -354,7 +354,10 @@ A manifest `path` must be a plain relative POSIX path inside the manifest folder
 absolute path, `..`, backslash, NUL or other control character (U+0000-U+001F, U+007F).
 Such a manifest is rejected as a whole (`manifest_invalid`). If an entry that skipped
 validation still reaches the reader, a filesystem path error is reported as
-`source_unreadable` instead of escaping as a raw Python exception.
+`source_unreadable` instead of escaping as a raw Python exception. The reader checks the
+file with an explicit `stat()`: a missing file, a path through a file, or a directory or
+other non-regular file is `source_not_found`; any other error, a permission error included,
+is `source_unreadable`.
 
 ### D02: parsers
 

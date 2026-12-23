@@ -92,7 +92,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   characters (U+0000-U+001F, U+007F) are rejected during manifest validation. Filesystem path
   errors in `read_source` (embedded NUL, a name too long, permission denied, a symlink loop)
   raise the typed `SourceUnreadableError` (code `source_unreadable`), so batch ingestion
-  reports the entry and continues with the others.
+  reports the entry and continues with the others. The reader checks the file with an
+  explicit `stat()` instead of `Path.is_file()`, so a permission error is never reported as
+  `source_not_found`; a missing file, a path through a file, or a directory stays
+  `source_not_found`.
 
 ### Changed
 

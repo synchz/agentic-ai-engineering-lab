@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import os
 import shutil
+import stat
 from pathlib import Path
 
 import pytest
@@ -371,9 +373,60 @@ def test_a_path_too_long_for_the_filesystem_is_a_typed_error(tmp_path: Path) -> 
 
 def test_a_symlink_loop_is_a_typed_error(tmp_path: Path) -> None:
     (tmp_path / "loop-v1.md").symlink_to(tmp_path / "loop-v1.md")
-    with pytest.raises(IngestionError) as info:
+    with pytest.raises(SourceUnreadableError) as info:
         DocumentIndex().ingest_file(make_entry(MARKDOWN, path="loop-v1.md"), tmp_path)
-    assert info.value.code in {"source_unreadable", "source_not_found"}
+    assert info.value.code == "source_unreadable"
+
+
+@pytest.mark.parametrize("swallowing_is_file", [False, True])
+def test_a_permission_error_on_the_first_metadata_check_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, swallowing_is_file: bool
+) -> None:
+    # On Python 3.12 `Path.is_file` lets a permission error through; newer versions turn
+    # every OSError into False. The second case gives `is_file` that behaviour on every
+    # version, so a reader that relied on it would report the file as not found.
+    target = tmp_path / "doc-01-v1.md"
+    target.write_bytes(MARKDOWN)
+    # Resolved before patching: `Path.resolve` itself calls `Path.stat`.
+    resolved = target.resolve()
+    real_stat = Path.stat
+
+    def denied(self: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if self == resolved:
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_stat(self, follow_symlinks=follow_symlinks)
+
+    def never_read(self: Path) -> bytes:
+        raise AssertionError("the file must not be read after a failed stat")
+
+    def swallowing(self: Path) -> bool:
+        try:
+            return stat.S_ISREG(self.stat().st_mode)
+        except OSError:
+            return False
+
+    monkeypatch.setattr(Path, "stat", denied)
+    monkeypatch.setattr(Path, "read_bytes", never_read)
+    if swallowing_is_file:
+        monkeypatch.setattr(Path, "is_file", swallowing)
+    index = DocumentIndex()
+    with pytest.raises(SourceUnreadableError, match="PermissionError") as info:
+        index.ingest_file(make_entry(MARKDOWN), tmp_path)
+    assert info.value.code == "source_unreadable"
+    assert str(tmp_path) not in str(info.value)
+    assert index.events[-1].code == "source_unreadable"
+    assert not index.records()
+
+
+def test_a_directory_or_a_path_through_a_file_is_not_found(tmp_path: Path) -> None:
+    (tmp_path / "doc-01-v1.md").mkdir()
+    with pytest.raises(SourceNotFoundError) as info:
+        DocumentIndex().ingest_file(make_entry(MARKDOWN), tmp_path)
+    assert info.value.code == "source_not_found"
+    (tmp_path / "plain").write_bytes(MARKDOWN)
+    with pytest.raises(SourceNotFoundError) as info:
+        DocumentIndex().ingest_file(make_entry(MARKDOWN, path="plain/doc-01-v1.md"), tmp_path)
+    assert info.value.code == "source_not_found"
 
 
 def test_a_permission_error_while_reading_is_a_typed_error(

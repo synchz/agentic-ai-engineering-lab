@@ -110,7 +110,8 @@ def test_manifest_entry_rejects_unsafe_paths(path: str) -> None:
         make_entry(b"x", path=path)
 
 
-INVALID_PATH_CHARS = ["\x00", "\x01", "\t", "\n", "\r", "\x1b", "\x1f", "\x7f"]
+INVALID_PATH_CHARS = [chr(code) for code in (*range(0x20), 0x7F)]
+"""Every ASCII control character: U+0000-U+001F and U+007F."""
 
 
 @pytest.mark.parametrize("char", INVALID_PATH_CHARS)
