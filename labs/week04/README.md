@@ -83,9 +83,9 @@ uv run --locked python -m labs.week04.demo
 uv run --locked pytest -q tests/week04
 ```
 
-**The `week-04` tag does not exist yet.** It is created only after Week 04 is reviewed and
-merged. Until then, `git checkout week-04` fails with "pathspec 'week-04' did not match";
-reviewers use the feature branch instead: `git checkout feat/w04-llm-structured-responses`.
+`git checkout week-04` checks out the `week-04` tag, a fixed snapshot of the code as it was
+when Week 04 was finished. Git prints a "detached HEAD" note here; that is expected and
+harmless when you only want to read and run the code.
 
 `uv sync --locked` needs internet once, to download Python and the free packages listed in
 `uv.lock`. After that, the demo and the tests need no network at all, and no API key.
@@ -206,7 +206,7 @@ time. Every command after `cd` runs from the **repository root**, the folder tha
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 04 (after release; reviewers use the feature branch, see Quick start)
+# 2. Check out Week 04
 git checkout week-04
 
 # 3. Install the exact versions from uv.lock (needs internet once)
@@ -221,7 +221,9 @@ uv run --locked pytest -q tests/week04
 
 - `git clone ...` downloads the project into a new folder `agentic-ai-engineering-lab`.
 - `cd agentic-ai-engineering-lab` moves the terminal into that folder.
-- `git checkout week-04` switches to the fixed Week 04 snapshot.
+- `git checkout week-04` checks out the `week-04` tag, a fixed snapshot of the code as it was
+  when Week 04 was finished. Git prints a "detached HEAD" note here; that is expected and
+  harmless when you only want to read and run the code.
 - `uv sync --locked` creates a `.venv` folder and installs the libraries. This week adds no new
   library: it uses FastAPI, Pydantic and HTTPX, already installed for Week 02.
 - `uv run --locked python -m labs.week04.demo` runs the demo.
@@ -851,8 +853,8 @@ new terminal.
 
 ### `pathspec 'week-04' did not match`
 
-The tag does not exist yet (before release) or your clone is old. Run `git fetch --tags`; if
-it is still missing, use the feature branch named in [Quick start](#quick-start).
+Your clone is older than the `week-04` tag. Run `git fetch --tags`, then run
+`git checkout week-04` again.
 
 ### Wrong Python version or missing libraries
 
