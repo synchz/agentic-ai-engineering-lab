@@ -361,7 +361,7 @@ files), `labs/week05/` (`__init__.py`, `demo.py`, `build_pdf_fixtures.py`, `READ
 
 | Item | Status | Reason | Next action |
 | ---- | ------ | ------ | ----------- |
-| CI run | NOT_RUN | Only local runs are recorded here. | Check the pull request. |
+| CI run | Passed | CI run [51443472601](https://github.com/synchz/agentic-ai-engineering-lab/actions/runs/51443472601) on head `bc99c05` (code commit `483034c`): ruff clean, 1225 passed. | Check the pull request for later runs. |
 | pypdf-based parser | Not implemented | Package not available offline; no new dependency added. | Revisit if real PDFs are needed; pin exactly and record its license. |
 | OCR for scanned PDFs | Not implemented | Out of scope; scans fail with `no_text_layer`. | Later week, if ever needed. |
 | Recursive and parent-child chunking | Partial | Only the over-long-paragraph fallback splits recursively; no parent-child. | Week 07 retrieval context work. |
