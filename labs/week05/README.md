@@ -67,9 +67,9 @@ uv run --locked python -m labs.week05.demo
 uv run --locked pytest -q tests/week05
 ```
 
-**The `week-05` tag does not exist yet.** It is created only after Week 05 is reviewed and
-merged. Until then, `git checkout week-05` fails with "pathspec 'week-05' did not match";
-reviewers use the feature branch instead: `git checkout feat/w05-document-ingestion-chunking`.
+`git checkout week-05` checks out the `week-05` tag, a fixed snapshot of the code as it was
+when Week 05 was finished. Git prints a "detached HEAD" note here; that is expected and
+harmless when you only want to read and run the code.
 
 `uv sync --locked` needs internet once, to download Python and the packages in `uv.lock`.
 This week adds no new package. After that, nothing needs the network.
@@ -146,7 +146,7 @@ Run these from a terminal, one at a time. Every command after `cd` runs from the
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 05 (after release; reviewers use the feature branch, see Quick start)
+# 2. Check out Week 05
 git checkout week-05
 
 # 3. Install the exact versions from uv.lock (needs internet once)
@@ -444,7 +444,8 @@ Run commands from the repository root (the folder with `pyproject.toml`).
 
 ### `pathspec 'week-05' did not match`
 
-The tag does not exist yet. Use the feature branch named in [Quick start](#quick-start).
+Your clone is older than the `week-05` tag. Run `git fetch --tags`, then run
+`git checkout week-05` again.
 
 ### `error: ...: file bytes do not match the manifest content_hash`
 

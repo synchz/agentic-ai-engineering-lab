@@ -42,53 +42,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Week 03: demo (`uv run python -m labs.week03.demo`), lab README, results and
   ADR 0003 on deterministic CPU-only tokenization and illustrative vectors.
 - Runtime dependencies: `tokenizers` and `numpy`.
-- Week 04 (in progress, not yet released): typed async provider contract in `agentic_ai_lab.models.provider`
+- Week 04: typed async provider contract in `agentic_ai_lab.models.provider`
   (messages, ordered content blocks, request, result with normalized stop reasons, usage that
   keeps unreported counts unknown, fixed-message provider errors) and a deterministic scripted
   `MockProvider` with per-instance state and explicit exhaustion.
-- Week 04 (in progress, not yet released): versioned prompts `vague-v1` and `evidence-only-v1` that keep evidence
+- Week 04: versioned prompts `vague-v1` and `evidence-only-v1` that keep evidence
   as JSON data, ten paired synthetic prompt cases and a scripted `compare_prompts` report.
-- Week 04 (in progress, not yet released): strict `Explanation` validation (JSON syntax with duplicate-key
+- Week 04: strict `Explanation` validation (JSON syntax with duplicate-key
   rejection, strict schema, exact evidence membership), stop-reason precedence, one bounded
   repair, abstention reason codes and one read-only `lookup_evidence` tool.
-- Week 04 (in progress, not yet released): normalized stream events with a terminal boundary and cancellation,
+- Week 04: normalized stream events with a terminal boundary and cancellation,
   and a finite retry policy with backoff and a call budget and deadline shared per explanation.
-- Week 04 (in progress, not yet released): runtime dependency `anthropic==2.23.0`
+- Week 04: runtime dependency `anthropic==2.23.0`
   (Apache-2.0, the official Claude Python SDK), locked in `uv.lock` with its new transitive
   packages `docstring-parser` 0.18.0, `jiter` 0.21.0 and `sniffio` 1.3.1. It is imported only
   when the optional adapter is constructed.
-- Week 04 (in progress, not yet released): optional Claude Messages adapter in
+- Week 04: optional Claude Messages adapter in
   `agentic_ai_lab.models.claude_provider` (`ClaudeConfig` with explicit key, model and
   timeout and a secret-safe repr; `ClaudeProvider` with SDK retries disabled, explicit
   timeout, request/response/usage/stop-reason/stream mapping, fail-closed handling of
   unsupported blocks and stop reasons, and fixed-code error mapping without exception
   chains). Tested offline only, through `httpx2.MockTransport`; no live call was made.
-- Week 04 (in progress, not yet released): local mock-only `POST /explain`, enabled with
+- Week 04: local mock-only `POST /explain`, enabled with
   `create_app(..., enable_explain=True)` and on the module-level app; the default
   `create_app(settings)` API is unchanged.
-- Week 04 (in progress, not yet released): demo (`uv run python -m labs.week04.demo`), synthetic fixtures, lab
+- Week 04: demo (`uv run python -m labs.week04.demo`), synthetic fixtures, lab
   README, test plan, results and ADR 0004.
-- Week 05 (in progress, not yet released): `agentic_ai_lab.rag` document contract in
+- Week 05: `agentic_ai_lab.rag` document contract in
   `rag/documents.py`: strict `ManifestEntry` and `PolicyManifest` validation, `Document`,
   `Section`, `Chunk` and `SourceLocator`, stable tenant-scoped document keys, version-bound
   source URIs and chunk IDs, and typed ingestion errors with stable codes in `rag/errors.py`.
-- Week 05 (in progress, not yet released): parsers for Markdown (heading sections), plain text
+- Week 05: parsers for Markdown (heading sections), plain text
   (paragraphs) and a minimal standard-library text-layer PDF reader (page sections), with
   visible UTF-8, BOM, line-ending and NFC normalization and typed failures for unsupported,
   empty, oversized, malformed and scanned input.
-- Week 05 (in progress, not yet released): `FixedSizeChunker` (300 characters, 60 overlap) and
+- Week 05: `FixedSizeChunker` (300 characters, 60 overlap) and
   `StructuralChunker` (whole paragraphs up to 400 characters within one section), exact source
   offsets and `chunk_stats` for the comparison.
-- Week 05 (in progress, not yet released): in-memory `DocumentIndex` with a format allowlist,
+- Week 05: in-memory `DocumentIndex` with a format allowlist,
   a 32 KiB size limit, hash checks against the manifest, deduplication, version updates that
   remove stale chunks, delete, block, reconciliation and a fingerprinted snapshot; access
   filtering by tenant and access label before any chunk text is returned (`rag/access.py`).
-- Week 05 (in progress, not yet released): ten fictional policies for two tenants with a
+- Week 05: ten fictional policies for two tenants with a
   versioned manifest, nine negative-test variants and three tiny PDF fixtures built by
   `labs/week05/build_pdf_fixtures.py`; `.gitattributes` keeps those bytes unconverted.
-- Week 05 (in progress, not yet released): demo (`uv run python -m labs.week05.demo`), lab
+- Week 05: demo (`uv run python -m labs.week05.demo`), lab
   README, results and ADR 0005.
-- Week 05 (in progress, not yet released): manifest paths containing NUL or other control
+- Week 05: manifest paths containing NUL or other control
   characters (U+0000-U+001F, U+007F) are rejected during manifest validation. Filesystem path
   errors in `read_source` (embedded NUL, a name too long, permission denied, a symlink loop)
   raise the typed `SourceUnreadableError` (code `source_unreadable`), so batch ingestion
