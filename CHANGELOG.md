@@ -42,6 +42,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Week 03: demo (`uv run python -m labs.week03.demo`), lab README, results and
   ADR 0003 on deterministic CPU-only tokenization and illustrative vectors.
 - Runtime dependencies: `tokenizers` and `numpy`.
+- Week 04 (in progress, not yet released): typed async provider contract in `agentic_ai_lab.models.provider`
+  (messages, ordered content blocks, request, result with normalized stop reasons, usage that
+  keeps unreported counts unknown, fixed-message provider errors) and a deterministic scripted
+  `MockProvider` with per-instance state and explicit exhaustion.
+- Week 04 (in progress, not yet released): versioned prompts `vague-v1` and `evidence-only-v1` that keep evidence
+  as JSON data, ten paired synthetic prompt cases and a scripted `compare_prompts` report.
+- Week 04 (in progress, not yet released): strict `Explanation` validation (JSON syntax with duplicate-key
+  rejection, strict schema, exact evidence membership), stop-reason precedence, one bounded
+  repair, abstention reason codes and one read-only `lookup_evidence` tool.
+- Week 04 (in progress, not yet released): normalized stream events with a terminal boundary and cancellation,
+  and a finite retry policy with backoff and a call budget and deadline shared per explanation.
+- Week 04 (in progress, not yet released): runtime dependency `anthropic==2.23.0`
+  (Apache-2.0, the official Claude Python SDK), locked in `uv.lock` with its new transitive
+  packages `docstring-parser` 0.18.0, `jiter` 0.21.0 and `sniffio` 1.3.1. It is imported only
+  when the optional adapter is constructed.
+- Week 04 (in progress, not yet released): optional Claude Messages adapter in
+  `agentic_ai_lab.models.claude_provider` (`ClaudeConfig` with explicit key, model and
+  timeout and a secret-safe repr; `ClaudeProvider` with SDK retries disabled, explicit
+  timeout, request/response/usage/stop-reason/stream mapping, fail-closed handling of
+  unsupported blocks and stop reasons, and fixed-code error mapping without exception
+  chains). Tested offline only, through `httpx2.MockTransport`; no live call was made.
+- Week 04 (in progress, not yet released): local mock-only `POST /explain`, enabled with
+  `create_app(..., enable_explain=True)` and on the module-level app; the default
+  `create_app(settings)` API is unchanged.
+- Week 04 (in progress, not yet released): demo (`uv run python -m labs.week04.demo`), synthetic fixtures, lab
+  README, test plan, results and ADR 0004.
 
 ### Changed
 

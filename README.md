@@ -14,6 +14,8 @@ Weeks 01, 02 and 03 are released as [week-01](https://github.com/synchz/agentic-
 
 Week 03 (released as [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03)) covers ML intuition, transformers and embeddings on one synthetic merchant matching problem: a fixed rule baseline with a group-level train, validation and test split, cosine similarity and a stable softmax, a local WordPiece tokenizer with a hand-written vocabulary, one fixed attention head with a causal mask, and lexical vs hand-authored vector ranking. It runs on the CPU with no model and no network. Run it with `uv run python -m labs.week03.demo`. See [labs/week03/README.md](labs/week03/README.md).
 
+Week 04 (in progress, not yet released) covers LLM APIs and structured responses: a typed provider contract with a deterministic scripted mock provider, an optional Claude adapter over the pinned official `anthropic` SDK (tested offline only), versioned prompts compared on ten paired synthetic cases, strict validation of a generated explanation against the evidence IDs the application supplied, one bounded repair and one read-only tool, stream handling with a terminal boundary, bounded retries, and a local mock-only `POST /explain` endpoint. It needs no API key and no network. Run it with `uv run python -m labs.week04.demo`. See [labs/week04/README.md](labs/week04/README.md).
+
 ## Requirements
 
 - Python 3.12

@@ -38,3 +38,15 @@ Week 03 fixtures. All merchant names are fictional.
 | `merchant_pairs.json` | 12 hand-labeled query and candidate pairs in 6 groups. Each group has one true alias and one lookalike that is a different merchant. Labels were written before any score was computed. |
 | `merchant_vectors.json` | 18 hand-authored 5-dimensional vectors, one per query and candidate id, provenance `hand_authored_illustrative_fixture`. Not produced by any model. |
 | `tokenizer.json` | The WordPiece tokenizer `lab-wordpiece-v1` with a 29-entry hand-written vocabulary. Rebuild it with `uv run python -m labs.week03.build_tokenizer`. |
+
+## week04/
+
+Week 04 fixtures. Every fact, merchant, memo and provider reply is invented for this lab and
+covered by the repository license. Provider replies are hand-written scripts, not model output.
+
+| File | Contents |
+| ---- | -------- |
+| `ledger_facts.json` | 5 evidence facts `E-001` to `E-005`. `E-001` (7 accepted, 5 rejected rows) and `E-004` (GBP total `2397.85`) are checked against the Week 01 importer by a test; `E-002` (a category), `E-003` (a missing merchant detail) and `E-005` (an instruction-like memo kept as data) are written by hand. |
+| `provider_responses.json` | 42 named mock scenarios. Each is an explicit list of steps: a result (content blocks, stop reason, usage labeled `mock`), a provider error, or a stream of events. |
+| `prompt_cases.json` | Exactly ten paired cases `P01` to `P10`. Each names its evidence, one scenario per prompt variant and the expected outcome, written before running. |
+| `explain_cases.json` | The 21 case IDs accepted by `POST /explain`, each mapped to evidence IDs and one scenario. |

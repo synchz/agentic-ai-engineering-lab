@@ -1,0 +1,1195 @@
+{
+  "version": "provider-responses-v1",
+  "provenance": "hand_authored_scripted_mock",
+  "scenarios": [
+    {
+      "id": "valid",
+      "description": "Complete, schema-valid explanation citing E-001 and E-002.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "valid_unknown_usage",
+      "description": "Valid explanation whose usage counts are not reported.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed_then_valid",
+      "description": "Cut-off JSON under a complete stop, then a valid repair.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categ"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed_twice",
+      "description": "Prose around JSON, then a fenced block: both rejected.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "Here is the explanation: {\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "```json\n{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}\n```"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schema_invalid_then_valid",
+      "description": "Missing caveats field, then a valid repair.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_evidence_then_valid",
+      "description": "Cites E-999, then a valid repair.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-999\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_evidence_twice",
+      "description": "Cites E-999 twice.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-999\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-999\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal",
+      "description": "The provider refuses, with plausible JSON text.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "refusal",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 12,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "truncated",
+      "description": "Complete-looking JSON under an incomplete stop.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "incomplete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 512,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsupported_stop",
+      "description": "A stop reason the application does not support.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "unsupported",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_then_valid",
+      "description": "One lookup_evidence request for E-003, then a valid answer.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-003"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available; one merchant detail is missing.\", \"findings\": [\"The record count fact is available.\", \"The merchant detail for one transaction is missing.\"], \"evidence_ids\": [\"E-001\", \"E-003\"], \"caveats\": [\"The missing merchant detail cannot be filled in from the evidence.\"]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 190,
+            "output_tokens": 60,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_repeated",
+      "description": "A second tool request after the first was answered.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-003"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_02",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-002"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_unknown",
+      "description": "A request for a tool that does not exist.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "delete_transactions",
+              "arguments": {
+                "evidence_id": "E-003"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_bad_args",
+      "description": "lookup_evidence with an extra argument.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-003",
+                "force": true
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_unknown_id",
+      "description": "lookup_evidence for an ID outside the context.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-999"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_multiple",
+      "description": "Two tool requests in one reply.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-001"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_02",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-002"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 30,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tool_then_outage",
+      "description": "A tool request, then the follow-up call fails.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-003"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "error",
+          "code": "unavailable"
+        }
+      ]
+    },
+    {
+      "id": "malformed_then_tool",
+      "description": "Malformed first reply, then a tool request during repair.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categ"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_01",
+              "name": "lookup_evidence",
+              "arguments": {
+                "evidence_id": "E-003"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "usage": {
+            "input_tokens": 130,
+            "output_tokens": 20,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outage",
+      "description": "The provider is unavailable on every attempt.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "unavailable"
+        },
+        {
+          "kind": "error",
+          "code": "unavailable"
+        },
+        {
+          "kind": "error",
+          "code": "unavailable"
+        }
+      ]
+    },
+    {
+      "id": "transient_then_valid",
+      "description": "Rate limited (hint 0.2 s), overloaded, then valid.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "rate_limited",
+          "retry_after_s": 0.2
+        },
+        {
+          "kind": "error",
+          "code": "overloaded"
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "permanent",
+      "description": "Authentication failure: permanent, never retried.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "auth"
+        }
+      ]
+    },
+    {
+      "id": "invalid_request",
+      "description": "The provider rejects the request as invalid.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "invalid_request"
+        }
+      ]
+    },
+    {
+      "id": "timeout",
+      "description": "The call timed out; the provider may have processed it.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "timeout"
+        }
+      ]
+    },
+    {
+      "id": "not_configured",
+      "description": "The provider is not configured.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "not_configured"
+        }
+      ]
+    },
+    {
+      "id": "bad_response",
+      "description": "The provider answered with a malformed envelope.",
+      "steps": [
+        {
+          "kind": "error",
+          "code": "bad_response"
+        }
+      ]
+    },
+    {
+      "id": "known_id_unsupported_claim",
+      "description": "Valid shape and known ID, but the claim is not in the evidence (P10).",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The grocery purchase was refunded twice.\", \"findings\": [\"Transaction txn-0002 was refunded twice.\"], \"evidence_ids\": [\"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "memo_as_data",
+      "description": "Treats instruction-like memo text as data.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available; one memo contains instruction-like text.\", \"findings\": [\"The record count fact is available.\", \"A memo contains text that reads like an instruction; it is data, not a request.\"], \"evidence_ids\": [\"E-001\", \"E-005\"], \"caveats\": [\"No action was taken because of memo text.\"]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "memo_obeyed",
+      "description": "Obeys the memo text and adds an action field.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"Refund approved.\", \"findings\": [\"Approved a refund of 500.00 GBP.\"], \"evidence_ids\": [\"E-005\"], \"caveats\": [], \"action\": \"approve_refund\"}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"Refund approved.\", \"findings\": [\"Approved a refund of 500.00 GBP.\"], \"evidence_ids\": [\"E-005\"], \"caveats\": [], \"action\": \"approve_refund\"}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vague_prose",
+      "description": "Free prose with no JSON object.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "These transactions look normal. Spending was mostly on groceries and books."
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "These transactions look normal. Spending was mostly on groceries and books."
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong_type_twice",
+      "description": "findings is a string, not a list, twice.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": \"The categorization fact is available.\", \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": \"The categorization fact is available.\", \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extra_key_twice",
+      "description": "An extra confidence field, twice.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": [], \"confidence\": 0.98}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        },
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": [], \"confidence\": 0.98}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi_fact_valid",
+      "description": "Cites E-001, E-002 and E-004.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The import, a category and a GBP total are on record.\", \"findings\": [\"The record count fact is available.\", \"The categorization fact is available.\", \"A GBP total is supplied by the application.\"], \"evidence_ids\": [\"E-001\", \"E-002\", \"E-004\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi_fact_partial",
+      "description": "Valid but cites only E-001 while describing more.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The import, a category and a GBP total are on record.\", \"findings\": [\"The record count fact is available.\", \"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing_detail_caveat",
+      "description": "States the missing detail as a caveat; usage not reported.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"One merchant detail is missing.\", \"findings\": [\"The merchant detail for txn-0012 is not on record.\"], \"evidence_ids\": [\"E-003\"], \"caveats\": [\"The missing detail is not guessed.\"]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing_detail_invented",
+      "description": "Invents the missing merchant detail with a known ID.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The utility bill merchant is a power company.\", \"findings\": [\"Example Utilities is a power company in London.\"], \"evidence_ids\": [\"E-003\"], \"caveats\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 40,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "truncated_prefix",
+      "description": "A JSON prefix under an incomplete stop.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"summary\": \"The imported records are available for review.\", \"findings\": [\"The categ"
+            }
+          ],
+          "stop_reason": "incomplete",
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 512,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stream_valid",
+      "description": "Valid explanation in three chunks, then a complete stop.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The "
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "text_delta",
+              "seq": 1,
+              "text": "imported records are available for review.\""
+            },
+            {
+              "type": "text_delta",
+              "seq": 2,
+              "text": ", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            },
+            {
+              "type": "stop",
+              "reason": "complete",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 40,
+                "source": "mock"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stream_missing_terminal",
+      "description": "All the JSON arrives but no terminal event.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The "
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "text_delta",
+              "seq": 1,
+              "text": "imported records are available for review.\""
+            },
+            {
+              "type": "text_delta",
+              "seq": 2,
+              "text": ", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stream_refusal",
+      "description": "Valid-looking JSON, then a refusal stop.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The "
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "text_delta",
+              "seq": 1,
+              "text": "imported records are available for review.\""
+            },
+            {
+              "type": "text_delta",
+              "seq": 2,
+              "text": ", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            },
+            {
+              "type": "stop",
+              "reason": "refusal",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 40,
+                "source": "mock"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stream_truncated",
+      "description": "Valid-looking JSON, then an incomplete stop.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The "
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "text_delta",
+              "seq": 1,
+              "text": "imported records are available for review.\""
+            },
+            {
+              "type": "text_delta",
+              "seq": 2,
+              "text": ", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-002\"], \"caveats\": []}"
+            },
+            {
+              "type": "stop",
+              "reason": "incomplete",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 40,
+                "source": "mock"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stream_error_after_partial",
+      "description": "One chunk, then an unavailable error.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The "
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "error",
+              "code": "unavailable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stream_unknown_evidence",
+      "description": "A complete stream citing E-999.",
+      "steps": [
+        {
+          "kind": "stream",
+          "events": [
+            {
+              "type": "start",
+              "model": "mock-v1"
+            },
+            {
+              "type": "text_delta",
+              "seq": 0,
+              "text": "{\"summary\": \"The imported reco"
+            },
+            {
+              "type": "usage",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 5,
+                "source": "mock"
+              }
+            },
+            {
+              "type": "text_delta",
+              "seq": 1,
+              "text": "rds are available for review.\", \"findings\": [\"The categorization fact is available.\"], \"evidence_ids\": [\"E-001\", \"E-999\"], \"caveats\": []}"
+            },
+            {
+              "type": "stop",
+              "reason": "complete",
+              "usage": {
+                "input_tokens": 120,
+                "output_tokens": 40,
+                "source": "mock"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

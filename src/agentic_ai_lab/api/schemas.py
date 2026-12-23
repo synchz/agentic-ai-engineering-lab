@@ -104,3 +104,123 @@ class ErrorEnvelope(BaseModel):
 
     ok: Literal[False] = False
     error: ErrorBody
+
+
+# Week 04: POST /explain. The request names a committed synthetic case and nothing else.
+
+EXPLAIN_CASE_ID_PATTERN = r"^[a-z0-9][a-z0-9-]{0,39}$"
+
+
+class ExplainRequest(BaseModel):
+    """Only a case ID. Facts, prompts, tools, providers, models and keys are never accepted."""
+
+    model_config = ConfigDict(
+        strict=True,
+        extra="forbid",
+        frozen=True,
+        json_schema_extra={"examples": [{"case_id": "valid"}, {"case_id": "refusal"}]},
+    )
+
+    case_id: Annotated[
+        str,
+        Field(
+            pattern=EXPLAIN_CASE_ID_PATTERN,
+            description="ID of a committed synthetic case, such as 'valid' or 'outage'.",
+        ),
+    ]
+
+
+class FactData(BaseModel):
+    """A fact computed by application code. Always authoritative, never generated."""
+
+    model_config = _STRICT
+
+    id: str
+    text: str
+
+
+class ExplanationData(BaseModel):
+    """A generated explanation that passed schema and evidence membership checks only."""
+
+    model_config = _STRICT
+
+    summary: str
+    findings: list[str]
+    evidence_ids: list[str]
+    caveats: list[str]
+
+
+class UsageData(BaseModel):
+    """Token usage summed over every provider call. Mock counts are hand-written labels."""
+
+    model_config = _STRICT
+
+    source: Literal["mock", "provider", "mixed", "none"]
+    provider_calls: int
+    input_tokens: int | None
+    output_tokens: int | None
+    usage_complete: bool
+
+
+class ExplainData(BaseModel):
+    """The outcome of one explanation request.
+
+    `validated` means the reply matched the schema and cited only supplied evidence IDs. It
+    does not mean the sentences are true. `abstained` never carries generated text.
+    """
+
+    model_config = ConfigDict(
+        strict=True,
+        extra="forbid",
+        frozen=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "status": "validated",
+                    "case_id": "valid",
+                    "facts": [
+                        {
+                            "id": "E-001",
+                            "text": "The synthetic import accepted 7 transaction records "
+                            "and rejected 5 rows.",
+                        }
+                    ],
+                    "explanation": {
+                        "summary": "The imported records are available for review.",
+                        "findings": ["The categorization fact is available."],
+                        "evidence_ids": ["E-001", "E-002"],
+                        "caveats": [],
+                    },
+                    "reason": None,
+                    "validation_scope": "schema_and_evidence_membership",
+                    "provider_kind": "mock",
+                    "model": "mock-v1",
+                    "prompt_version": "evidence-only-v1",
+                    "usage": {
+                        "source": "mock",
+                        "provider_calls": 1,
+                        "input_tokens": 120,
+                        "output_tokens": 40,
+                        "usage_complete": True,
+                    },
+                    "attempts": 1,
+                    "repair_count": 0,
+                    "tool_count": 0,
+                }
+            ]
+        },
+    )
+
+    status: Literal["validated", "abstained"]
+    case_id: str
+    facts: list[FactData]
+    explanation: ExplanationData | None
+    reason: str | None
+    validation_scope: Literal["schema_and_evidence_membership"] = "schema_and_evidence_membership"
+    provider_kind: str
+    model: str
+    prompt_version: str
+    usage: UsageData
+    attempts: int
+    repair_count: int
+    tool_count: int
