@@ -1,0 +1,9 @@
+﻿Dormant Account Policy
+
+Synthetic policy of Example Bank B, a fictional bank. Written for a teaching lab; it is not a real policy and must not be used as one.
+
+An account becomes dormant when the customer has made no transaction for 24 months. Interest continues to be paid on a dormant account.
+
+Before marking an account dormant, the bank writes to the customer at the last known address. A dormant account is reactivated after the customer proves their identity.
+
+Dormant balances are never closed or moved without a written record of the decision.

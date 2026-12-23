@@ -1,0 +1,3 @@
+# Savings Rate Notice
+
+Synthetic notice of a fictional bank. The next bytes are not valid UTF-8: ÿþú

@@ -68,6 +68,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `create_app(settings)` API is unchanged.
 - Week 04 (in progress, not yet released): demo (`uv run python -m labs.week04.demo`), synthetic fixtures, lab
   README, test plan, results and ADR 0004.
+- Week 05 (in progress, not yet released): `agentic_ai_lab.rag` document contract in
+  `rag/documents.py`: strict `ManifestEntry` and `PolicyManifest` validation, `Document`,
+  `Section`, `Chunk` and `SourceLocator`, stable tenant-scoped document keys, version-bound
+  source URIs and chunk IDs, and typed ingestion errors with stable codes in `rag/errors.py`.
+- Week 05 (in progress, not yet released): parsers for Markdown (heading sections), plain text
+  (paragraphs) and a minimal standard-library text-layer PDF reader (page sections), with
+  visible UTF-8, BOM, line-ending and NFC normalization and typed failures for unsupported,
+  empty, oversized, malformed and scanned input.
+- Week 05 (in progress, not yet released): `FixedSizeChunker` (300 characters, 60 overlap) and
+  `StructuralChunker` (whole paragraphs up to 400 characters within one section), exact source
+  offsets and `chunk_stats` for the comparison.
+- Week 05 (in progress, not yet released): in-memory `DocumentIndex` with a format allowlist,
+  a 32 KiB size limit, hash checks against the manifest, deduplication, version updates that
+  remove stale chunks, delete, block, reconciliation and a fingerprinted snapshot; access
+  filtering by tenant and access label before any chunk text is returned (`rag/access.py`).
+- Week 05 (in progress, not yet released): ten fictional policies for two tenants with a
+  versioned manifest, nine negative-test variants and three tiny PDF fixtures built by
+  `labs/week05/build_pdf_fixtures.py`; `.gitattributes` keeps those bytes unconverted.
+- Week 05 (in progress, not yet released): demo (`uv run python -m labs.week05.demo`), lab
+  README, results and ADR 0005.
 
 ### Changed
 
