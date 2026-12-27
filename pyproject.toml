@@ -16,6 +16,11 @@ dependencies = [
     "uvicorn>=0.56.0",
 ]
 
+[project.optional-dependencies]
+# Week 06: the optional local Chroma vector store. Not installed by `uv sync --locked`;
+# install with `uv sync --locked --extra chroma`.
+chroma = ["chromadb==1.5.9"]
+
 [dependency-groups]
 dev = ["pytest", "ruff"]
 

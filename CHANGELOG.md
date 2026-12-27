@@ -96,9 +96,72 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   explicit `stat()` instead of `Path.is_file()`, so a permission error is never reported as
   `source_not_found`; a missing file, a path through a file, or a directory stays
   `source_not_found`.
+- Week 06: embeddings and vector retrieval
+  ([feature note](docs/features/w06-embeddings-vector-retrieval.md)). `rag/embeddings.py`
+  with a strict `EmbeddingSpec` (model, revision, dimension, cosine, normalization, separate
+  query and document encoders), vector validation and a `FixedVectorEmbedder` over the
+  committed illustrative fixture `fixtures/rag/fixed_vectors.json` (built openly by
+  `labs/week06/build_fixed_vectors.py`); incompatible specs are refused even at equal
+  dimension.
+- Week 06: metadata-only vector stores in `rag/vector_store.py`: an exact
+  `InMemoryVectorStore` (default) and a local persistent `ChromaVectorStore` (optional extra),
+  both filtering by the trusted scope and the current chunk allowlist before candidates exist,
+  and never storing or returning chunk text.
+- Week 06: `rag/retrieval.py` with a complete, verified sync from the Week 05 index (ready
+  marker with the snapshot fingerprint and spec identity), a scoped `RetrievalService` that
+  fails closed on stale indexes and contract-breaking backend results, typed metadata-only
+  `SearchHit` and `RetrievalResult` with explicit `no_evidence`, and `rag/identity.py` with
+  `RequestContext` and server-owned simulated principals (a local simulation, not
+  authentication).
+- Week 06: local opt-in `POST /retrieve`, enabled with
+  `create_app(..., enable_retrieve=True)` or an injected `retrieval_service`; the principal
+  is fixed by the server. The default `create_app(settings)` API and the module-level app are
+  unchanged.
+- Week 06: 15 labeled cases in `fixtures/rag/retrieval_dev.jsonl` and a lexical versus dense
+  comparison in `rag/retrieval_experiment.py`; demo
+  (`uv run python -m labs.week06.demo`, optional `--store chroma`), lab README, results and
+  ADR 0006.
+- Optional dependency extra `chroma = ["chromadb==1.5.9"]` (Apache-2.0), locked in `uv.lock`
+  with 56 new packages; not installed by `uv sync --locked`. No default dependency changed.
+- Week 06 (review fixes, In review in pull request #10): log-capture regression tests in
+  `tests/week06/test_retrieval_logging.py` for dense retrieval, lexical retrieval and
+  no-evidence outcomes; service-boundary tests for non-finite and out-of-range candidate
+  scores with both backends; Chroma contract tests for malformed and inconsistent query
+  results and malformed stored rows, through the store, the service and the API.
+- Week 06 (second-round review fixes, In review in pull request #10): Chroma and exact-store
+  contract tests for authoritative metadata and canonical cosine inconsistencies in
+  candidates below the threshold (generic 503, no partial result, no text resolved), tests
+  for the complete-result `validate` hook, and overflow tests for integers too large for a
+  float as similarity, threshold and distance.
+- Pull request template `.github/pull_request_template.md` with the feature note sections.
 
 ### Changed
 
+- Week 06 (review fixes): the Week 05 `visible_chunks` log line records only the principal
+  and its visible chunk count; the `hidden_chunks` field is removed. Access filtering and
+  returned chunks are unchanged.
+- Week 06 (review fixes): `VectorCandidate` rejects a similarity that is not a finite number
+  in [-1, 1] (within the documented 1e-5 tolerance), and `RetrievalService` checks every
+  candidate's type and score again, so NaN and infinite scores fail closed as
+  `backend_inconsistent`. `RetrievalService` validates `min_score` on construction with the
+  store rule.
+- Week 06 (review fixes): `ChromaVectorStore.query` validates the complete result (shape,
+  lengths, no documents or vectors, unique IDs inside the allowlist, metadata, spec, tenant,
+  access label and distance) before the threshold, and raises `BackendResultError` with no
+  partial result. `ChromaVectorStore.records` rejects malformed stored rows and invalid
+  vectors with `BackendResultError`, and verification reports them as
+  `backend_inconsistent`.
+- Week 06 (second-round review fixes): `VectorStore.query` accepts an optional `validate`
+  callable that each store calls once with the complete scoped result before applying
+  `min_score` and `top_k`. `RetrievalService` uses it to check every candidate, including
+  candidates below the threshold, against the Week 05 projection and the exact cosine, and
+  fails closed as `backend_inconsistent` if the check fails or was not run. Backend
+  predicates and the effective threshold are unchanged.
+- Week 06 (second-round review fixes): `is_valid_similarity`, `check_min_score` and the
+  Chroma distance conversion report an integer too large for a float as their existing typed
+  validation error instead of raising `OverflowError`.
+- Week 06 status docs (`README.md`, `docs/weekly-index.md`, `labs/week06/README.md`) mark
+  Week 06 as In review, not released, with checkout steps for before and after tagging.
 - Default pytest runs exclude tests marked `live`; opt in with `uv run pytest -m live`.
 - API title is now "Agentic AI Lab: transactions and explain API" and the description
   mentions the optional Week 04 `POST /explain` route; `docs/openapi-week02.json` was

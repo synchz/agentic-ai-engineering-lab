@@ -1,0 +1,384 @@
+{
+  "fixture_version": "fixed-vectors-v1",
+  "provenance": "hand_written_concept_lexicon",
+  "spec": {
+    "model_id": "fixed-policy-vectors",
+    "revision": "v1",
+    "dimension": 11,
+    "metric": "cosine",
+    "normalization": "none",
+    "document_encoder": "fixture-document-lookup-v1",
+    "query_encoder": "fixture-query-lookup-v1",
+    "query_normalization": "nfc-strip-casefold-collapse-whitespace-v1"
+  },
+  "axes": [
+    {
+      "index": 0,
+      "name": "card-disputes",
+      "terms": ["dispute", "disputes", "disputed", "contest", "chargeback", "unrecognised", "unrecognized", "recognise", "cardholder", "purchase", "window"]
+    },
+    {
+      "index": 1,
+      "name": "fees-and-overdrafts",
+      "terms": ["fee", "fees", "charge", "charged", "charges", "overdraft", "overdrawn", "negative"]
+    },
+    {
+      "index": 2,
+      "name": "account-lifecycle",
+      "terms": ["close", "closed", "closing", "closure", "shut", "dormant", "inactive", "reactivated"]
+    },
+    {
+      "index": 3,
+      "name": "limits-and-approvals",
+      "terms": ["limit", "limits", "limited", "approval", "approve", "approver", "wire", "transfer"]
+    },
+    {
+      "index": 4,
+      "name": "branch-cash",
+      "terms": ["cash", "teller", "drawer", "safe", "count", "branch"]
+    },
+    {
+      "index": 5,
+      "name": "fraud",
+      "terms": ["fraud", "stolen", "lost", "freeze", "freezing", "suspected"]
+    },
+    {
+      "index": 6,
+      "name": "records-and-instructions",
+      "terms": ["record", "records", "notes", "note", "written", "instructions"]
+    },
+    {
+      "index": 7,
+      "name": "staff-roles",
+      "terms": ["staff", "manager", "team", "lead", "owner", "members", "member"]
+    },
+    {
+      "index": 8,
+      "name": "refunds-and-suppliers",
+      "terms": ["refund", "refunds", "refunded", "supplier", "suppliers", "vendor"]
+    },
+    {
+      "index": 9,
+      "name": "lab-disclaimer",
+      "terms": ["synthetic", "fictional", "teaching"]
+    },
+    {
+      "index": 10,
+      "name": "reserved-unmapped",
+      "terms": []
+    }
+  ],
+  "reserved_axis": 10,
+  "documents": [
+    {
+      "content_hash": "sha256:06ca7ff925ac49a9d688f8f5fbebf0fc448a1969e39fbade66452477ce3200b4",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-5",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:08972b29ef40f8030c70cceddce9b1d5560680b5da8ccbde34793aaeacb64a02",
+      "example_source": "synthetic://tenant-b/policy-05/v1#section-1",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:08c8a87f124e4055c1d9fbde679684bb57a25e310b887d171eb5aca58e02d6c8",
+      "example_source": "synthetic://tenant-a/policy-01/v2#section-7",
+      "vector": [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:16f0eed0d54d8eeb08d80070a843bd013a0a70b1eee031132a05c3c845c12c04",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-3",
+      "vector": [0.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:183fcff315760c7f4a124592019fa9957f6fd17ff3e96deba460742b8625f159",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-1",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:1c92931b49819be2fb297a784bab9f3a6b551718f1f12e761302ae0c6bc7f359",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-1",
+      "vector": [0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:22c9a30c05d4a94acb5adbc49d2e40cdb4fed70024c51dd79c73fc8317662ba0",
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-4",
+      "vector": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 2.0, 0.0, 2.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:23e00f05ee1d480273eff57511ce8c90139100839d3ec031363f7074d593b408",
+      "example_source": "synthetic://tenant-a/policy-01/v2#section-3",
+      "vector": [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:26de88167509379e96d262321f15991ec88ffce7d233a05647b7fe884692a34e",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-3",
+      "vector": [0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:273e9abf5612b63bd853b61e50b125ffba61b241a15d1ad501101dfa892ead72",
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-1",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:295ef70d8c796d50c385ec6a20d8203c943c975c17c34ed4548dd9de79921595",
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-3",
+      "vector": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 4.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:2aacdcf9484dbd041131658fdc3c23837092200a4da0a08b6b0ea54b61b5e785",
+      "example_source": "synthetic://tenant-b/policy-05/v1#section-3",
+      "vector": [0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:3427970782cad5f6f10c5525bc23db84a292923b7a3d3cc5f7990880564b949e",
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-3",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:3ca2e751df8706a668b34231c09df7f7a85b867aa9cb19e02a03e083d942daac",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-6",
+      "vector": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:6002c943af880aa1f3a0448a6b4480c8ac954dce5f9bba58ff92a672f1195a30",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-2",
+      "vector": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:629bcd226ea749a0fed294b410a01f202b561cdcd15cd05aa80c444f58a10bbe",
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-2",
+      "vector": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:631a89bc9be02073c8080793c08c841da2a10236e7275795b28f4bffc1f0c3ed",
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-1",
+      "vector": [0.0, 0.0, 0.0, 0.0, 3.0, 0.0, 1.0, 2.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:677d916a4f4f497544cf761e170486c5c5944406e2530c68080fd4c07e761218",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-2",
+      "vector": [2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:6b44089b2eb666da48da47d46f44300c9716660f92b5ec87a5716a148a562a78",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-1",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:6d2afb06366b39e3b262c059949c5856572da4714f997c464030ca52a9441527",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-5",
+      "vector": [0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:6f61093e969e4e998ca12be7b443b14c9b1d35ea640125862637b5f5516b1e06",
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-2",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:73f65f2dcc7b00340e03ebfd5d6e7b100c61ca162b999da8698ab64e75f64092",
+      "example_source": "synthetic://tenant-b/policy-05/v1#section-4",
+      "vector": [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:788119873f96a9c4bdd94debb812cc227167e1a1a6de1572950e9d2153c43780",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-3",
+      "vector": [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:7dd241db4288b610504c1efb34c616b52ee07b3120a6b9bc00fd47f2b36ed5e9",
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-5",
+      "vector": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:7f915d3a695ecdb56a9d9199afad7fc0695a01da793a7ee289f3035866934d84",
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-5",
+      "vector": [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:7f92f15c75f45a8b4e08237439364e552830171a7d005730cd9b9bc7a6463f9d",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-6",
+      "vector": [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:827f1af04e3093d23df784bae7feb71e266eb36c3d15267960d6605f5212bcb7",
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-2",
+      "vector": [0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:88422845fa50fd2e625909ef06b013d004e0fe1595aa8b2840c2bc004ae15ff0",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-1",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:8872ba65ec498d53a98dbc800fba559db05a544800ef8674e77029de550851a5",
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-4",
+      "vector": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:8ea6e41d19a49057c59fda2d7bf0fe35f683189d8fb3e2e5874ca022563e297a",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-4",
+      "vector": [2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:8ffcf647943c857539743092c3b8b91dcc2bc3fffb520b64580108049e104421",
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-5",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:91bf1fb64772f105f3f0c73c73a59eb3637bb8fc0ce588d53f04d5f448c823b5",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-2",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:93e3e93a854dbe0f8526a9ac9b8dbfd97e8f92d6ca5f8cd89a748e678235b9d1",
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-1",
+      "vector": [0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:9cfe5dc3449835bfb799d2728de971c82e196bf88d47345fb4fdf46a8211e24d",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-6",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:9f2863df1b0e2076549f32d52e7f32483191446d6645dd05d4aecef7b691b754",
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-4",
+      "vector": [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:a0835f4e0df62f833469a112ea54046a08290ab0c678823b065dacd08c92c6e1",
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-3",
+      "vector": [0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:a70436244ce4159a04604f7114735c3f097bd53691d433def9006b690bb67e27",
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-4",
+      "vector": [0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:aa9f3ea729df4af5f8a6812e7fe21a0c9fe568dd2dd3adacd643b0a25cac1d6e",
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-3",
+      "vector": [0.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:aab28e4117fb833ebf9098b532c1aea44df647a6c6d2161c60c390e6bbd2360d",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-4",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:abf1ef7cd3ec31d1d07fc7fc4d742caf6ba3601af4d08170ffc7d8d83c6c15a0",
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-1",
+      "vector": [0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:adf3cc76a59c3598965fc057f6fee15676f56ed312532c53ba320763b73663a5",
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-2",
+      "vector": [0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:ae7c660692ba6f5bd705e30112ef8bc4e44b37fcc8d443f28bc9b290d70a637a",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-4",
+      "vector": [3.0, 0.0, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:b555f8c18c50abdc051e89ad9090631f2f23f500edaa1e92aadd6b9225546570",
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-2",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:b644c5419125e42a8e1c089d9110eb9ebfda9725ed37645f9f014f650a6211df",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-5",
+      "vector": [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:cd71dd644fa6ee7fb8373db0e17ce6baaa1ae618597b53cdfa9fcc1072e395b3",
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-5",
+      "vector": [0.0, 1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:dfed1a6398f4979e1321a5ae7d154730ca9c3f91cb1784f1bacac1fffb4cba92",
+      "example_source": "synthetic://tenant-b/policy-05/v1#section-2",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:ea567dba60ba920f02ae3c3f537cc416843d86ba381059b135543464282f4c48",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-6",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0, 1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:eb32fc5be8e74eae5fab3e30cedee24aeeb88596f1b9ab79e4a6ca831ede720f",
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-3",
+      "vector": [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:efbbfe5196422a355950ef0ced8af119fb392673af39bc739e67e7a141131242",
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-1",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 3.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:f6153907b231a3c3d3726a708250e16a3fdfd53b143b595db0602e3b547bb7d3",
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-4",
+      "vector": [0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:f90c588cea5bfc605dc8c459a46b7aa66dc0590fe1b5fe675480bfca31c54721",
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-1",
+      "vector": [0.0, 0.0, 0.0, 1.0, 5.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "content_hash": "sha256:fa28db2e345874f056d7881d954ebeaff52ea63cf007e16dfa856363f287c5e9",
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-2",
+      "vector": [4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    }
+  ],
+  "queries": [
+    {
+      "query": "approve pending refund review",
+      "vector": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+    },
+    {
+      "query": "card dispute window calendar days",
+      "vector": [2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "dispute escalation team lead",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "how do i shut my bank account?",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "how many days do i have to contest an unrecognised card purchase?",
+      "vector": [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "overdraft fee amount per item",
+      "vector": [0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "suspected fraud window",
+      "vector": [1.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "what am i charged when my balance goes negative?",
+      "vector": [0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "when does an account become dormant?",
+      "vector": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "which tasks need two staff members?",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "who can freeze a card during a fraud case?",
+      "vector": [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "query": "wire transfer daily limit dual approval",
+      "vector": [0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    }
+  ]
+}

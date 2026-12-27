@@ -1,0 +1,9 @@
+# Feature notes
+
+One note per delivered feature: the requirement, its use cases and acceptance criteria, what
+was implemented, what is out of scope, the tests and evidence, and follow-ups. Notes describe
+delivered work only.
+
+| Note | Week | Summary |
+| ---- | ---- | ------- |
+| [w06-embeddings-vector-retrieval.md](w06-embeddings-vector-retrieval.md) | 06 (In review) | Fixed-vector embeddings, exact and optional Chroma vector stores, scoped `POST /retrieve` and a 15-case lexical versus dense comparison |

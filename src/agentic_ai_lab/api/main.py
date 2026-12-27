@@ -1,12 +1,12 @@
 """Application factory and the module level app used by uvicorn.
 
 Importing this module reads environment variables only. The database file is created, the
-HTTP client is opened and the Week 04 fixtures are read in the lifespan handler, never at
-import time.
+HTTP client is opened and the Week 04 and Week 06 fixtures are read in the lifespan handler,
+never at import time.
 """
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 
 import httpx
@@ -15,11 +15,15 @@ from fastapi import FastAPI
 from agentic_ai_lab import __version__
 from agentic_ai_lab.api.errors import install_error_handlers
 from agentic_ai_lab.api.llm_routes import ExplainService, llm_router
+from agentic_ai_lab.api.rag_routes import load_retrieval_service, rag_router
 from agentic_ai_lab.api.repository import SqliteTransactionRepository
 from agentic_ai_lab.api.routes import router
 from agentic_ai_lab.api.settings import Settings
 from agentic_ai_lab.api.upstream import MerchantClient
 from agentic_ai_lab.models.strict_json import FixtureError
+from agentic_ai_lab.rag.access import AccessScope
+from agentic_ai_lab.rag.identity import DEFAULT_PRINCIPAL, SIMULATED_PRINCIPALS
+from agentic_ai_lab.rag.retrieval import RetrievalService
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +34,10 @@ def create_app(
     merchant_transport: httpx.AsyncBaseTransport | None = None,
     enable_explain: bool = False,
     explain_service: ExplainService | None = None,
+    enable_retrieve: bool = False,
+    retrieval_service: RetrievalService | None = None,
+    retrieve_principal: str | None = DEFAULT_PRINCIPAL,
+    principal_directory: Mapping[str, AccessScope] | None = None,
 ) -> FastAPI:
     """Build the API. merchant_transport lets tests and the demo replace the network.
 
@@ -38,8 +46,19 @@ def create_app(
     API and OpenAPI document. Without an injected service, the committed fixtures are loaded
     in the lifespan handler; if they are invalid, `/explain` answers 503 and every other
     route keeps working.
+
+    Week 06: `enable_retrieve=True` (or passing `retrieval_service`) adds the local
+    `POST /retrieve` route, also off by default. The caller's scope is never read from a
+    request: `retrieve_principal` names one server-side principal (a local simulation, not
+    real authentication) and `principal_directory` (default `SIMULATED_PRINCIPALS`) maps it
+    to permitted tenants and access labels. An unknown or None principal gets 403. Without
+    an injected service, the Week 05 policies and the fixed vectors are loaded and synced in
+    the lifespan handler; if that fails, `/retrieve` answers 503 and every other route keeps
+    working.
     """
     explain_enabled = enable_explain or explain_service is not None
+    retrieve_enabled = enable_retrieve or retrieval_service is not None
+    directory = SIMULATED_PRINCIPALS if principal_directory is None else principal_directory
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -58,6 +77,10 @@ def create_app(
             app.state.merchant_client = merchant_client
             if explain_enabled:
                 app.state.explain_service = explain_service or _load_explain_service()
+            if retrieve_enabled:
+                app.state.retrieve_principal = retrieve_principal
+                app.state.principal_directory = directory
+                app.state.retrieval_service = retrieval_service or load_retrieval_service()
             yield
 
     app = FastAPI(
@@ -73,6 +96,8 @@ def create_app(
     app.include_router(router)
     if explain_enabled:
         app.include_router(llm_router)
+    if retrieve_enabled:
+        app.include_router(rag_router)
     return app
 
 
