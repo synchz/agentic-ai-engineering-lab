@@ -6,7 +6,12 @@ Hybrid retrieval, reranking and grounded answers. See
 ## Labels
 
 - Execution status: **executed locally**. Every command below was run on the machine
-  described under Environment. No CI run exists for this candidate yet (see Environment).
+  described under Environment, on the code now committed as pull request #12 head
+  `694e58b` (see Environment).
+- GitHub CI: **success** for CI run
+  [52161331356](https://github.com/synchz/agentic-ai-engineering-lab/actions/runs/52161331356)
+  on pull request #12 head `694e58b`. The CI result is GitHub evidence and is recorded
+  separately from the local results below; no count in this file is taken from CI.
 - Data source: **synthetic corpus**: the Week 05 policies of two fictional banks, plus
   test-only documents (a byte-identical `tenant-c` copy and small `tenant-t` texts) created
   inside tests.
@@ -30,11 +35,19 @@ Hybrid retrieval, reranking and grounded answers. See
 
 ## Environment
 
-- Tested code: the working tree of branch `feat/w07-hybrid-retrieval-grounded-answers`,
-  based on `main` at `de97bfc1bb4fba5b0dfad580fb0a406e989197bb` (`de97bfc`, "Merge pull
-  request #11 from synchz/docs/w06-released"), with the Week 07 changes uncommitted. No
-  commit was made in this run, so no candidate commit SHA exists yet; the pull request
-  records the reviewed head and its CI run. This file names no self-referential SHA.
+- Tested code: the local evidence in this file was run on the code now committed as pull
+  request #12 head `694e58b0e2815c44af1452f169e53a3675aed7e1` (`694e58b`, branch
+  `feat/w07-hybrid-retrieval-grounded-answers`, base `main` at
+  `de97bfc1bb4fba5b0dfad580fb0a406e989197bb`, `de97bfc`, "Merge pull request #11 from
+  synchz/docs/w06-released"). The local commands ran on the working tree before it was
+  committed as that head.
+- GitHub CI evidence: CI run
+  [52161331356](https://github.com/synchz/agentic-ai-engineering-lab/actions/runs/52161331356)
+  succeeded on head `694e58b`. This is separate from the local execution evidence in
+  [Commands and outcomes](#commands-and-outcomes).
+- The next pull request head corrects this report only (no code, test or fixture change).
+  The commit SHA and CI run of that next head are recorded on the pull request; this file
+  does not name a self-referential SHA.
 - Baseline reconciliation: the owner-supplied baseline was `44b8453` (Week 06 merge). The
   docs-only status pull request #11 has since been merged into `main` as `de97bfc`, which
   marks Week 06 as released in the status docs; Week 07 is built on it. Local tags
@@ -79,7 +92,7 @@ All commands ran from the repository root, one at a time.
 | `uv sync --locked` | 0 | Checked 39 packages |
 | `uv lock --check` | 0 | Resolved 97 packages |
 | `uv run --locked ruff check .` | 0 | All checks passed! |
-| `uv run --locked ruff format --check .` | 0 | 171 files already formatted (after one fix, see [Failures](#failures-found-during-the-work-and-fixes)) |
+| `uv run --locked ruff format --check .` | 0 | 172 files already formatted (final verification; one earlier fix, see [Failures](#failures-found-during-the-work-and-fixes)) |
 | `uv run --locked pytest -q -m 'not live and not slow'` | 0 | 1660 passed, 93 skipped in 21.65s |
 | `uv run --locked pytest -q` | 0 | 1660 passed, 93 skipped in 21.41s |
 | `uv run --locked pytest -q tests/week07` | 0 | 240 passed in 8.93s |
@@ -400,7 +413,9 @@ between runs (the maximums differ most).
   text; the strict Week 05 `ManifestEntry` requires a `date`. Fixed in both helpers.
 - **The formatter changed a Markdown code block.** `ruff format --check` reported
   `labs/week07/README.md`, because this ruff version formats Python blocks inside Markdown;
-  `ruff format` added one blank line inside a snippet and the check then passed.
+  `ruff format` added one blank line inside a snippet and the check then passed with 171
+  files already formatted. The final verification, after this report was added, reported
+  172 files already formatted.
 
 ## Limitations and open risks
 
@@ -436,8 +451,11 @@ between runs (the maximums differ most).
 
 ## Status and next actions
 
-- Code status: **In review**. Next: commit, open one focused pull request against `main`,
-  run CI, and obtain the required reviews on the exact head. Merge, tag `week-07` and release
-  only after approval; then update the status docs in a separate change.
+- Code status: **In review**. Pull request #12 against `main` is open and awaiting review
+  on its exact head. CI run 52161331356 succeeded on head `694e58b`; the head after this
+  report correction and its CI run are recorded on the pull request. Technical review
+  approval and the separate second review approval are both pending on that exact head.
+  Merge, tag `week-07` and release wait for approval; the status docs are then updated in a
+  separate change.
 - Learner status: UNCONFIRMED; it is owned and recorded separately.
 - Publication status: NOT_STARTED.
