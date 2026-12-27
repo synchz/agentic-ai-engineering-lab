@@ -543,7 +543,7 @@ from the mock and cost is **not applicable**.
 
 ## Release criteria (amended)
 
-The owner approved an amendment of the Definition of done (brief revision r2, recorded in
+The Definition of done was amended in review (brief revision r2, recorded in
 [ADR 0008](../../docs/adr/0008-rag-evaluation-dataset-and-release-gate.md)). It separates
 release of the Week 08 evaluation lab from adoption of a candidate:
 

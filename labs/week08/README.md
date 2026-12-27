@@ -72,7 +72,7 @@ uv run --locked pytest -q tests/week08
 
 Week 08 is in review, so the `week-08` tag does not exist yet. The checkout block fetches the
 tags and uses `week-08` when that tag exists. Otherwise it fetches the pull request branch by
-name (a fresh clone, and especially a `--single-branch` clone, does not have it yet) and
+name (only a `--single-branch` clone lacks it) and
 checks it out as a local branch that tracks it. The same block therefore works before and
 after tagging. Reviewers should check out the exact pull request head they are reviewing.
 
@@ -172,8 +172,8 @@ git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
 # 2. Check out Week 08: the tag after release, the pull request branch before it.
-#    Before release the branch is fetched by name, because a fresh clone (and a
-#    --single-branch clone) does not have it yet. Paste the whole if ... fi block at once.
+#    Before release the branch is fetched by name, because a --single-branch clone
+#    does not have it. Paste the whole if ... fi block at once.
 git fetch --tags origin
 if git rev-parse -q --verify refs/tags/week-08 >/dev/null; then
   git checkout week-08
@@ -683,7 +683,7 @@ simulated and generation is a scripted mock, so they are not model or production
 | ------- | ----- | --- |
 | `No module named 'labs'` | The command ran outside the repository root. | `cd` into the folder that contains `pyproject.toml`, then rerun. |
 | `uv: command not found` or no Python 3.12 | uv or Python is missing. | Install uv from its documentation, then `uv python install 3.12`. |
-| `git checkout week-08` or `git checkout feat/w08-rag-evaluation-release-gate` fails | Before release the tag does not exist yet (Week 08 is in review), and a fresh or `--single-branch` clone has only `main`, so the pull request branch was never fetched. | Run the whole checkout block from [Copy-paste setup](#copy-paste-setup): it uses `week-08` when the tag exists and otherwise runs `git fetch origin feat/w08-rag-evaluation-release-gate:refs/remotes/origin/feat/w08-rag-evaluation-release-gate` before `git checkout -B feat/w08-rag-evaluation-release-gate origin/feat/w08-rag-evaluation-release-gate`. |
+| `git checkout week-08` or `git checkout feat/w08-rag-evaluation-release-gate` fails | Before release the tag does not exist yet (Week 08 is in review), and a `--single-branch` clone has only `main`, so the pull request branch was never fetched. | Run the whole checkout block from [Copy-paste setup](#copy-paste-setup): it uses `week-08` when the tag exists and otherwise runs `git fetch origin feat/w08-rag-evaluation-release-gate:refs/remotes/origin/feat/w08-rag-evaluation-release-gate` before `git checkout -B feat/w08-rag-evaluation-release-gate origin/feat/w08-rag-evaluation-release-gate`. |
 | uv says the lockfile needs to be updated but `--locked` was given | `pyproject.toml` or `uv.lock` was edited locally. | `git checkout -- pyproject.toml uv.lock`; never add packages to make the lab run. |
 | `DatasetError ... malformed_line` or `invalid_label` | A JSONL line is not one strict JSON object, or a field is missing, unknown or inconsistent. | Fix the line; the message names the file and line number. |
 | `duplicate_case_id` or `unordered_case_ids` | Two cases share an ID, or IDs are out of order. | Give every case a unique ID in ascending order. |
