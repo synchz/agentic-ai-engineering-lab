@@ -29,7 +29,9 @@ Hybrid retrieval, reranking and grounded answers. See
 - **NOT_RUN — live provider.** No hosted or local language model was called, no key was
   used and nothing was paid for.
 - Learner status: **UNCONFIRMED** (this file is code evidence only; it records no learning
-  time or recall). Code status: **In review** (not merged, not tagged, not released).
+  time or recall). Code status: **Released** as
+  [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07)
+  (pull request #12, merge commit `deea0e6`).
   Publication status: **NOT_STARTED**.
 - No number in this file is estimated.
 
@@ -50,8 +52,9 @@ Hybrid retrieval, reranking and grounded answers. See
   does not name a self-referential SHA.
 - Baseline reconciliation: the owner-supplied baseline was `44b8453` (Week 06 merge). The
   docs-only status pull request #11 has since been merged into `main` as `de97bfc`, which
-  marks Week 06 as released in the status docs; Week 07 is built on it. Local tags
-  `week-01` to `week-06` exist; there is no `week-07` tag.
+  marks Week 06 as released in the status docs; Week 07 is built on it. At the time of this
+  run, local tags `week-01` to `week-06` existed and there was no `week-07` tag; `week-07`
+  was created later on merge commit `deea0e6`.
 - Week 06 is the released prerequisite:
   [guide](https://github.com/synchz/agentic-ai-engineering-lab/blob/week-06/labs/week06/README.md),
   [code](https://github.com/synchz/agentic-ai-engineering-lab/tree/week-06/src/agentic_ai_lab/rag),
@@ -451,11 +454,10 @@ between runs (the maximums differ most).
 
 ## Status and next actions
 
-- Code status: **In review**. Pull request #12 against `main` is open and awaiting review
-  on its exact head. CI run 52161331356 succeeded on head `694e58b`; the head after this
-  report correction and its CI run are recorded on the pull request. Technical review
-  approval and the separate second review approval are both pending on that exact head.
-  Merge, tag `week-07` and release wait for approval; the status docs are then updated in a
-  separate change.
+- Code status: **Released**. Pull request #12 is merged as `deea0e6`. CI run 52161331356
+  succeeded on head `694e58b`; the head after this report correction is `0885eca`, and its
+  CI run is recorded on the pull request.
+- Release: tag `week-07` is on merge commit `deea0e6`, released as
+  [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07).
 - Learner status: UNCONFIRMED; it is owned and recorded separately.
 - Publication status: NOT_STARTED.

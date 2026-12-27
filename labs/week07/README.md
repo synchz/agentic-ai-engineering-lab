@@ -1,8 +1,6 @@
 # Week 07: Hybrid retrieval, reranking and grounded answers
 
-Status: **In review**. Week 07 is not released yet: there is no `week-07` tag or release.
-Use the feature branch `feat/w07-hybrid-retrieval-grounded-answers` (or the exact pull
-request head under review) until the tag exists. Weeks 01 to 06 are released.
+Status: **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07). Weeks 01 to 06 are released.
 
 ## The task
 
@@ -49,17 +47,16 @@ Ground rules for this week:
 ```bash
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git fetch --tags
-git checkout week-07 2>/dev/null || git checkout feat/w07-hybrid-retrieval-grounded-answers
+git checkout week-07
 uv python install 3.12
 uv sync --locked
 uv run --locked python -m labs.week07.demo
 uv run --locked pytest -q tests/week07
 ```
 
-The checkout line works before and after release: it uses the `week-07` tag when it exists
-and the feature branch otherwise. To check a specific pull request head before release,
-check out that exact commit.
+`git checkout week-07` checks out the `week-07` tag, a fixed snapshot of the code as it was
+when Week 07 was finished. Git prints a "detached HEAD" note here; that is expected and
+harmless when you only want to read and run the code.
 
 ## What you will learn
 
@@ -123,9 +120,8 @@ Run these from a terminal, one at a time.
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 07 (the tag after release, the feature branch before it)
-git fetch --tags
-git checkout week-07 2>/dev/null || git checkout feat/w07-hybrid-retrieval-grounded-answers
+# 2. Check out Week 07
+git checkout week-07
 
 # 3. Install Python and the exact versions from uv.lock (needs internet once)
 uv python install 3.12
@@ -633,7 +629,7 @@ The full per-case table with scores is in the
 | ------- | ----- | --- |
 | `No module named 'labs'` | The command ran outside the repository root. | `cd` into the folder that contains `pyproject.toml`, then rerun. |
 | `uv: command not found` or no Python 3.12 | uv or Python is missing. | Install uv from its documentation, then `uv python install 3.12`. |
-| Git says the pathspec `week-07` did not match | The tag does not exist before release. | Use `git checkout week-07 2>/dev/null \|\| git checkout feat/w07-hybrid-retrieval-grounded-answers`. |
+| Git says the pathspec `week-07` did not match | Your clone is older than the `week-07` tag. | Run `git fetch --tags`, then run `git checkout week-07` again. |
 | uv says the lockfile needs to be updated but `--locked` was given | `pyproject.toml` or `uv.lock` was edited locally. | `git checkout -- pyproject.toml uv.lock`; never add packages to make the lab run. |
 | `InvalidQueryError: query must not be blank` (422 in the API) | The query is empty or only spaces. | Send real text, at most 500 characters. |
 | An identifier does not match (`8000` versus `8,000.00`) | The tokenizer keeps `8,000.00` as one token and does not normalize amounts. | Use the exact written form; see `tokenize` in `rag/lexical.py`. |
@@ -690,4 +686,4 @@ without a reason, or adding credentials.
   counts, the full 20-case comparison, timing methodology and limitations.
 - [ADR 0007](../../docs/adr/0007-hybrid-retrieval-reranking-and-grounded-answers.md) and the
   [feature note](../../docs/features/w07-hybrid-retrieval-reranking-grounded-answers.md).
-- Status: code **In review**; learner and publication status are tracked separately.
+- Status: code **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07); learner and publication status are tracked separately.

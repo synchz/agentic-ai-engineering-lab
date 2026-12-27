@@ -133,7 +133,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   candidates below the threshold (generic 503, no partial result, no text resolved), tests
   for the complete-result `validate` hook, and overflow tests for integers too large for a
   float as similarity, threshold and distance.
-- Week 07 (in review, not released): hybrid retrieval, reranking and grounded answers
+- Week 07: hybrid retrieval, reranking and grounded answers
   ([feature note](docs/features/w07-hybrid-retrieval-reranking-grounded-answers.md)).
   `rag/lexical.py` with the documented tokenizer `bm25-nfc-casefold-joined-alnum-v1`
   (identifiers such as `10,000.00` stay one token) and a standard-library BM25 (`k1` 1.2,
