@@ -27,3 +27,6 @@ checkpoints/
 
 # Local tool config
 .claude/
+
+# Local evaluation runs (Week 08 demo raw output)
+eval-runs/

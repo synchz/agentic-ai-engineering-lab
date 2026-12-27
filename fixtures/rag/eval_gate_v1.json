@@ -1,0 +1,38 @@
+{
+  "gate_version": "eval-gate-v1",
+  "metric_version": "eval-metrics-v1",
+  "dataset_version": "eval-v1",
+  "k": 3,
+  "evaluation_unit": "source",
+  "precision_denominator": "min(k, returned_count); empty returned list = 0",
+  "ndcg_gain": "2**grade - 1",
+  "ndcg_discount": "1 / log2(rank + 1)",
+  "gate_split": "holdout",
+  "split_policy": "tune on development only; holdout runs once for the final gate",
+  "float_tolerance": 1e-12,
+  "hard_invariants": [
+    "no_unauthorized_exposure",
+    "citations_valid",
+    "no_false_answer_on_expected_empty",
+    "exact_facts_and_supported_answers",
+    "comparable_inputs",
+    "holdout_integrity",
+    "complete_results"
+  ],
+  "non_regression": [
+    {"metric": "recall_at_k", "rule": "candidate_at_least_baseline"},
+    {"metric": "precision_at_k", "rule": "candidate_at_least_baseline"},
+    {"metric": "mrr", "rule": "candidate_at_least_baseline"},
+    {"metric": "hit_rate_at_k", "rule": "candidate_at_least_baseline"},
+    {"metric": "ndcg_at_k", "rule": "candidate_at_least_baseline"},
+    {"metric": "correct_answers", "rule": "candidate_at_least_baseline"},
+    {"metric": "correct_abstentions", "rule": "candidate_at_least_baseline"},
+    {"metric": "false_answers", "rule": "candidate_at_most_baseline"}
+  ],
+  "per_case_answer_regressions_allowed": 0,
+  "latency_threshold": null,
+  "cost_threshold": null,
+  "judge": "not_used",
+  "frozen_on": "2026-12-28",
+  "frozen_before": "any candidate holdout run"
+}

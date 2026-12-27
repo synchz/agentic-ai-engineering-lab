@@ -165,10 +165,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   for byte-identical output), lab README, results and ADR 0007.
 - Week 07: tests in `tests/week07/`, including log-capture regression tests for BM25,
   hybrid retrieval, reranking, context packing, answers, abstentions and the API.
+- Week 08: RAG evaluation and release gate, in review
+  ([feature note](docs/features/w08-rag-evaluation-release-gate.md)). New package
+  `agentic_ai_lab.evaluation`, standard library only.
+- Week 08: `evaluation/dataset.py` with the strict `EvaluationCase` contract, label
+  validation against the corpus and the server-owned principals, the evaluation corpus
+  `eval-corpus-v1` (Week 05 manifest plus the trusted version 2 update of
+  `tenant-a/policy-01`), the deterministic group split `stratified-group-exhaustive-v1` and
+  the frozen holdout check; 30 synthetic cases in `fixtures/rag/eval_v1.jsonl` (21
+  development, 9 holdout; all 20 Week 07 cases reused) frozen by
+  `fixtures/rag/eval_v1_manifest.json`.
+- Week 08: `evaluation/retrieval_metrics.py` (Recall@k, Precision@k, MRR, hit rate@k and
+  nDCG@k with numerators, denominators and explicit empty-set rules) and
+  `evaluation/answer_metrics.py` (citation re-validation with the Week 07 validator,
+  abstention, exact and stale facts, provenance-only answers and a 13-category failure
+  taxonomy).
+- Week 08: `evaluation/rag_runner.py`, a baseline versus candidate runner over the released
+  Week 07 `GroundedAnswerService` with run fingerprints, safe per-case rows, per-case log
+  capture and leak scans, explicit runner errors and measured local timings outside the
+  digest; `evaluation/release_gate.py` with the versioned gate configuration
+  `fixtures/rag/eval_gate_v1.json`, seven hard invariants and frozen non-regression rules.
+- Week 08: scripted replies `fixtures/rag/eval_answer_scripts_v1.json` (Week 07 format) and a
+  six-case human review `fixtures/rag/eval_human_review_v1.json`; no model judge.
+- Week 08: demo (`uv run python -m labs.week08.demo`, `--no-timings` for byte-identical
+  output; exit status 3 when the release gate fails), lab README, results, ADR 0008,
+  `docs/architecture/rag-flow.md` and tests in `tests/week08/`, including access-boundary
+  and log-capture regression tests.
 - Pull request template `.github/pull_request_template.md` with the feature note sections.
 
 ### Changed
 
+- Week 08: `.gitignore` ignores `eval-runs/`, the raw output directory of the Week 08 demo.
 - Week 07: `reports/week06/results.md` rewraps the code-status bullet under Labels; its
   wording is unchanged. No other Week 06 file changed.
 - Week 06 (review fixes): the Week 05 `visible_chunks` log line records only the principal
