@@ -59,24 +59,16 @@ This guide is for complete beginners. Every term is explained at first use and c
 ```bash
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git fetch --tags
-# Checks out the week-06 tag once it exists; until then (Week 06 is in review),
-# it checks out the pull request branch feat/w06-embeddings-vector-retrieval.
-git checkout week-06 2>/dev/null || git checkout feat/w06-embeddings-vector-retrieval
+git checkout week-06
 uv python install 3.12
 uv sync --locked
 uv run --locked python -m labs.week06.demo
 uv run --locked pytest -q tests/week06
 ```
 
-**Status: In review.** Week 06 is in review in pull request #10 and is not released yet. The
-`week-06` tag is created only after the pull request is approved and merged. To see whether
-it exists in your clone, run `git fetch --tags` and then `git tag --list week-06`: if that
-prints `week-06`, use `git checkout week-06`; if it prints nothing, use
-`git checkout feat/w06-embeddings-vector-retrieval` (or the exact reviewed commit named in the
-pull request). `git checkout week-06` checks out the tag, the snapshot of the code as it was
-when Week 06 was finished. Git prints a "detached HEAD" note; that is expected when you only
-read and run the code.
+`git checkout week-06` checks out the `week-06` tag, a fixed snapshot of the code as it was
+when Week 06 was finished. Git prints a "detached HEAD" note here; that is expected and
+harmless when you only want to read and run the code.
 
 ## Key words
 
@@ -175,10 +167,8 @@ Run these from a terminal, one at a time.
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 06: the week-06 tag once it exists (git tag --list week-06 prints it);
-#    until then, the pull request branch feat/w06-embeddings-vector-retrieval
-git fetch --tags
-git checkout week-06 2>/dev/null || git checkout feat/w06-embeddings-vector-retrieval
+# 2. Check out Week 06
+git checkout week-06
 
 # 3. Install Python and the exact versions from uv.lock (needs internet once)
 uv python install 3.12
@@ -657,10 +647,8 @@ $ uv run --locked --extra chroma pytest -q tests/week06
   with `pyproject.toml`.
 - **`uv: command not found` or a Python other than 3.12**: install uv from the link in
   [Prerequisites](#prerequisites), then run `uv python install 3.12` and `uv sync --locked`.
-- **`pathspec 'week-06' did not match`**: your clone has no `week-06` tag. Run
-  `git fetch --tags` and try again. If `git tag --list week-06` still prints nothing, the tag
-  has not been created yet (Week 06 is in review): check out the pull request branch
-  `feat/w06-embeddings-vector-retrieval` instead.
+- **`pathspec 'week-06' did not match`**: your clone is older than the `week-06` tag. Run
+  `git fetch --tags`, then run `git checkout week-06` again.
 - **`error: the Chroma store needs the optional extra`** (exit code 2): you ran
   `--store chroma` without the extra. Run `uv sync --locked --extra chroma` and add
   `--extra chroma` to `uv run`. The demo never falls back to another store silently.

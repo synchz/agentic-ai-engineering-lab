@@ -17,13 +17,11 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
   downloaded or called, no key was used and nothing was paid for.
 - Learner status: **NOT_STARTED** (no learner record exists for Week 06; this file is code
   evidence only). Publication status: **NOT_STARTED**.
-- Code status at the time of this run: **In review** (pull request #10, branch
-  `feat/w06-embeddings-vector-retrieval`). The fixes for the first technical review are
-  commit `3bf6c95`; the fixes for the second technical review are applied on top of it as
-  working-tree changes (see [Review fixes](#review-fixes-for-pull-request-10) and
+- Code status: **Released** as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06) (pull request #10, merge commit `44b8453`).
+  The fixes for the first technical review are commit `3bf6c95`; the fixes for the second
+  technical review are commit `26c727b`, the reviewed head (see
+  [Review fixes](#review-fixes-for-pull-request-10) and
   [Second review round](#second-review-round-3bf6c95)).
-  Week 06 is not released. Review, merge, tag and release links belong to the release
-  handoff.
 - No number in this file is estimated. Timings are left out because they depend on the
   machine.
 
@@ -95,8 +93,8 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
 | `uv run --locked --extra chroma pytest -q` | exit 0; 1513 passed |
 | `uv run --locked --extra chroma pytest -q -m 'not live and not slow'` | exit 0; 1513 passed |
 | `uv run --locked --extra chroma python -m labs.week06.demo --store chroma` | exit 0; 220 lines; run twice, byte-identical (SHA-256 `987b66071ffe8a649830cc8886c7dc8b5f4c9d60be2b95ef61ca4ccefb0de358`, the same digest as both earlier runs) |
-| `unshare -rn uv run --locked --offline --no-sync --extra chroma pytest -q tests/week06` | first-round run only (code now in `3bf6c95`): exit 0; 263 passed (only a loopback interface, down; see [No network, no key](#no-network-no-key)). Not rerun after the second-round changes. |
-| `unshare -rn uv run --locked --offline --no-sync --extra chroma python -m labs.week06.demo --store chroma` | first-round run only: exit 0; output byte-identical to the run with a network (same SHA-256). Not rerun after the second-round changes. |
+| `unshare -rn uv run --locked --offline --no-sync --extra chroma pytest -q tests/week06` | first-round run (code now in `3bf6c95`): exit 0; 263 passed (only a loopback interface, down; see [No network, no key](#no-network-no-key)). Rerun on the reviewed head `26c727b` (2026-12-27 23:57 IST): exit 0; 288 passed. Rerun in a fresh clone at tag `week-06` (merge commit `44b8453`): exit 0; 288 passed. These runs show success without a network; they do not prove that native code never attempted a connection. |
+| `unshare -rn uv run --locked --offline --no-sync --extra chroma python -m labs.week06.demo --store chroma` | first-round run: exit 0; output byte-identical to the run with a network (same SHA-256). Rerun on the reviewed head `26c727b` (2026-12-27 23:57 IST): exit 0; output identical to the normal run. Rerun in a fresh clone at tag `week-06` (merge commit `44b8453`): exit 0; output identical to the normal run. |
 
 ### Default environment (restored afterwards)
 
@@ -773,13 +771,11 @@ digest are the same before and after the fixes.
 
 ## Status and next actions
 
-- Code: **In review** in pull request #10. The fixes for the first technical review
-  (B01 to B04, T01 to T03, N01 to N04) are commit `3bf6c95`. The fixes for the second
-  technical review (B03-R2, T03-R2, N06) are applied as working-tree changes. Next: commit
-  them, record the new head SHA and CI run on the pull request, and obtain the technical and
-  program reviews on that same head.
-- Release: after both approvals and passing CI, merge, tag `week-06` on the merged commit and
-  record the tag and release links in the handoff, not by editing this evidence.
+- Code: **Released**. Pull request #10 is merged as `44b8453`. The fixes for the first
+  technical review (B01 to B04, T01 to T03, N01 to N04) are commit `3bf6c95`. The fixes for
+  the second technical review (B03-R2, T03-R2, N06) are commit `26c727b`, the reviewed head.
+- Release: tag `week-06` is on merge commit `44b8453`, released as
+  [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06).
 - Learner: Days 1 to 6 learning records (`reports/week06/day-01.md` and so on) are written
   only when real learning happens; none exist. Day 5 practice and any exam stay with the
   learner.

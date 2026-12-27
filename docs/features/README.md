@@ -6,4 +6,4 @@ delivered work only.
 
 | Note | Week | Summary |
 | ---- | ---- | ------- |
-| [w06-embeddings-vector-retrieval.md](w06-embeddings-vector-retrieval.md) | 06 (In review) | Fixed-vector embeddings, exact and optional Chroma vector stores, scoped `POST /retrieve` and a 15-case lexical versus dense comparison |
+| [w06-embeddings-vector-retrieval.md](w06-embeddings-vector-retrieval.md) | 06 (released as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06)) | Fixed-vector embeddings, exact and optional Chroma vector stores, scoped `POST /retrieve` and a 15-case lexical versus dense comparison |
