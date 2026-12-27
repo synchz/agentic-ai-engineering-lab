@@ -85,6 +85,16 @@ an optional extra with its own evidence. There is no generation in this week.
   - N02: `check_min_score` is shared by the stores and the service constructor.
   - B04, N03, N04: status docs show In review; the guide's dense-embedding definition and
     the offline evidence wording were corrected.
+- Second-round review fixes for pull request #10 (on top of `3bf6c95`):
+  - B03-R2: `VectorStore.query` takes an optional `validate` callable that both stores call
+    once with the complete scoped result, before `min_score` and `top_k`. The service passes
+    its full authoritative check (Week 05 projection metadata, scope, uniqueness and the exact
+    Week 03 cosine), so an inconsistent candidate below the threshold makes retrieval
+    unavailable (generic 503) instead of being filtered out. A store that skips the check
+    also fails closed. Backend predicates and the 0.25 threshold are unchanged.
+  - N06: an integer too large for a float becomes the existing typed error in
+    `is_valid_similarity`, `check_min_score` and the Chroma distance conversion, instead of
+    an `OverflowError`.
 
 ## Out of scope and known limits
 
@@ -104,16 +114,20 @@ an optional extra with its own evidence. There is no generation in this week.
 - Tests: `tests/week06/test_embeddings.py`, `test_vector_store.py` (both backends, Chroma
   cases skipped with a reason when the extra is absent), `test_retrieval_api.py`,
   `test_retrieval_logging.py`, `test_retrieval_experiment.py`, `test_week06_demo.py`.
-- Recorded locally after the review fixes: default environment 1409 passed and 79 skipped
-  (all Chroma-only, one reason) for `pytest -q -m 'not live and not slow'`; with the extra
-  263 of 263 Week 06 tests and 1488 tests in total passed, and the Chroma demo exited 0 with
-  the same output digest as before the fixes. Inside a network namespace with only a down
-  loopback interface, 263 Week 06 tests passed and the Chroma demo output was byte-identical.
-  That shows the runs succeed without a network; native connection attempts were not
-  traced.
+- Recorded locally after the second-round review fixes: default environment 1420 passed and
+  93 skipped (all Chroma-only, one reason) for `pytest -q -m 'not live and not slow'`; with
+  the extra 288 of 288 Week 06 tests and 1513 tests in total passed, and the default and
+  Chroma demos exited 0 with the same output digests as before the fixes. In the first-round
+  run, inside a network namespace with only a down loopback interface, 263 Week 06 tests
+  passed and the Chroma demo output was byte-identical; that run was not repeated after the
+  second-round changes. It shows the runs succeed without a network; native connection
+  attempts were not traced.
 - Of the 83 tests added to `test_retrieval_api.py` and `test_vector_store.py` by the review
   fixes, 45 failed against the earlier `vector_store.py` and `retrieval.py`; the 15 logging
   tests all failed against the earlier `access.py`. All pass with the fixes.
+- The 25 tests added to `test_vector_store.py` by the second-round fixes (T03-R2 and N06) all
+  failed against the `3bf6c95` versions of `vector_store.py` and `retrieval.py`, the 14
+  below-threshold inconsistency cases with "DID NOT RAISE", and all pass with the fixes.
 - 15-case comparison: lexical source hit@3 11/11, correct abstention 0/4; dense hit@3 9/11,
   correct abstention 2/4; forbidden results 0 for both in 15 cases.
 - Evidence and labels: [reports/week06/results.md](../../reports/week06/results.md).

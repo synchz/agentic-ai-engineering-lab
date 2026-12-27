@@ -28,7 +28,7 @@ marker (see `rag.retrieval.sync_vector_store`).
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Any, Final, Literal, Protocol
 
@@ -64,27 +64,44 @@ the same vectors. Chroma stores float32 numbers, so its scores differ in the las
 SearchKind = Literal["exact", "approximate"]
 
 
+def _as_float(value: object) -> float | None:
+    """`value` as a float when it is a real number (bools excluded), else None.
+
+    An integer too large for a float (for example `10**400`) raises `OverflowError` in
+    `float()` and in `math.isfinite()`; it is reported as None here, so every caller turns
+    it into its own typed validation error instead of an unexpected exception.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        return float(value)
+    except OverflowError:
+        return None
+
+
 def is_valid_similarity(value: object) -> bool:
     """True for a real, finite number inside [-1, 1] widened by `SCORE_TOLERANCE`.
 
     NaN fails every comparison, so a plain tolerance comparison alone would let it through;
     finiteness is therefore checked explicitly. Bools are rejected even though Python treats
-    them as integers.
+    them as integers, and an integer too large for a float is rejected instead of raising
+    `OverflowError`.
     """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    number = _as_float(value)
+    if number is None:
         return False
-    number = float(value)
     return math.isfinite(number) and -1.0 - SCORE_TOLERANCE <= number <= 1.0 + SCORE_TOLERANCE
 
 
 def check_min_score(min_score: object) -> float:
     """The threshold rule shared by every store and the retrieval service: a finite number
-    in [-1, 1]. Raises `ValueError`."""
+    in [-1, 1]. Raises `ValueError`, also for an integer too large for a float."""
     if isinstance(min_score, bool) or not isinstance(min_score, (int, float)):
         raise ValueError("min_score must be a number")
-    if not math.isfinite(min_score) or not -1.0 <= min_score <= 1.0:
+    number = _as_float(min_score)
+    if number is None or not math.isfinite(number) or not -1.0 <= number <= 1.0:
         raise ValueError("min_score must be a finite number between -1 and 1")
-    return float(min_score)
+    return number
 
 
 class VectorStoreError(Exception):
@@ -228,6 +245,11 @@ class StoreMarker(BaseModel):
     record_count: Annotated[int, Field(ge=0)]
 
 
+CandidateCheck = Callable[[tuple[VectorCandidate, ...]], None]
+"""A caller-supplied check of a complete scoped result. It raises to reject the whole
+result; the store then returns nothing."""
+
+
 class VectorStore(Protocol):
     """The shared contract of the exact and the Chroma store."""
 
@@ -260,12 +282,19 @@ class VectorStore(Protocol):
         eligible_chunk_ids: frozenset[str],
         top_k: int,
         min_score: float,
+        validate: CandidateCheck | None = None,
     ) -> tuple[VectorCandidate, ...]:
         """Candidates among `eligible_chunk_ids` inside `scope` with similarity >= min_score,
         ordered by descending similarity then chunk ID. The exact store returns at most
         `top_k`; an approximate store may return every qualifying eligible candidate
         (never one outside the allowlist or scope) so that the service can settle float32
-        near ties with the exact cosine before it applies `top_k`."""
+        near ties with the exact cosine before it applies `top_k`.
+
+        When `validate` is given, the store calls it exactly once per search with the
+        complete scoped result (every in-scope eligible candidate it found, before
+        `min_score` and `top_k` are applied). If it raises, the exception propagates and no
+        candidate is returned. The retrieval service uses it for the authoritative metadata
+        and exact cosine checks, so a candidate below the threshold cannot escape them."""
         ...
 
 
@@ -366,8 +395,10 @@ class InMemoryVectorStore:
         eligible_chunk_ids: frozenset[str],
         top_k: int,
         min_score: float,
+        validate: CandidateCheck | None = None,
     ) -> tuple[VectorCandidate, ...]:
         vector = check_query_arguments(self._spec, query_vector, top_k, min_score)
+        threshold = check_min_score(min_score)
         if not eligible_chunk_ids:
             return ()
         self.searches += 1
@@ -387,9 +418,11 @@ class InMemoryVectorStore:
                 continue
             self.scored += 1
             score = cosine_similarity(vector, record.vector)
-            if score >= min_score:
-                candidates.append(VectorCandidate(metadata=meta, similarity=score))
-        return rank(candidates, top_k)
+            candidates.append(VectorCandidate(metadata=meta, similarity=score))
+        # The complete scoped result is checked before the threshold and top_k are applied.
+        if validate is not None:
+            validate(tuple(candidates))
+        return rank((c for c in candidates if c.similarity >= threshold), top_k)
 
 
 # --- Chroma ------------------------------------------------------------------------------
@@ -434,6 +467,9 @@ class ChromaVectorStore:
       or vectors), and for every row a unique ID inside the eligible set, metadata of that
       ID, this store's embedding spec and the requested tenants and access labels, and a
       valid distance. Any violation raises `BackendResultError` and nothing is returned.
+    - The caller's `validate` check then receives every row of that complete result, still
+      before the threshold, so the retrieval service compares each row (also one below the
+      threshold) with the authoritative projection and the exact cosine.
 
     Open with `ChromaVectorStore.open(path, spec)` and `close()` when done. Reopening an
     existing collection checks the stored spec and metric; a mismatch raises
@@ -579,8 +615,10 @@ class ChromaVectorStore:
         eligible_chunk_ids: frozenset[str],
         top_k: int,
         min_score: float,
+        validate: CandidateCheck | None = None,
     ) -> tuple[VectorCandidate, ...]:
         vector = check_query_arguments(self._spec, query_vector, top_k, min_score)
+        threshold = check_min_score(min_score)
         if not eligible_chunk_ids:
             return ()
         allowed = sorted(eligible_chunk_ids)
@@ -629,11 +667,15 @@ class ChromaVectorStore:
                 raise BackendResultError("a candidate is inconsistent with the requested scope")
             similarity = _similarity_from_distance(distance)
             candidates.append(VectorCandidate(metadata=metadata, similarity=similarity))
+        # The caller's check (in retrieval: authoritative metadata and the exact cosine)
+        # also sees the complete scoped result, including rows below the threshold.
+        if validate is not None:
+            validate(tuple(candidates))
         # Keep candidates within float32 tolerance of the threshold; the service makes the
         # final inclusive decision with the exact cosine. Every qualifying candidate is
         # returned, ordered: float32 scores cannot settle near ties, so the service applies
         # the exact cosine, the canonical order and top_k.
-        kept = [c for c in candidates if c.similarity >= min_score - SCORE_TOLERANCE]
+        kept = [c for c in candidates if c.similarity >= threshold - SCORE_TOLERANCE]
         return rank(kept, len(kept))
 
     def _get_all(self, include: list[str]) -> dict[str, list[Any]]:
@@ -747,7 +789,10 @@ def _parse_metadata(raw: Any) -> RecordMetadata:
 def _similarity_from_distance(distance: Any) -> float:
     if isinstance(distance, bool) or not isinstance(distance, (int, float)):
         raise BackendResultError("the backend returned a non-numeric distance")
-    similarity = 1.0 - float(distance)
+    number = _as_float(distance)
+    if number is None:  # an integer too large for a float
+        raise BackendResultError("the backend returned an invalid distance")
+    similarity = 1.0 - number
     if not is_valid_similarity(similarity):
         raise BackendResultError("the backend returned an invalid distance")
     return max(-1.0, min(1.0, similarity))

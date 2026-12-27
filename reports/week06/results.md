@@ -18,8 +18,10 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
 - Learner status: **NOT_STARTED** (no learner record exists for Week 06; this file is code
   evidence only). Publication status: **NOT_STARTED**.
 - Code status at the time of this run: **In review** (pull request #10, branch
-  `feat/w06-embeddings-vector-retrieval`), with the fixes for the first technical review
-  applied as working-tree changes (see [Review fixes](#review-fixes-for-pull-request-10)).
+  `feat/w06-embeddings-vector-retrieval`). The fixes for the first technical review are
+  commit `3bf6c95`; the fixes for the second technical review are applied on top of it as
+  working-tree changes (see [Review fixes](#review-fixes-for-pull-request-10) and
+  [Second review round](#second-review-round-3bf6c95)).
   Week 06 is not released. Review, merge, tag and release links belong to the release
   handoff.
 - No number in this file is estimated. Timings are left out because they depend on the
@@ -27,14 +29,14 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
 
 ## Environment
 
-- Tested code: pull request #10 head `b247429fe96b2016ab552339a9a9233ddf728a33` (`b247429`,
-  base `main` at `e30dc952ed88776ec513f94e609fe59edc4bfb3b`) plus the uncommitted review-fix
-  working-tree changes listed under [Changed files](#changed-files). The commit SHA and CI
-  run of the next pull request head are recorded on the pull request; this file does not
-  name a self-referential SHA.
-- Date: 2026-12-27, 23:05 IST (start of the recorded verification run after the review
-  fixes). The first implementation run, at 22:32 IST the same day, is summarized under
-  [Earlier run](#earlier-run-before-the-review-fixes).
+- Tested code: pull request #10 head `3bf6c95d7eba20c25dd05c1c3bf15b87c23f8556` (`3bf6c95`,
+  base `main` at `e30dc952ed88776ec513f94e609fe59edc4bfb3b`) plus the uncommitted
+  second-round review-fix working-tree changes listed under [Changed files](#changed-files).
+  The commit SHA and CI run of the next pull request head are recorded on the pull request;
+  this file does not name a self-referential SHA.
+- Date: 2026-12-27, about 23:35 IST (the recorded verification run after the second-round
+  fixes). The first-round fix run started at 23:05 IST and the first implementation run at
+  22:32 IST the same day; see [Earlier run](#earlier-run-before-the-review-fixes).
 - OS: Linux 6.12 x86_64, 8 vCPU (Intel Xeon), CPU only.
 - Python 3.12.16; uv 0.13.8 locally (CI pins uv 0.13.12; the workflow file is unchanged).
 - Default environment: `uv sync --locked` checked 39 installed packages; no default dependency
@@ -88,12 +90,13 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
 | Command | Outcome |
 | ------- | ------- |
 | `uv sync --locked --extra chroma` | exit 0; "Checked 95 packages" |
-| `uv run --locked --extra chroma pytest -q tests/week06/test_vector_store.py` | exit 0; 95 passed, 0 skipped |
-| `uv run --locked --extra chroma pytest -q tests/week06` | exit 0; 263 passed, 0 skipped |
-| `uv run --locked --extra chroma python -m labs.week06.demo --store chroma` | exit 0; 220 lines; run twice, byte-identical (SHA-256 `987b66071ffe8a649830cc8886c7dc8b5f4c9d60be2b95ef61ca4ccefb0de358`, the same digest as the earlier run) |
-| `uv run --locked --extra chroma pytest -q -m 'not live and not slow'` | exit 0; 1488 passed |
-| `unshare -rn uv run --locked --offline --no-sync --extra chroma pytest -q tests/week06` | exit 0; 263 passed (only a loopback interface, down; see [No network, no key](#no-network-no-key)) |
-| `unshare -rn uv run --locked --offline --no-sync --extra chroma python -m labs.week06.demo --store chroma` | exit 0; output byte-identical to the run with a network (same SHA-256) |
+| `uv run --locked --extra chroma pytest -q tests/week06/test_vector_store.py` | exit 0; 120 passed, 0 skipped |
+| `uv run --locked --extra chroma pytest -q tests/week06` | exit 0; 288 passed, 0 skipped |
+| `uv run --locked --extra chroma pytest -q` | exit 0; 1513 passed |
+| `uv run --locked --extra chroma pytest -q -m 'not live and not slow'` | exit 0; 1513 passed |
+| `uv run --locked --extra chroma python -m labs.week06.demo --store chroma` | exit 0; 220 lines; run twice, byte-identical (SHA-256 `987b66071ffe8a649830cc8886c7dc8b5f4c9d60be2b95ef61ca4ccefb0de358`, the same digest as both earlier runs) |
+| `unshare -rn uv run --locked --offline --no-sync --extra chroma pytest -q tests/week06` | first-round run only (code now in `3bf6c95`): exit 0; 263 passed (only a loopback interface, down; see [No network, no key](#no-network-no-key)). Not rerun after the second-round changes. |
+| `unshare -rn uv run --locked --offline --no-sync --extra chroma python -m labs.week06.demo --store chroma` | first-round run only: exit 0; output byte-identical to the run with a network (same SHA-256). Not rerun after the second-round changes. |
 
 ### Default environment (restored afterwards)
 
@@ -102,38 +105,41 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
 | `uv sync --locked` | exit 0; removed the extra packages; "Checked 39 packages"; `chromadb` not importable |
 | `uv lock --check` | exit 0; "Resolved 97 packages" |
 | `uv run --locked ruff check .` | exit 0; "All checks passed!" |
-| `uv run --locked ruff format --check .` | exit 0; "147 files already formatted" (Python and Markdown files; the new pull request template is one of them) |
-| `uv run --locked pytest -q -m 'not live and not slow'` | exit 0; 1409 passed, 79 skipped |
-| `uv run --locked pytest -q tests/week06` | exit 0; 184 passed, 79 skipped |
+| `uv run --locked ruff format --check .` | exit 0; "147 files already formatted" |
+| `uv run --locked pytest -q -m 'not live and not slow'` | exit 0; 1420 passed, 93 skipped |
+| `uv run --locked pytest -q tests/week06` | exit 0; 195 passed, 93 skipped |
 | `uv run --locked pytest -q tests/week05` | exit 0; 249 passed (no Week 05 test was changed) |
 | `uv run --locked python -m labs.week06.demo` (twice) | exit 0 both times; 204 lines; byte-identical (SHA-256 `d258a8cd5db2db5fc692e8d60a91781973c33842106ef5fef56ddee4c6087b8f`) |
 | `uv run --locked python -m labs.week06.demo --store chroma` (extra absent) | exit 2; one line: "error: the Chroma store needs the optional extra: run `uv sync --locked --extra chroma` ..."; no fallback |
 | `uv run --locked python -m labs.week06.build_fixed_vectors --check` | exit 0; "fixtures/rag/fixed_vectors.json is up to date" |
-| `uv run --locked python -m labs.week01.demo` ... `labs.week05.demo` | exit 0 each (15, 17, 155, 103 and 103 lines); each output byte-identical to the same demo run at `b247429` before the review fixes |
+| `uv run --locked python -m labs.week01.demo` ... `labs.week05.demo` | exit 0 each (15, 17, 155, 103 and 103 lines, the same line counts as before). In the first-round run each output was byte-identical to the same demo run at `b247429`; the second-round changes touch only Week 06 modules and tests |
 
 Before any Week 06 test existed, the suite ran 1225 tests, all passing (run in this
-environment after the app factory change). Week 06 now has 263 tests, so 1225 + 263 = 1488
-with the extra, and 1409 passed + 79 skipped = 1488 without it. The review fixes added 98
-Week 06 tests (165 before, 263 after): 15 in the new `test_retrieval_logging.py`, 27 in
-`test_retrieval_api.py` and 56 in `test_vector_store.py`.
+environment after the app factory change). Week 06 now has 288 tests, so 1225 + 288 = 1513
+with the extra, and 1420 passed + 93 skipped = 1513 without it. The first-round review fixes
+added 98 Week 06 tests (165 before, 263 after): 15 in the new `test_retrieval_logging.py`, 27
+in `test_retrieval_api.py` and 56 in `test_vector_store.py`. The second-round fixes added 25
+tests to `test_vector_store.py` (263 to 288); 14 of them need the extra.
 
 ### Skipped tests (default environment only)
 
-All 79 skips are Chroma-specific and carry the single reason "optional chroma extra not
-installed: uv sync --locked --extra chroma" (checked with `pytest -rs`): the 12
-shared-contract tests parametrized for the `chroma` backend, 66 Chroma-only tests in
+All 93 skips are Chroma-specific and carry the single reason "optional chroma extra not
+installed: uv sync --locked --extra chroma" (checked with `pytest -rs`): the 13
+shared-contract tests parametrized for the `chroma` backend, 79 Chroma-only tests in
 `test_vector_store.py` and the Chroma demo test. The Chroma-only tests are: persistence across
 a fresh client, predicates and no text, identical text across tenants, delete then reopen,
 spec mismatch and stale refusal, 4 malformed results, 5 invalid distances, 37 inconsistent or
-malformed query results through the store, the service and the API, 14 malformed stored rows
-during verification and 1 read failure. With the extra installed nothing is skipped.
+malformed query results through the store, the service and the API, 11 below-threshold
+authoritative inconsistencies, 2 integer distances too large for a float, 14 malformed
+stored rows during verification and 1 read failure. With the extra installed nothing is
+skipped.
 
 ### Per-file counts (default environment)
 
 | File | Outcome |
 | ---- | ------- |
 | `tests/week06/test_embeddings.py` | 45 passed |
-| `tests/week06/test_vector_store.py` | 17 passed, 78 skipped (95 passed with the extra) |
+| `tests/week06/test_vector_store.py` | 28 passed, 92 skipped (120 passed with the extra) |
 | `tests/week06/test_retrieval_api.py` | 84 passed |
 | `tests/week06/test_retrieval_experiment.py` | 18 passed |
 | `tests/week06/test_retrieval_logging.py` | 15 passed |
@@ -640,6 +646,56 @@ invalid-vector cases. The other 38 already passed before the fix, because an exi
 example the exact-cosine comparison or the service's allowlist check) rejected those inputs;
 they stay as regression tests.
 
+### Second review round (`3bf6c95`)
+
+The second technical review of `3bf6c95` resolved B01, B02 and B04 and kept one blocking
+finding, B03-R2, with the test request T03-R2 and the non-blocking suggestion N06. Every
+outcome below is from the runs recorded under [Commands and outcomes](#commands-and-outcomes).
+
+- **B03-R2, authoritative checks before the threshold.** At `3bf6c95` the Chroma adapter
+  validated structure, IDs, scope, spec and score ranges for every row, but the
+  authoritative checks (metadata equal to the Week 05 projection, reported score equal to
+  the exact Week 03 cosine) ran in `RetrievalService._checked` only on the candidates that
+  survived the adapter's threshold. `VectorStore.query` now takes an optional
+  `validate` callable. Both stores call it exactly once per search with the complete scoped
+  result (every in-scope eligible candidate, before `min_score` and `top_k`), and only then
+  apply the threshold. The service passes a check that runs the full `_checked` logic
+  (allowlist, uniqueness, projection metadata, scope and exact cosine) on that complete
+  result, fails closed as `RetrievalUnavailableError("backend_inconsistent")` if a store did
+  not call it exactly once, and still checks the returned candidates again. The Chroma
+  `where` conjunction, the ID allowlist, `n_results`, the requested fields, the inclusive
+  0.25 threshold and the canonical order are unchanged; the default and Chroma demo
+  outputs keep their earlier digests.
+- **T03-R2.** New tests in `test_vector_store.py`:
+  11 Chroma cases start from a real Chroma result. 10 of them change only the row of
+  `tenant-a/policy-01/v1/structural-400/0005`, whose exact cosine for the query
+  "Which tasks need two staff members?" is about 0.236 (below 0.25): its version, document
+  ID, content hash, document content hash, offsets, section, locator or strategy (8
+  authoritative-metadata cases), or its distance (2 canonical-cosine cases). An 11th case
+  reports the best hit (cosine about 0.707) as 0.1, below the threshold. In every case the
+  adapter's own checks pass, `retrieve_context` and `retrieve` raise
+  `RetrievalUnavailableError("backend_inconsistent")`, the text resolver is never called, no
+  log record names the row, and `POST /retrieve` returns the generic 503
+  `retrieval_unavailable` envelope with no `hits`. 3 exact-store cases corrupt the same
+  below-threshold row (version, content hash, vector) with the same outcome. 2 cases (one
+  per backend) show that `validate` receives every scoped row, including rows below the
+  threshold, and that an exception from it returns nothing; 1 case shows that a store that
+  skips `validate` fails closed.
+- **N06, numeric overflow.** `is_valid_similarity`, `check_min_score` and the Chroma distance
+  conversion now go through one helper that turns the `OverflowError` of `float()` for an
+  integer too large for a float into the existing typed outcome: `False`, `ValueError`
+  (`min_score ...`) and `BackendResultError` (`invalid distance`). 8 tests cover `10**400`
+  and `-(10**400)` as a similarity, a store and service threshold, a `VectorCandidate`
+  score, a candidate score at the service, and a Chroma distance through the store and the
+  API (503). Vectors already handled this case in `validate_vector`.
+
+The 25 new tests were also run, with the extra installed, against the `3bf6c95` versions of
+`vector_store.py` and `retrieval.py` (temporarily restored, then put back): all 25 failed
+there and all pass with the fixes. The 14 below-threshold inconsistency cases (11 Chroma, 3
+exact store) failed with "DID NOT RAISE RetrievalUnavailableError", which is the escape
+described in B03-R2; the 8 N06 cases failed with an untyped `OverflowError`; the 3 tests of
+the `validate` argument failed because the argument did not exist.
+
 ### Earlier run (before the review fixes)
 
 At `b247429` the recorded run was: 165 Week 06 tests passed with the extra (39 in
@@ -705,6 +761,11 @@ digest are the same before and after the fixes.
   `.github/pull_request_template.md`; documentation in `README.md`, `docs/weekly-index.md`,
   `labs/week06/README.md`, `docs/features/w06-embeddings-vector-retrieval.md`, `CHANGELOG.md`
   and this file.
+- Changed by the second-round fixes (on top of `3bf6c95`):
+  `src/agentic_ai_lab/rag/vector_store.py`, `src/agentic_ai_lab/rag/retrieval.py`,
+  `tests/week06/test_vector_store.py`; documentation in `labs/week06/README.md` (one
+  paragraph on the `validate` check), `docs/features/w06-embeddings-vector-retrieval.md`,
+  `CHANGELOG.md` and this file.
 - Not changed: `.github/workflows/ci.yml`, `pyproject.toml`, `uv.lock`, every Week 01 to
   Week 05 fixture, test and demo, and `docs/openapi-week02.json`. The only change to a Week 05
   module is the log line of `visible_chunks` in `access.py` (B01); its return value and
@@ -713,7 +774,8 @@ digest are the same before and after the fixes.
 ## Status and next actions
 
 - Code: **In review** in pull request #10. The fixes for the first technical review
-  (B01 to B04, T01 to T03, N01 to N04) are applied as working-tree changes. Next: commit
+  (B01 to B04, T01 to T03, N01 to N04) are commit `3bf6c95`. The fixes for the second
+  technical review (B03-R2, T03-R2, N06) are applied as working-tree changes. Next: commit
   them, record the new head SHA and CI run on the pull request, and obtain the technical and
   program reviews on that same head.
 - Release: after both approvals and passing CI, merge, tag `week-06` on the merged commit and

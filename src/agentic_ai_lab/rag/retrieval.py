@@ -10,9 +10,12 @@ labels. The vector store is a derived projection of it. Two paths are kept apart
 - **Principal-scoped retrieval** (`RetrievalService.retrieve`) never enumerates the index.
   It asks `visible_chunks(index, scope)` for the chunk IDs the trusted scope may see right
   now, and passes that allowlist plus the scope to the store, which filters before it
-  scores. Every returned candidate is checked again against the allowlist, the expected
-  metadata and the exact Week 03 cosine before any hit is built. A candidate that fails any
-  check makes the whole request unavailable: nothing partial is returned.
+  scores. The store hands the complete scoped result (every in-scope eligible candidate,
+  also those below the threshold) to the service's check before it applies the threshold;
+  that check compares every candidate with the allowlist, the authoritative projection
+  metadata and the exact Week 03 cosine. The candidates the store then returns are checked
+  again the same way before any hit is built. A candidate that fails any check makes the
+  whole request unavailable: nothing partial is returned.
 
 A result carries chunk and source IDs, a cosine score and safe metadata. It never carries
 chunk text, vectors, titles or anything about chunks outside the scope. A score says how
@@ -500,13 +503,23 @@ class RetrievalService:
             if not allowed:
                 self._log(scope, "no_evidence", 0)
                 return (), {}
+            vector = query_embedding.vector
+            complete_checks: list[int] = []
+
+            def validate_complete(batch: tuple[VectorCandidate, ...]) -> None:
+                # Runs inside the store on the complete scoped result, before the threshold:
+                # a below-threshold candidate gets the same authoritative checks.
+                complete_checks.append(len(batch))
+                self._checked(batch, allowed, ready, scope, vector)
+
             try:
                 candidates = self._store.query(
-                    query_embedding.vector,
+                    vector,
                     scope=scope,
                     eligible_chunk_ids=frozenset(allowed),
                     top_k=top_k,
                     min_score=self._min_score,
+                    validate=validate_complete,
                 )
             except BackendResultError:
                 self._log(scope, "backend_inconsistent", 0)
@@ -514,7 +527,12 @@ class RetrievalService:
             except VectorStoreError:
                 self._log(scope, "backend_error", 0)
                 raise RetrievalUnavailableError("backend_error") from None
-            scored = self._checked(candidates, allowed, ready, scope, query_embedding.vector)
+            if len(complete_checks) != 1:
+                # A store that skipped the complete-result check is not trusted.
+                self._log(scope, "backend_inconsistent", 0)
+                raise RetrievalUnavailableError("backend_inconsistent")
+            # The returned candidates are checked again: the store must not add or alter any.
+            scored = self._checked(candidates, allowed, ready, scope, vector)
             if self._index.snapshot().fingerprint() != ready.fingerprint:
                 raise RetrievalUnavailableError("stale_index")
         kept = sorted(

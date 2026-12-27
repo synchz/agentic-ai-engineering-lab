@@ -719,6 +719,319 @@ def test_chroma_inconsistent_results_make_retrieval_unavailable_without_text(
     assert resolved == []
 
 
+# --- B03-R2/T03-R2: authoritative checks cover candidates below the threshold ------------
+
+LOW_ROW = "tenant-a/policy-01/v1/structural-400/0005"
+"""Cosine about 0.236 for `STAFF`: in the complete scoped result, below the 0.25 threshold."""
+TOP_ROW = "tenant-a/policy-03/v1/structural-400/0003"
+"""Cosine about 0.707 for `STAFF`: the best permitted hit."""
+OTHER_HASH = "sha256:" + "0" * 64
+
+
+def _row(result: dict[str, Any], chunk_id: str) -> int:
+    return list(result["ids"][0]).index(chunk_id)
+
+
+def _low_meta(result: dict[str, Any], **changes: Any) -> dict[str, Any]:
+    """Change only the metadata of the below-threshold row; its distance stays real."""
+    return _meta(result, _row(result, LOW_ROW), **changes)
+
+
+def _shift_distance(result: dict[str, Any], chunk_id: str, delta: float) -> dict[str, Any]:
+    row = _row(result, chunk_id)
+    result["distances"][0][row] = result["distances"][0][row] + delta
+    return result
+
+
+def _report_similarity(result: dict[str, Any], chunk_id: str, similarity: float) -> dict[str, Any]:
+    result["distances"][0][_row(result, chunk_id)] = 1.0 - similarity
+    return result
+
+
+BELOW_THRESHOLD_INCONSISTENCIES: list[Any] = [
+    # (1) Authoritative metadata: a valid, in-scope, same-spec row whose metadata differs
+    # from the Week 05 projection. The adapter alone cannot know; only the index can.
+    pytest.param(lambda r: _low_meta(r, version=2), id="meta-version"),
+    pytest.param(lambda r: _low_meta(r, document_id="policy-02"), id="meta-document"),
+    pytest.param(lambda r: _low_meta(r, content_hash=OTHER_HASH), id="meta-content-hash"),
+    pytest.param(lambda r: _low_meta(r, document_content_hash=OTHER_HASH), id="meta-document-hash"),
+    pytest.param(lambda r: _low_meta(r, char_start=1), id="meta-offsets"),
+    pytest.param(lambda r: _low_meta(r, section_index=99), id="meta-section"),
+    pytest.param(lambda r: _low_meta(r, source_locator="synthetic://x#y"), id="meta-locator"),
+    pytest.param(lambda r: _low_meta(r, strategy="fixed-200"), id="meta-strategy"),
+    # (2) Canonical cosine: a reported score that disagrees with the exact Week 03 cosine,
+    # while the reported score is below the threshold.
+    pytest.param(lambda r: _shift_distance(r, LOW_ROW, 0.1), id="cosine-low-row-lower"),
+    pytest.param(lambda r: _shift_distance(r, LOW_ROW, 1.0), id="cosine-low-row-far"),
+    pytest.param(lambda r: _report_similarity(r, TOP_ROW, 0.1), id="cosine-hit-hidden-below"),
+]
+
+
+@needs_chroma
+@pytest.mark.parametrize("mutate", BELOW_THRESHOLD_INCONSISTENCIES)
+def test_chroma_below_threshold_inconsistency_makes_retrieval_unavailable(
+    mutate: Callable[[dict[str, Any]], dict[str, Any]],
+    open_store: StoreFactory,
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    make_client: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The inconsistent row would be dropped by the threshold. It must still be checked
+    against the authoritative projection and the exact cosine: generic 503, no partial
+    result, no text resolved."""
+    import logging
+
+    from agentic_ai_lab.models.similarity import cosine_similarity
+
+    store = open_store("chroma")
+    resolved: list[str] = []
+    service = RetrievalService(
+        index, store, fixed, text_resolver=lambda chunk: resolved.append(chunk.chunk_id) or ""
+    )
+    service.sync()
+    healthy = service.retrieve(STAFF, TELLER_A)
+    assert healthy.status == "ok"
+    assert LOW_ROW not in {h.chunk_id for h in healthy.hits}
+    vector = fixed.embed_query(STAFF).vector
+    low_exact = cosine_similarity(vector, store.records()[LOW_ROW].vector)
+    assert low_exact < service.min_score - 1e-3  # truly below the threshold
+    assert store.last_query is not None
+    real = store._collection.query(**store.last_query)  # type: ignore[attr-defined]
+    assert {LOW_ROW, TOP_ROW} <= set(real["ids"][0])
+    broken = mutate(copy.deepcopy(dict(real)))
+    monkeypatch.setattr(store._collection, "query", lambda **kwargs: broken)  # type: ignore[attr-defined]
+
+    # The adapter's own contract checks (structure, IDs, scope, spec, score range) pass:
+    # only the authoritative checks can detect this row.
+    assert store.query(
+        vector,
+        scope=TELLER_A,
+        eligible_chunk_ids=frozenset(store.last_query["ids"]),
+        top_k=3,
+        min_score=0.25,
+    )
+
+    caplog.set_level(logging.DEBUG)
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve_context(STAFF, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+    assert resolved == []
+    assert LOW_ROW not in str(caught.value)
+    assert all(LOW_ROW not in record.getMessage() for record in caplog.records)
+    with pytest.raises(RetrievalUnavailableError):
+        service.retrieve(STAFF, TELLER_A)
+
+    response = make_client(retrieval_service=service).post("/retrieve", json={"query": STAFF})
+    assert response.status_code == 503
+    assert response.json() == {
+        "ok": False,
+        "error": {"code": "retrieval_unavailable", "message": GENERIC_UNAVAILABLE, "details": []},
+    }
+    assert "hits" not in response.text
+    assert resolved == []
+
+
+def _tamper(store: InMemoryVectorStore, chunk_id: str, **changes: Any) -> None:
+    """Replace one in-memory row after a sync, as a corrupted backend would."""
+    record = store._records[chunk_id]
+    metadata = record.metadata.model_copy(update=changes.pop("metadata", {}))
+    store._records[chunk_id] = record.model_copy(update={"metadata": metadata, **changes})
+
+
+IN_MEMORY_BELOW_THRESHOLD: list[Any] = [
+    pytest.param({"metadata": {"version": 2}}, id="meta-version"),
+    pytest.param({"metadata": {"content_hash": OTHER_HASH}}, id="meta-content-hash"),
+    # A different direction gives a cosine of about 0.1 (still below the threshold) that
+    # does not match the exact cosine of the projection vector.
+    pytest.param({"vector": None}, id="cosine-mismatch"),
+]
+
+
+@pytest.mark.parametrize("changes", IN_MEMORY_BELOW_THRESHOLD)
+def test_in_memory_below_threshold_inconsistency_fails_closed(
+    changes: dict[str, Any],
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    make_client: Callable[..., Any],
+) -> None:
+    """The exact store follows the same rule: the complete scoped result is checked before
+    its threshold, so a corrupted below-threshold row is not silently filtered out."""
+    from agentic_ai_lab.models.similarity import cosine_similarity
+
+    store = InMemoryVectorStore(fixed.spec)
+    resolved: list[str] = []
+    service = RetrievalService(
+        index, store, fixed, text_resolver=lambda chunk: resolved.append(chunk.chunk_id) or ""
+    )
+    service.sync()
+    vector = fixed.embed_query(STAFF).vector
+    original = store.records()[LOW_ROW].vector
+    assert cosine_similarity(vector, original) < service.min_score
+    if "vector" in changes:
+        changes = {"vector": tuple(reversed(original))}
+        changed = cosine_similarity(vector, changes["vector"])
+        assert changed < service.min_score
+        assert abs(changed - cosine_similarity(vector, original)) > 1e-3
+    _tamper(store, LOW_ROW, **changes)
+
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve_context(STAFF, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+    response = make_client(retrieval_service=service).post("/retrieve", json={"query": STAFF})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "retrieval_unavailable"
+    assert "hits" not in response.text
+    assert resolved == []
+
+
+@pytest.mark.parametrize("kind", BACKENDS)
+def test_query_hands_the_complete_scoped_result_to_validate_before_the_threshold(
+    kind: str, open_store: StoreFactory, index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    store = open_store(kind)
+    _service(index, store, fixed).sync()
+    eligible = frozenset(c for c in store.ids() if c.startswith("tenant-a/"))
+    in_scope = {c for c in eligible if not c.startswith("tenant-a/policy-04/")}
+    seen: list[tuple[Any, ...]] = []
+    found = store.query(
+        fixed.embed_query(STAFF).vector,
+        scope=TELLER_A,
+        eligible_chunk_ids=eligible,
+        top_k=3,
+        min_score=0.25,
+        validate=seen.append,
+    )
+    assert len(seen) == 1
+    batch = seen[0]
+    assert {c.chunk_id for c in batch} == in_scope  # every scoped row, none outside it
+    assert any(c.similarity < 0.25 for c in batch)  # below-threshold rows are included
+    assert all(c.similarity >= 0.25 - 1e-5 for c in found)
+
+    def reject(candidates: tuple[Any, ...]) -> None:
+        raise RuntimeError("rejected")
+
+    with pytest.raises(RuntimeError, match="rejected"):
+        store.query(
+            fixed.embed_query(STAFF).vector,
+            scope=TELLER_A,
+            eligible_chunk_ids=eligible,
+            top_k=3,
+            min_score=0.25,
+            validate=reject,
+        )
+
+
+def test_a_store_that_skips_the_complete_result_check_fails_closed(
+    index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    class SkippingStore(InMemoryVectorStore):
+        def query(self, query_vector: Any, **kwargs: Any) -> Any:
+            kwargs.pop("validate", None)
+            return super().query(query_vector, **kwargs)
+
+    service = RetrievalService(index, SkippingStore(fixed.spec), fixed)
+    service.sync()
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve(STAFF, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+
+
+# --- N06: integers too large for a float become typed validation errors -----------------
+
+HUGE = [pytest.param(10**400, id="plus-10e400"), pytest.param(-(10**400), id="minus-10e400")]
+
+
+@pytest.mark.parametrize("value", HUGE)
+def test_huge_integer_similarity_and_threshold_are_typed_errors(
+    value: int, index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    from pydantic import ValidationError
+
+    from agentic_ai_lab.rag.vector_store import (
+        VectorCandidate,
+        check_min_score,
+        is_valid_similarity,
+    )
+
+    assert is_valid_similarity(value) is False
+    with pytest.raises(ValueError, match="min_score"):
+        check_min_score(value)
+    with pytest.raises(ValueError, match="min_score"):
+        RetrievalService(index, InMemoryVectorStore(fixed.spec), fixed, min_score=value)
+    store = InMemoryVectorStore(fixed.spec)
+    _service(index, store, fixed).sync()
+    with pytest.raises(ValueError, match="min_score"):
+        store.query(
+            fixed.embed_query(STAFF).vector,
+            scope=TELLER_A,
+            eligible_chunk_ids=frozenset({LOW_ROW}),
+            top_k=3,
+            min_score=value,
+        )
+    with pytest.raises(ValidationError):
+        VectorCandidate(metadata=store.records()[LOW_ROW].metadata, similarity=value)
+
+
+@pytest.mark.parametrize("value", HUGE)
+def test_huge_integer_distance_is_a_typed_backend_error(value: int) -> None:
+    from agentic_ai_lab.rag.vector_store import BackendResultError, _similarity_from_distance
+
+    with pytest.raises(BackendResultError, match="invalid distance"):
+        _similarity_from_distance(value)
+
+
+@pytest.mark.parametrize("score", HUGE)
+def test_huge_integer_candidate_score_fails_closed_at_the_service(
+    score: int, index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    class HugeScoreStore(InMemoryVectorStore):
+        def query(self, query_vector: Any, **kwargs: Any) -> Any:
+            found = super().query(query_vector, **kwargs)
+            # `model_copy` does not validate, like a backend that skips the contract.
+            return (found[0].model_copy(update={"similarity": score}),)
+
+    service = RetrievalService(index, HugeScoreStore(fixed.spec), fixed)
+    service.sync()
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve(STAFF, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+
+
+@needs_chroma
+@pytest.mark.parametrize("value", HUGE)
+def test_chroma_huge_integer_distance_makes_retrieval_unavailable(
+    value: int,
+    open_store: StoreFactory,
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    make_client: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from agentic_ai_lab.rag.vector_store import BackendResultError
+
+    store = open_store("chroma")
+    service = RetrievalService(index, store, fixed)
+    service.sync()
+    service.retrieve(STAFF, TELLER_A)
+    assert store.last_query is not None
+    real = store._collection.query(**store.last_query)  # type: ignore[attr-defined]
+    broken = _last_row(copy.deepcopy(dict(real)), value)
+    monkeypatch.setattr(store._collection, "query", lambda **kwargs: broken)  # type: ignore[attr-defined]
+    with pytest.raises(BackendResultError):
+        store.query(
+            fixed.embed_query(STAFF).vector,
+            scope=TELLER_A,
+            eligible_chunk_ids=frozenset(store.last_query["ids"]),
+            top_k=3,
+            min_score=0.25,
+        )
+    response = make_client(retrieval_service=service).post("/retrieve", json={"query": STAFF})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "retrieval_unavailable"
+
+
 # --- N01: persistent projection verification rejects malformed stored rows ----------------
 
 

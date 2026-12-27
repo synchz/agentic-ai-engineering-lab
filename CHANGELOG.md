@@ -128,6 +128,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   no-evidence outcomes; service-boundary tests for non-finite and out-of-range candidate
   scores with both backends; Chroma contract tests for malformed and inconsistent query
   results and malformed stored rows, through the store, the service and the API.
+- Week 06 (second-round review fixes, In review in pull request #10): Chroma and exact-store
+  contract tests for authoritative metadata and canonical cosine inconsistencies in
+  candidates below the threshold (generic 503, no partial result, no text resolved), tests
+  for the complete-result `validate` hook, and overflow tests for integers too large for a
+  float as similarity, threshold and distance.
 - Pull request template `.github/pull_request_template.md` with the feature note sections.
 
 ### Changed
@@ -146,6 +151,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   partial result. `ChromaVectorStore.records` rejects malformed stored rows and invalid
   vectors with `BackendResultError`, and verification reports them as
   `backend_inconsistent`.
+- Week 06 (second-round review fixes): `VectorStore.query` accepts an optional `validate`
+  callable that each store calls once with the complete scoped result before applying
+  `min_score` and `top_k`. `RetrievalService` uses it to check every candidate, including
+  candidates below the threshold, against the Week 05 projection and the exact cosine, and
+  fails closed as `backend_inconsistent` if the check fails or was not run. Backend
+  predicates and the effective threshold are unchanged.
+- Week 06 (second-round review fixes): `is_valid_similarity`, `check_min_score` and the
+  Chroma distance conversion report an integer too large for a float as their existing typed
+  validation error instead of raising `OverflowError`.
 - Week 06 status docs (`README.md`, `docs/weekly-index.md`, `labs/week06/README.md`) mark
   Week 06 as In review, not released, with checkout steps for before and after tagging.
 - Default pytest runs exclude tests marked `live`; opt in with `uv run pytest -m live`.

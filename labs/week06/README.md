@@ -60,10 +60,9 @@ This guide is for complete beginners. Every term is explained at first use and c
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 git fetch --tags
-# Once the week-06 tag exists, check it out:
-git checkout week-06
-# Until then (Week 06 is in review), check out the pull request branch instead:
-#   git checkout feat/w06-embeddings-vector-retrieval
+# Checks out the week-06 tag once it exists; until then (Week 06 is in review),
+# it checks out the pull request branch feat/w06-embeddings-vector-retrieval.
+git checkout week-06 2>/dev/null || git checkout feat/w06-embeddings-vector-retrieval
 uv python install 3.12
 uv sync --locked
 uv run --locked python -m labs.week06.demo
@@ -179,7 +178,7 @@ cd agentic-ai-engineering-lab
 # 2. Check out Week 06: the week-06 tag once it exists (git tag --list week-06 prints it);
 #    until then, the pull request branch feat/w06-embeddings-vector-retrieval
 git fetch --tags
-git checkout week-06
+git checkout week-06 2>/dev/null || git checkout feat/w06-embeddings-vector-retrieval
 
 # 3. Install Python and the exact versions from uv.lock (needs internet once)
 uv python install 3.12
@@ -392,6 +391,12 @@ valid distance. One bad row, even a row the threshold would drop, raises
 rule in `VectorCandidate`: its similarity is a finite number in [-1, 1] (within
 `SCORE_TOLERANCE`, 1e-5). `records()`, used to verify a reopened store, checks every stored
 row and vector in the same way.
+
+The adapter cannot know what the authoritative Week 05 metadata or the exact cosine of a row
+should be. So `query` also accepts a `validate` callable, and both stores call it once with
+the complete scoped result, still before the threshold. The retrieval service passes its
+own full check there, so a corrupted row below the threshold makes retrieval unavailable
+instead of being quietly filtered out.
 
 ### `src/agentic_ai_lab/rag/retrieval.py`: sync and the scoped service
 
