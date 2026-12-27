@@ -97,11 +97,41 @@ fails the gate. No new dependency, no model, no judge, no key and no network at 
 - `.gitignore` ignores `eval-runs/` (the demo's raw output). No dependency, lockfile or CI
   change; no earlier fixture, module or route changed.
 
+## Release criteria and status labels
+
+The Definition of done was amended (brief revision r2, recorded in
+[ADR 0008](../adr/0008-rag-evaluation-dataset-and-release-gate.md)) to separate release of
+the evaluation lab from adoption of a candidate:
+
+- Week 08 lab release depends on the harness and the gate working correctly and reporting the
+  real result; it does not require the evaluated candidate to pass the gate. A release gate
+  is successful when it correctly distinguishes acceptable candidates from unacceptable
+  candidates.
+- Candidate adoption is permitted only after a candidate passes all frozen holdout
+  thresholds and hard invariants without answer regressions.
+- The no-reranker candidate stays recorded as rejected (holdout nDCG@3 1.0000 to 0.9885).
+  The released Week 07 baseline remains the default configuration.
+- The original candidate-passing criterion was not met, and it is not claimed as met.
+- Labels and the six human-reviewed cases are single-author; they are not independent
+  annotation.
+
+| Item | Status |
+| ---- | ------ |
+| Evaluation harness | Implemented |
+| Release gate | Operational |
+| No-reranker candidate | Rejected |
+| Week 07 baseline | Default retained |
+| Independent annotation | Deferred to eval-v2 |
+| Live provider evaluation | Not run |
+
+These are engineering states, not learner completion or publication approval. The Week 08
+code status remains **In review**.
+
 ## Out of scope and known limits
 
 - The recorded holdout gate **fails** for the named candidate (nDCG@3 1.0000 to 0.9885 on
-  `w08-c12`; answers unchanged), so the candidate is not adopted. The holdout has now been
-  seen; judging a new candidate without bias needs a new dataset version.
+  `w08-c12`; answers unchanged), so the candidate is rejected and not adopted. The holdout
+  has now been seen; judging a new candidate without bias needs a new dataset version.
 - Citation, quote, digit and freshness checks prove provenance, not semantic entailment. A
   wrong claim without a digit that cites a real retrieved chunk with an exact quote passes
   (`w08-c17` sample); such answers are counted as provenance-only, never as faithful.
@@ -130,10 +160,11 @@ fails the gate. No new dependency, no model, no judge, no key and no network at 
 
 ## Follow-ups
 
-- Decide, with the owner and reviewers, how the failed candidate gate is recorded for the
-  Week 08 release (the harness is the deliverable; the candidate is not adopted).
-- `eval-v2`: refresh the simulated reranker fixture for the version 2 chunks (or label at
-  chunk level), resolve the `w08-c01` and `w08-c06` inconsistency, add an independent second
-  annotator, and freeze a fresh holdout before judging a new candidate.
+- `eval-v2` (documented follow-up, not part of Week 08): corrected simulated reranker scores
+  for the version 2 chunks or revised chunk-level labels; resolution of the `w08-c01` and
+  `w08-c06` inconsistency; an independent second annotation; a new dataset version with a
+  newly frozen holdout; tuning on development data only; a fresh holdout evaluation; and
+  adoption only after all frozen thresholds and hard invariants pass. The observed `eval-v1`
+  holdout is not reused as an untouched holdout.
 - Optional, only with explicit owner consent and a budget: an isolated model-judge adapter
   compared against the human subset, never part of the default tests, demo or CI.

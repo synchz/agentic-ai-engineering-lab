@@ -92,6 +92,19 @@ retrieved chunk with an exact quote passes.
 - **Human review**: six cases with a fixed rubric, reviewed by the dataset author against
   canonical text before any run (not an independent second annotation), with one recorded
   disagreement and one provenance-valid but unsupported sample answer.
+- **Lab release versus candidate adoption** (amended Definition of done, brief revision
+  r2): these are two separate decisions. The Week 08 evaluation lab is released on the
+  harness and the gate working correctly and reporting the real result; release does not
+  require the evaluated candidate to pass the gate. A release gate is successful when it
+  correctly distinguishes acceptable candidates from unacceptable candidates. Candidate
+  adoption is permitted only after a candidate passes all frozen holdout thresholds and hard
+  invariants without answer regressions. A rejected candidate stays recorded as rejected,
+  with its configuration, holdout results, failed thresholds and reasons, and the released
+  Week 07 baseline remains the default configuration. A failed candidate never becomes the
+  default through documentation, configuration or release packaging.
+- **Annotation provenance**: labels and the human review are single-author and are never
+  represented as independent annotation or inter-annotator agreement. An independent second
+  annotation is deferred to `eval-v2`.
 - **No judge**: no model judge exists in the code; nothing can switch one on. An optional
   judge would need explicit owner consent and a budget, an isolated adapter outside the
   default tests, demo and CI, and a comparison against the human subset; it would never be
@@ -143,9 +156,21 @@ retrieved chunk with an exact quote passes.
 ## Consequences
 
 The recorded holdout decision for the named candidate is **fail** (nDCG@3 1.0000 to 0.9885
-on `w08-c12`; all other thresholds and all hard invariants pass), so the candidate is not
-adopted and the Week 07 default remains the configuration. The demo exits with status 3 for
-a failed gate. Further tuning must use development data, and judging a new candidate without
-bias needs a new dataset version with a fresh holdout. Week 09 can reuse the dataset,
-runner and gate contracts. See
-[reports/week08/results.md](../../reports/week08/results.md).
+on `w08-c12`; all other thresholds and all hard invariants pass), so the no-reranker
+candidate is **rejected**, it is not adopted and the Week 07 default remains the
+configuration. The demo exits with status 3 for a failed gate. The original brief's
+candidate-passing criterion was not met; under the amended criteria above, that result does
+not prevent release of the evaluation lab, and it is not reclassified as a pass.
+
+Engineering status labels: evaluation harness **Implemented**; release gate
+**Operational**; no-reranker candidate **Rejected**; Week 07 baseline **Default retained**;
+independent annotation **Deferred to eval-v2**; live provider evaluation **Not run**. These
+are engineering states, not learner completion or publication approval.
+
+Follow-up `eval-v2` (documented, not part of Week 08): corrected simulated reranker scores
+for the version 2 chunks or revised chunk-level labels; resolution of the `w08-c01` and
+`w08-c06` inconsistency; an independent second annotation; a new dataset version with a
+newly frozen holdout; tuning on development data only; a fresh holdout evaluation; and
+adoption only after all frozen thresholds and hard invariants pass. The observed `eval-v1`
+holdout is not reused as an untouched holdout. Week 09 can reuse the dataset, runner and
+gate contracts. See [reports/week08/results.md](../../reports/week08/results.md).

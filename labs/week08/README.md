@@ -57,22 +57,32 @@ Ground rules for this week:
 ```bash
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
-git fetch --tags
-git checkout week-08 2>/dev/null || git checkout feat/w08-rag-evaluation-release-gate
+git fetch --tags origin
+if git rev-parse -q --verify refs/tags/week-08 >/dev/null; then
+  git checkout week-08
+else
+  git fetch origin feat/w08-rag-evaluation-release-gate:refs/remotes/origin/feat/w08-rag-evaluation-release-gate
+  git checkout -B feat/w08-rag-evaluation-release-gate origin/feat/w08-rag-evaluation-release-gate
+fi
 uv python install 3.12
 uv sync --locked
 uv run --locked python -m labs.week08.demo
 uv run --locked pytest -q tests/week08
 ```
 
-Week 08 is in review, so the `week-08` tag does not exist yet. The checkout line tries the tag
-first and falls back to the pull request branch, so it works before and after tagging.
-Reviewers should check out the exact pull request head they are reviewing.
+Week 08 is in review, so the `week-08` tag does not exist yet. The checkout block fetches the
+tags and uses `week-08` when that tag exists. Otherwise it fetches the pull request branch by
+name (a fresh clone, and especially a `--single-branch` clone, does not have it yet) and
+checks it out as a local branch that tracks it. The same block therefore works before and
+after tagging. Reviewers should check out the exact pull request head they are reviewing.
 
 **The demo exits with status 3.** That is the recorded result, not a crash: the release gate
 rejected the candidate configuration on the frozen holdout (see
 [Expected output](#expected-output)). Exit status 1 would mean an error; 0 would mean the
-gate passed.
+gate passed. A rejected candidate is not a failed lab: the lab is about a harness and gate
+that report the real result, and a gate that can reject a candidate is working. The Week 07
+baseline stays the default (see
+[ADR 0008](../../docs/adr/0008-rag-evaluation-dataset-and-release-gate.md)).
 
 ## What you will learn
 
@@ -130,7 +140,7 @@ review shows the idea.
 **Regression thresholds and the release gate.** Compare the candidate with the baseline on
 the same frozen cases. Hard rules (no unauthorized evidence, no false answer on an
 unanswerable question, valid citations, correct exact facts, fair comparison, untouched
-holdout, complete results) fail the release whatever the averages say. Then each metric must
+holdout, complete results) reject the candidate whatever the averages say. Then each metric must
 not get worse.
 
 **Error taxonomy.** Naming where a case failed (retrieval miss, false positive, ranking,
@@ -161,9 +171,16 @@ Run these from a terminal, one at a time.
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 08: the tag after release, the pull request branch before it
-git fetch --tags
-git checkout week-08 2>/dev/null || git checkout feat/w08-rag-evaluation-release-gate
+# 2. Check out Week 08: the tag after release, the pull request branch before it.
+#    Before release the branch is fetched by name, because a fresh clone (and a
+#    --single-branch clone) does not have it yet. Paste the whole if ... fi block at once.
+git fetch --tags origin
+if git rev-parse -q --verify refs/tags/week-08 >/dev/null; then
+  git checkout week-08
+else
+  git fetch origin feat/w08-rag-evaluation-release-gate:refs/remotes/origin/feat/w08-rag-evaluation-release-gate
+  git checkout -B feat/w08-rag-evaluation-release-gate origin/feat/w08-rag-evaluation-release-gate
+fi
 
 # 3. Install Python and the exact versions from uv.lock (needs internet once)
 uv python install 3.12
@@ -666,7 +683,7 @@ simulated and generation is a scripted mock, so they are not model or production
 | ------- | ----- | --- |
 | `No module named 'labs'` | The command ran outside the repository root. | `cd` into the folder that contains `pyproject.toml`, then rerun. |
 | `uv: command not found` or no Python 3.12 | uv or Python is missing. | Install uv from its documentation, then `uv python install 3.12`. |
-| `git checkout week-08` fails | The tag does not exist yet (Week 08 is in review). | Use `git fetch --tags` and the fallback `git checkout feat/w08-rag-evaluation-release-gate`. |
+| `git checkout week-08` or `git checkout feat/w08-rag-evaluation-release-gate` fails | Before release the tag does not exist yet (Week 08 is in review), and a fresh or `--single-branch` clone has only `main`, so the pull request branch was never fetched. | Run the whole checkout block from [Copy-paste setup](#copy-paste-setup): it uses `week-08` when the tag exists and otherwise runs `git fetch origin feat/w08-rag-evaluation-release-gate:refs/remotes/origin/feat/w08-rag-evaluation-release-gate` before `git checkout -B feat/w08-rag-evaluation-release-gate origin/feat/w08-rag-evaluation-release-gate`. |
 | uv says the lockfile needs to be updated but `--locked` was given | `pyproject.toml` or `uv.lock` was edited locally. | `git checkout -- pyproject.toml uv.lock`; never add packages to make the lab run. |
 | `DatasetError ... malformed_line` or `invalid_label` | A JSONL line is not one strict JSON object, or a field is missing, unknown or inconsistent. | Fix the line; the message names the file and line number. |
 | `duplicate_case_id` or `unordered_case_ids` | Two cases share an ID, or IDs are out of order. | Give every case a unique ID in ascending order. |

@@ -5,11 +5,12 @@ RAG evaluation and release gate. See [labs/week08/README.md](../../labs/week08/R
 ## Labels
 
 - Execution status: **executed locally**. Every command below was run on the machine
-  described under Environment, on branch `feat/w08-rag-evaluation-release-gate` (based on
-  `main` at `c920a0e2512c8cf85bf632d7419aa630c286cd28`).
-- Commit and CI: the exact reviewed commit SHA and its GitHub CI run are recorded on the pull
-  request; this file does not name a self-referential SHA. No count in this file is taken
-  from CI.
+  described under Environment, on the code now committed as pull request #14 head
+  `f40eee4` (see Environment).
+- GitHub CI: **success** for CI run
+  [52170902815](https://github.com/synchz/agentic-ai-engineering-lab/actions/runs/52170902815)
+  on pull request #14 head `f40eee4`. The CI result is GitHub evidence and is recorded
+  separately from the local results below; no count in this file is taken from CI.
 - Data source: **synthetic dataset** (`eval-v1`, 30 cases) over a **synthetic corpus** (the
   Week 05 policies of two fictional banks plus the trusted version 2 update of
   `tenant-a/policy-01`), plus test-only documents created inside tests.
@@ -26,16 +27,31 @@ RAG evaluation and release gate. See [labs/week08/README.md](../../labs/week08/R
 - **NOT_RUN — live provider.** No hosted or local language model was called, no key was
   used and nothing was paid for.
 - **NOT_RUN — model judge.** No judge model, package or API was used; none is required.
+- Engineering status labels (see [Status and next actions](#status-and-next-actions)):
+  evaluation harness **Implemented**; release gate **Operational**; no-reranker candidate
+  **Rejected**; Week 07 baseline **Default retained**; independent annotation **Deferred to
+  eval-v2**; live provider evaluation **Not run**. These are engineering states, not learner
+  completion or publication approval.
 - Learner status: **UNCONFIRMED** (this file is code evidence only). Code status: **In
   review** (not merged, not tagged, not released). Publication status: **NOT_STARTED**.
 - No number in this file is estimated.
 
 ## Environment
 
-- Branch `feat/w08-rag-evaluation-release-gate`, based on `main` at
-  `c920a0e2512c8cf85bf632d7419aa630c286cd28` ("Merge pull request #13 from
-  synchz/docs/w07-released"). The local evidence below was executed on that branch; the
-  exact reviewed commit SHA and its CI run are recorded on the pull request.
+- Tested code: the local evidence in this file was run on the code now committed as pull
+  request #14 head `f40eee4cde507284fc9ef7f6842c1b62facec9c8` (`f40eee4`, branch
+  `feat/w08-rag-evaluation-release-gate`, base `main` at
+  `c920a0e2512c8cf85bf632d7419aa630c286cd28`, `c920a0e`, "Merge pull request #13 from
+  synchz/docs/w07-released"). The local commands ran on the working tree before it was
+  committed as that head.
+- GitHub CI evidence: CI run
+  [52170902815](https://github.com/synchz/agentic-ai-engineering-lab/actions/runs/52170902815)
+  succeeded on head `f40eee4`. This is separate from the local execution evidence in
+  [Commands and outcomes](#commands-and-outcomes).
+- The next pull request head corrects documentation only (the lab guide checkout steps, this
+  report, ADR 0008 and the feature note; no code, test, fixture, gate configuration or
+  threshold change). The commit SHA and CI run of that next head are recorded on the pull
+  request; this file does not name a self-referential SHA.
 - Baseline reconciliation: the brief's owner-supplied baseline was `deea0e6` (Merge pull
   request #12, the Week 07 merge). Live `main` had moved to `c920a0e`: the docs-only status
   pull request #13 (commits `4ccb4ca` and `a246575`) marks Week 07 as released in the status
@@ -340,8 +356,8 @@ Configuration `eval-gate-v1` (frozen 2026-12-28 before any candidate holdout run
 | **Final result** | **FAIL** (reason `non_regression:ndcg_at_k`) |
 
 Gate result digest: `329dcf9c7bf18102214d6a7c2e93b6152694d0fa4a6e0451d0e1853fe9762e51`
-(identical on a repeated evaluation). The candidate is **not adopted**; the Week 07 default
-remains the configuration. The demo exits with status 3 for this result, as designed. The
+(identical on a repeated evaluation). The candidate is **rejected** and **not adopted**; the
+Week 07 default remains the configuration. The demo exits with status 3 for this result, as designed. The
 baseline passed every hard invariant, so the gate was not blocked by the baseline.
 
 Next action, recorded rather than taken: the holdout has now been seen, so tuning a new
@@ -525,13 +541,52 @@ from the mock and cost is **not applicable**.
 - Not changed: `pyproject.toml`, `uv.lock`, `.github/workflows/ci.yml`, every earlier
   module, fixture, route, demo, test and report.
 
+## Release criteria (amended)
+
+The owner approved an amendment of the Definition of done (brief revision r2, recorded in
+[ADR 0008](../../docs/adr/0008-rag-evaluation-dataset-and-release-gate.md)). It separates
+release of the Week 08 evaluation lab from adoption of a candidate:
+
+- **Evaluation-lab release** depends on the harness and the gate working correctly and
+  reporting the real result. It does not require the evaluated candidate to pass the gate.
+  A release gate is successful when it correctly distinguishes acceptable candidates from
+  unacceptable candidates, not when it always produces PASS.
+- **Candidate adoption** is a separate decision. It is permitted only after a candidate
+  passes all frozen holdout thresholds and hard invariants without answer regressions.
+- The no-reranker candidate `w08-candidate-hybrid-no-rerank` stays recorded as
+  **rejected** (holdout nDCG@3 1.0000 to 0.9885 on `w08-c12`; reason
+  `non_regression:ndcg_at_k`). The released Week 07 baseline `w07-default-hybrid-rerank`
+  remains the default configuration.
+- The original candidate-passing criterion of the brief was **not met**, and this report
+  does not claim that it was. The amendment changes what the lab release depends on; it does
+  not reclassify the observed regression.
+- The dataset labels and the six human-reviewed cases are single-author work. They are not
+  independent annotation and no inter-annotator agreement is claimed.
+
 ## Status and next actions
 
-- Code status: **In review**. The pull request against `main` is awaiting review and green
-  CI on its exact head; merge, the tag `week-08` and the release wait for approval of that
-  same head.
+| Item | Status |
+| ---- | ------ |
+| Evaluation harness | Implemented |
+| Release gate | Operational |
+| No-reranker candidate | Rejected |
+| Week 07 baseline | Default retained |
+| Independent annotation | Deferred to eval-v2 |
+| Live provider evaluation | Not run |
+
+These are engineering states, not learner completion or publication approval.
+
+- Code status: **In review**. Pull request #14 is not merged, not tagged and not released.
+  CI run 52170902815 succeeded on head `f40eee4`; the head after this documentation
+  correction, and its CI run, are recorded on the pull request. Merge, the tag `week-08` and
+  the release wait for approval of that same head.
 - Release gate for the named candidate: **FAIL** on the frozen holdout (recorded); the
-  candidate is not adopted. Owner and reviewers decide whether the harness ships as Week 08
-  with this recorded result; a new candidate needs `eval-v2` with a fresh holdout.
+  candidate is rejected and not adopted, and the Week 07 baseline stays the default.
+- Follow-up `eval-v2` (documented, not part of Week 08): corrected simulated reranker scores
+  for the version 2 chunks or revised chunk-level labels; resolution of the `w08-c01` and
+  `w08-c06` inconsistency; an independent second annotation; a new dataset version with a
+  newly frozen holdout; tuning on development data only; a fresh holdout evaluation; and
+  adoption only after all frozen thresholds and hard invariants pass. The observed `eval-v1`
+  holdout is not reused as an untouched holdout.
 - Learner status: UNCONFIRMED; it is owned and recorded separately.
 - Publication status: NOT_STARTED.
