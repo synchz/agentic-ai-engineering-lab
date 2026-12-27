@@ -1,6 +1,6 @@
 # Week 07: Hybrid retrieval, reranking and grounded answers
 
-Status: **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07). Weeks 01 to 06 are released.
+Status: **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07). Weeks 01 to 07 are released.
 
 ## The task
 

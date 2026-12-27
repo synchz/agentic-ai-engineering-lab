@@ -15,4 +15,4 @@ An ADR is a short note that records one design decision: the context, the choice
 - [0004: Offline-first provider contracts and application-owned structured response validation](0004-offline-first-provider-contracts-and-structured-response-validation.md)
 - [0005: Manifest-bound document IDs, version-bound chunk IDs and structural chunking](0005-manifest-bound-document-ids-and-structural-chunking.md)
 - [0006: Offline-first vector retrieval, versioned embeddings and application-owned access filtering](0006-offline-first-vector-retrieval-and-access-filtering.md)
-- [0007: Offline-first hybrid retrieval, bounded reranking and evidence-validated answers](0007-hybrid-retrieval-reranking-and-grounded-answers.md) (Proposed; Week 07 is in review)
+- [0007: Offline-first hybrid retrieval, bounded reranking and evidence-validated answers](0007-hybrid-retrieval-reranking-and-grounded-answers.md) (Proposed)
