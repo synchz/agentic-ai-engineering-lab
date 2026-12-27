@@ -1,7 +1,6 @@
 # W06: Embeddings and vector retrieval
 
-Status: **In review** (pull request #10, branch `feat/w06-embeddings-vector-retrieval`); not
-released.
+Status: **Released** as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06) (pull request #10, merge commit `44b8453`).
 
 ## Summary
 
@@ -119,9 +118,12 @@ an optional extra with its own evidence. There is no generation in this week.
   the extra 288 of 288 Week 06 tests and 1513 tests in total passed, and the default and
   Chroma demos exited 0 with the same output digests as before the fixes. In the first-round
   run, inside a network namespace with only a down loopback interface, 263 Week 06 tests
-  passed and the Chroma demo output was byte-identical; that run was not repeated after the
-  second-round changes. It shows the runs succeed without a network; native connection
-  attempts were not traced.
+  passed and the Chroma demo output was byte-identical. The namespace runs were repeated on
+  the reviewed head `26c727b` (2026-12-27 23:57 IST): 288 Week 06 tests passed, and the
+  Chroma demo exited 0 with output identical to the normal run. A fresh-clone run at tag
+  `week-06` (merge commit `44b8453`) repeated both with the same results (288 passed; demo
+  exit 0, identical output). These runs show that the tests and the demo succeed without a
+  network; native connection attempts were not traced.
 - Of the 83 tests added to `test_retrieval_api.py` and `test_vector_store.py` by the review
   fixes, 45 failed against the earlier `vector_store.py` and `retrieval.py`; the 15 logging
   tests all failed against the earlier `access.py`. All pass with the fixes.

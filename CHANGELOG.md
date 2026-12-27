@@ -123,12 +123,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ADR 0006.
 - Optional dependency extra `chroma = ["chromadb==1.5.9"]` (Apache-2.0), locked in `uv.lock`
   with 56 new packages; not installed by `uv sync --locked`. No default dependency changed.
-- Week 06 (review fixes, In review in pull request #10): log-capture regression tests in
+- Week 06: log-capture regression tests in
   `tests/week06/test_retrieval_logging.py` for dense retrieval, lexical retrieval and
   no-evidence outcomes; service-boundary tests for non-finite and out-of-range candidate
   scores with both backends; Chroma contract tests for malformed and inconsistent query
   results and malformed stored rows, through the store, the service and the API.
-- Week 06 (second-round review fixes, In review in pull request #10): Chroma and exact-store
+- Week 06: Chroma and exact-store
   contract tests for authoritative metadata and canonical cosine inconsistencies in
   candidates below the threshold (generic 503, no partial result, no text resolved), tests
   for the complete-result `validate` hook, and overflow tests for integers too large for a
