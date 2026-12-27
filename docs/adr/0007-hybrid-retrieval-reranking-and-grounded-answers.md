@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (Week 07 is in review; this record is not yet part of a release).
+Proposed
 
 ## Context
 

@@ -701,7 +701,7 @@ or add real credentials to make an error go away.
    `teller-a`'s second hit. Explain why they are not shown and why filtering the final
    response instead would be unsafe.
 
-Then read the Week 07 guide, once it is released, for hybrid retrieval, reranking and
+Then read the Week 07 guide for hybrid retrieval, reranking and
 citations.
 
 ## Limitations

@@ -1,7 +1,6 @@
 # W07: Hybrid retrieval, reranking and grounded answers
 
-Status: **In review**. Week 07 is not released: no `week-07` tag or release exists, and this
-note describes the implementation on the branch `feat/w07-hybrid-retrieval-grounded-answers`.
+Status: **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07) (pull request #12, merge commit `deea0e6`).
 
 ## Requirement
 
@@ -126,12 +125,11 @@ offline, deterministic and free of new dependencies, models and keys.
 - Commands, counts, the per-case comparison, timing methodology and limits are recorded in
   [reports/week07/results.md](../../reports/week07/results.md). That file is the source of
   the observed numbers; this note repeats none it does not also show.
-- Code status: **In review**. Learner status and publication status are tracked separately
+- Code status: **Released** as [week-07](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07). Learner status and publication status are tracked separately
   and are not implied by this note.
 
 ## Follow-ups
 
-- Review the pull request at its exact head; release and tag only after approval.
 - Week 08 evaluation: reuse the comparison harness and its denominators, add holdout cases
   and a second annotator.
 - Optional, with a separate approval: a pinned, licensed local cross-encoder behind the
