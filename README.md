@@ -10,13 +10,15 @@ Week 01 delivers a typed Python transaction lab with validated immutable records
 
 Week 02 builds on it with a typed local FastAPI service: strict request models, one error envelope for every failure, all or nothing SQLite imports with idempotent retries, and an HTTPX merchant client with timeouts and capped retries. Run it with `uv run python -m labs.week02.demo`. See [labs/week02/README.md](labs/week02/README.md).
 
-Weeks 01 to 05 are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01), [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02), [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03), [week-04](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-04) and [week-05](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-05). Progress is tracked in the [weekly index](docs/weekly-index.md).
+Weeks 01 to 06 are released as [week-01](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-01), [week-02](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-02), [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03), [week-04](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-04), [week-05](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-05) and [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06). Progress is tracked in the [weekly index](docs/weekly-index.md).
 
 Week 03 (released as [week-03](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-03)) covers ML intuition, transformers and embeddings on one synthetic merchant matching problem: a fixed rule baseline with a group-level train, validation and test split, cosine similarity and a stable softmax, a local WordPiece tokenizer with a hand-written vocabulary, one fixed attention head with a causal mask, and lexical vs hand-authored vector ranking. It runs on the CPU with no model and no network. Run it with `uv run python -m labs.week03.demo`. See [labs/week03/README.md](labs/week03/README.md).
 
 Week 04 (released as [week-04](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-04)) covers LLM APIs and structured responses: a typed provider contract with a deterministic scripted mock provider, an optional Claude adapter over the pinned official `anthropic` SDK (tested offline only), versioned prompts compared on ten paired synthetic cases, strict validation of a generated explanation against the evidence IDs the application supplied, one bounded repair and one read-only tool, stream handling with a terminal boundary, bounded retries, and a local mock-only `POST /explain` endpoint. It needs no API key and no network. Run it with `uv run python -m labs.week04.demo`. See [labs/week04/README.md](labs/week04/README.md).
 
 Week 05 (released as [week-05](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-05)) covers document ingestion and chunking for fictional banking policies of two tenants: a hash-checked versioned manifest as the only source of document identity, Markdown, text and minimal text-layer PDF parsers with visible Unicode normalization and typed failures, fixed-size and structural chunkers with exact source offsets and stable version-bound chunk IDs, an in-memory index with deduplication, update, delete and reconciliation, and tenant and access-label filtering before any text is returned. Run it with `uv run python -m labs.week05.demo`. See [labs/week05/README.md](labs/week05/README.md).
+
+Week 06 (released as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06)) covers embeddings and vector retrieval over the Week 05 policies: an explicit embedding spec with revision checks, deterministic illustrative fixed vectors (no model, no download), an exact in-memory vector store and an optional local persistent Chroma store (`uv sync --locked --extra chroma`), filtering by a trusted server-side scope before any candidate is scored, fail-closed handling of stale indexes, a local opt-in `POST /retrieve` that returns IDs, cosine scores and metadata or an explicit `no_evidence`, and a 15-case lexical versus dense comparison. The principals are a local simulation, not authentication. Run it with `uv run python -m labs.week06.demo`. See [labs/week06/README.md](labs/week06/README.md).
 
 ## Requirements
 
@@ -43,8 +45,9 @@ src/agentic_ai_lab/   shared package code
 labs/                 weekly lab entry points
 tests/                test suite
 fixtures/synthetic/   synthetic data only
+fixtures/rag/         synthetic retrieval cases and fixed vectors
 reports/              per-week results
-docs/                 weekly index and ADRs
+docs/                 weekly index, ADRs and feature notes
 ```
 
 ## Weekly structure

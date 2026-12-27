@@ -96,6 +96,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   explicit `stat()` instead of `Path.is_file()`, so a permission error is never reported as
   `source_not_found`; a missing file, a path through a file, or a directory stays
   `source_not_found`.
+- Week 06: embeddings and vector retrieval
+  ([feature note](docs/features/w06-embeddings-vector-retrieval.md)). `rag/embeddings.py`
+  with a strict `EmbeddingSpec` (model, revision, dimension, cosine, normalization, separate
+  query and document encoders), vector validation and a `FixedVectorEmbedder` over the
+  committed illustrative fixture `fixtures/rag/fixed_vectors.json` (built openly by
+  `labs/week06/build_fixed_vectors.py`); incompatible specs are refused even at equal
+  dimension.
+- Week 06: metadata-only vector stores in `rag/vector_store.py`: an exact
+  `InMemoryVectorStore` (default) and a local persistent `ChromaVectorStore` (optional extra),
+  both filtering by the trusted scope and the current chunk allowlist before candidates exist,
+  and never storing or returning chunk text.
+- Week 06: `rag/retrieval.py` with a complete, verified sync from the Week 05 index (ready
+  marker with the snapshot fingerprint and spec identity), a scoped `RetrievalService` that
+  fails closed on stale indexes and contract-breaking backend results, typed metadata-only
+  `SearchHit` and `RetrievalResult` with explicit `no_evidence`, and `rag/identity.py` with
+  `RequestContext` and server-owned simulated principals (a local simulation, not
+  authentication).
+- Week 06: local opt-in `POST /retrieve`, enabled with
+  `create_app(..., enable_retrieve=True)` or an injected `retrieval_service`; the principal
+  is fixed by the server. The default `create_app(settings)` API and the module-level app are
+  unchanged.
+- Week 06: 15 labeled cases in `fixtures/rag/retrieval_dev.jsonl` and a lexical versus dense
+  comparison in `rag/retrieval_experiment.py`; demo
+  (`uv run python -m labs.week06.demo`, optional `--store chroma`), lab README, results and
+  ADR 0006.
+- Optional dependency extra `chroma = ["chromadb==1.5.9"]` (Apache-2.0), locked in `uv.lock`
+  with 56 new packages; not installed by `uv sync --locked`. No default dependency changed.
 
 ### Changed
 
