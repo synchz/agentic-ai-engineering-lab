@@ -1,0 +1,81 @@
+{
+  "manifest_version": "eval-manifest-v1",
+  "dataset_version": "eval-v1",
+  "dataset_file": "fixtures/rag/eval_v1.jsonl",
+  "dataset_sha256": "d9ca261edd460e3ea2773b2f3ac0c9380219e313efb1cbffbda80e8ffcfc3364",
+  "case_count": 30,
+  "split_algorithm": "stratified-group-exhaustive-v1",
+  "holdout_share": "3/10",
+  "split_counts": {
+    "development": 21,
+    "holdout": 9
+  },
+  "family_counts": [
+    [
+      "direct",
+      {
+        "development": 5,
+        "holdout": 2
+      }
+    ],
+    [
+      "paraphrase",
+      {
+        "development": 4,
+        "holdout": 2
+      }
+    ],
+    [
+      "multi_document",
+      {
+        "development": 3,
+        "holdout": 1
+      }
+    ],
+    [
+      "version_conflict",
+      {
+        "development": 2,
+        "holdout": 1
+      }
+    ],
+    [
+      "unanswerable",
+      {
+        "development": 3,
+        "holdout": 1
+      }
+    ],
+    [
+      "unauthorized",
+      {
+        "development": 4,
+        "holdout": 2
+      }
+    ]
+  ],
+  "group_count": 18,
+  "holdout_case_ids": [
+    "w08-c04",
+    "w08-c05",
+    "w08-c12",
+    "w08-c13",
+    "w08-c14",
+    "w08-c15",
+    "w08-c21",
+    "w08-c25",
+    "w08-c26"
+  ],
+  "holdout_sha256": "46c935b522c757bdf3b62dce0593e56f3991428b6fe3b45847268f083f9507db",
+  "development_sha256": "e3d0c7c87b22c4a8abe9c1b63a275b7d6b4ffc3013399f4c1515c70d3364a26b",
+  "annotation_rubric_version": "eval-annotation-v1",
+  "corpus_id": "eval-corpus-v1",
+  "corpus_fingerprint": "163aa3f0a6a8197e0d73b26458a155d9095e088785cd113d1819c71e4c075f55",
+  "freeze": {
+    "status": "frozen",
+    "frozen_on": "2026-12-28",
+    "frozen_before": "any baseline or candidate run",
+    "labels_written_before_first_run": true,
+    "revision_rule": "a changed case, label, split or corpus is a new dataset version with renewed review"
+  }
+}

@@ -154,3 +154,113 @@ content hashes and texts from the committed corpus and checked every quote; the 
 not committed. To check them, run the Week 07 tests (`uv run --locked pytest -q
 tests/week07`): they validate every file, every content hash, every quote and every
 expected rewrite decision, and the demo prints the SHA-256 of each file.
+
+# Week 08 fixtures
+
+The Week 08 evaluation fixtures are synthetic too, written for this lab (Apache-2.0). They
+add no document and no vector, and they change no earlier fixture. Every file is validated as
+a whole when loaded (strict JSON, duplicate keys rejected, unknown fields rejected); nothing
+partial is used.
+
+## The evaluation corpus (`eval-corpus-v1`)
+
+The committed Week 05 `manifest.json`, plus one trusted Week 05 update:
+`tenant-a/policy-01` moves to version 2 (`variants.json`, `variants/tenant-a-policy-01-v2.md`).
+Version 1 becomes stale and is never visible to any principal. Version 2 changes the dispute
+window from 60 to 75 calendar days and adds section 6 (escalation after 30 days). Its
+snapshot fingerprint is recorded in `eval_v1_manifest.json`; a run on any other corpus is
+refused. The fixed vectors already hold every version 2 chunk text (Week 06). The simulated
+reranker scores are keyed by content hash, so the two changed version 2 chunks have no score
+and get the default 0.0; that turned out to matter (see the Week 08 results report).
+
+## `eval_v1.jsonl`
+
+Exactly 30 labeled cases (`w08-c01` to `w08-c30`), one JSON object per line, in case ID
+order.
+
+| Field | Meaning |
+| ----- | ------- |
+| `case_id`, `dataset_version` | stable ID; `eval-v1` |
+| `split` | `development` (21) or `holdout` (9), persisted and checked against the split algorithm |
+| `group_id` | leakage group: the same question in other words, or the same query under another principal |
+| `reused_from` | the Week 07 case it repeats (`w07-c01` to `w07-c20`), or null |
+| `query`, `server_fixture_id` | the question and the key of a server-owned simulated principal; never a tenant or a permission |
+| `family` | `direct`, `paraphrase`, `multi_document`, `version_conflict`, `unanswerable` or `unauthorized` |
+| `scenario` | a finer label, for example `stale_version_trap`, `lexical_bait`, `partially_restricted` |
+| `expected_access` | `permitted`, `partial` (only part of the full answer is accessible) or `denied` |
+| `expected_outcome` | `answer` or `abstain` |
+| `expected_sources` | version-bound source IDs this principal may read, each with a grade: 2 states the answer, 1 supports it (unlisted sources are 0); empty for an expected-empty case |
+| `expected_facts` | exact single tokens the answer must contain (amounts, day counts), when deterministic |
+| `forbidden_facts` | exact tokens the answer must not contain, for example the stale `60` |
+| `rationale`, `uncertainty` | why the label is what it is, and how sure the author is |
+| `source_verification` | `canonical_chunk_text_and_access_label` |
+
+Coverage: 7 direct, 6 paraphrase, 4 multi-document, 3 version-conflict, 4 unanswerable and 6
+unauthorized cases; 19 expect an answer, 9 are expected-empty (no accessible source), 2
+expect abstention although evidence exists (conflicting or ambiguous rules). All 20 Week 07
+cases are reused with the same query and principal; four were relabeled because their source
+is now version 2. Ten cases are new.
+
+**Annotation rules** (`eval-annotation-v1`). Labels are written from the canonical chunk
+text and the manifest access label, never from retrieval output. An expected source must be
+current and visible to the case's principal. A denied case records no source and no exposed
+evidence, and its rationale deliberately does not name the denied document (a test scans
+every label for out-of-scope document, source and chunk IDs). An exact fact is declared only
+when it is one token that appears in the expected source. When a label is a judgment call,
+`uncertainty` says so instead of forcing certainty.
+
+**Split** (`stratified-group-exhaustive-v1`). Whole groups go to one split. Among every
+subset of the 18 groups, the holdout is the one with exactly round(30% x 30) = 9 cases, every
+family in both splits, and the smallest per-family deviation from 30%; ties are broken by the
+SHA-256 of the group IDs. The search is exhaustive and needs no seed. Known limit: compound
+questions (`w08-c29`, `w08-c30`) form their own groups although their evidence overlaps
+single-fact cases.
+
+## `eval_v1_manifest.json`
+
+The freeze record: dataset SHA-256, case and split counts, per-family split counts, holdout
+case IDs, the holdout digest (SHA-256 of the canonical JSON of the 9 holdout cases, labels
+included), the development digest, the annotation rubric version, the corpus fingerprint and
+the freeze metadata (frozen 2026-12-28, before any baseline or candidate run). It names no
+source at all. The runner refuses any run when the dataset, the holdout membership or digest,
+or the corpus differ. A test rebuilds the manifest with `dataset.build_manifest` and compares
+it byte for byte. Changing a case, label, split or the corpus means a new dataset version
+(`eval-v2`) with renewed review, never an edit of `eval-v1`.
+
+## `eval_gate_v1.json`
+
+The release gate configuration, frozen before any candidate holdout run: gate and metric
+versions, `k` 3, the source-level unit, the precision denominator `min(k, returned_count)`
+with an empty list counted as 0, nDCG gain `2**grade - 1` and discount `1 / log2(rank + 1)`,
+the seven hard invariant IDs, one non-regression rule per gated metric, zero allowed per-case
+answer regressions, no latency or cost threshold, and `judge: not_used`. Its SHA-256 is part
+of every run fingerprint.
+
+## `eval_answer_scripts_v1.json`
+
+Scripted replies for the Week 04 `MockProvider` in the unchanged Week 07 format
+(`grounded-answer-scripts-v1`), for the evaluation corpus: 16 answering scenarios with exact
+quotes copied from the canonical chunks (every quote and every digit was checked when the
+file was written, and the Week 07 validator checks them on every run), one deliberate
+abstention for conflicting or ambiguous evidence, and the default abstention for every other
+(principal, query) pair. Usage counts are null. These replies are written by hand: they show
+how the pipeline and the checks behave, not how a model would answer.
+
+## `eval_human_review_v1.json`
+
+Six manually reviewed cases with a fixed rubric (`eval-human-rubric-v1`): retrieval
+relevance, answerability, agreement with the dataset label, uncertainty, and for one case a
+hand-written sample answer with a support label. The reviewer (`reviewer-1`) is the dataset
+author, reviewing against the canonical text before any run; it is not an independent second
+annotation. One disagreement is recorded (`w08-c06`) and the frozen label is kept. The
+`w08-c17` sample answer is wrong, digit-free and cites a real chunk with an exact quote: the
+provenance checks pass it and the human label is `unsupported` (a test confirms both). No
+model judge ran.
+
+## Reproducing
+
+The dataset, manifest and scripts were written once with a throwaway helper that read chunk
+IDs and texts from the evaluation corpus and checked every quote; the helper is not
+committed. To check them, run `uv run --locked pytest -q tests/week08`: the tests validate
+every label against the corpus, recompute the split and the manifest, and pin the dataset and
+holdout digests. The demo prints the SHA-256 of every fixture it reads.

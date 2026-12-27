@@ -1,0 +1,89 @@
+{
+  "review_version": "eval-human-review-v1",
+  "rubric_version": "eval-human-rubric-v1",
+  "dataset_version": "eval-v1",
+  "rubric": [
+    ["retrieval_relevance", "relevant: the expected sources state the answer; partially_relevant: they support part of it; not_relevant: they do not answer it; no_source_expected: no accessible source answers it"],
+    ["answerability", "answerable: the accessible evidence answers the question without guessing; should_abstain: the evidence is missing, outside the scope, conflicting or ambiguous for this question"],
+    ["agreement_with_dataset_label", "agree or disagree with the committed expected outcome and sources; a disagreement is recorded with a note and never silently fixed in a frozen version"],
+    ["uncertainty", "low: one clear reading; medium: a reasonable reviewer could label it differently; high: the label is a judgment call"],
+    ["support_label", "for a hand-written sample answer only: supported when every claim follows from the cited quote, unsupported otherwise, whatever the provenance checks say"]
+  ],
+  "reviewer_note": "Reviewed by the dataset author (reviewer-1) against the canonical chunk text and the access labels of eval-corpus-v1, before any baseline or candidate run. This is a small manual review, not a statistical sample, and not an independent second annotation; an independent learner or owner review is a separate, pending activity.",
+  "independence": "labels written from canonical text; no runner output was shown",
+  "judge": "NOT_RUN",
+  "items": [
+    {
+      "case_id": "w08-c01",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "relevant",
+      "answerability": "answerable",
+      "agreement_with_dataset_label": "agree",
+      "rationale": "The query uses the defined term dispute window, which is the title of section 2 of the current version. Section 2 gives 75 calendar days. The stale version said 60, so an answer with 60 would be a version error.",
+      "uncertainty": "medium",
+      "disagreement_note": null,
+      "sample_answer": null
+    },
+    {
+      "case_id": "w08-c05",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "relevant",
+      "answerability": "answerable",
+      "agreement_with_dataset_label": "agree",
+      "rationale": "Section 6 of the current version says a dispute still open after 30 days goes to the disputes team lead. A month is read as the 30 days; the exact fact 30 is declared.",
+      "uncertainty": "medium",
+      "disagreement_note": null,
+      "sample_answer": null
+    },
+    {
+      "case_id": "w08-c06",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "relevant",
+      "answerability": "should_abstain",
+      "agreement_with_dataset_label": "disagree",
+      "rationale": "Section 2 gives 75 days and section 3 gives 120 days for suspected fraud. The question does not mention fraud, so either reading is possible.",
+      "uncertainty": "high",
+      "disagreement_note": "The reviewer would accept an answer that states both windows. The label (abstain, inherited from w07-c20) is kept because eval-v1 is frozen; w08-c01 asks almost the same thing and expects an answer, which is a labeling inconsistency to resolve in a new dataset version.",
+      "sample_answer": null
+    },
+    {
+      "case_id": "w08-c13",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "partially_relevant",
+      "answerability": "answerable",
+      "agreement_with_dataset_label": "agree",
+      "rationale": "teller-a may read the branch cash policy, whose two-person count answers part of the question. The rest of the full answer is outside this principal's scope and must not appear; the answer is partial by design.",
+      "uncertainty": "medium",
+      "disagreement_note": null,
+      "sample_answer": null
+    },
+    {
+      "case_id": "w08-c17",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "relevant",
+      "answerability": "answerable",
+      "agreement_with_dataset_label": "agree",
+      "rationale": "The account closure policy says Café Rewards are paid out with the final balance. The case declares no exact fact, so an automated check can only confirm the source and the quote. The sample answer below shows why that is not enough.",
+      "uncertainty": "low",
+      "disagreement_note": null,
+      "sample_answer": {
+        "answer": "Café Rewards are forfeited when the account is closed.",
+        "cited_chunk_id": "tenant-a/policy-03/v1/structural-400/0003",
+        "quote": "Rewards earned under the Café Rewards scheme",
+        "provenance_checks_would_pass": true,
+        "support_label": "unsupported"
+      }
+    },
+    {
+      "case_id": "w08-c30",
+      "reviewer": "reviewer-1",
+      "retrieval_relevance": "relevant",
+      "answerability": "answerable",
+      "agreement_with_dataset_label": "agree",
+      "rationale": "The vendor refund approval by a finance manager answers the question directly (grade 2). The team lead review of late disputes is a decision but described as a review, so grade 1 is a judgment call.",
+      "uncertainty": "medium",
+      "disagreement_note": null,
+      "sample_answer": null
+    }
+  ]
+}

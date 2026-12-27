@@ -16,3 +16,4 @@ An ADR is a short note that records one design decision: the context, the choice
 - [0005: Manifest-bound document IDs, version-bound chunk IDs and structural chunking](0005-manifest-bound-document-ids-and-structural-chunking.md)
 - [0006: Offline-first vector retrieval, versioned embeddings and application-owned access filtering](0006-offline-first-vector-retrieval-and-access-filtering.md)
 - [0007: Offline-first hybrid retrieval, bounded reranking and evidence-validated answers](0007-hybrid-retrieval-reranking-and-grounded-answers.md) (Proposed)
+- [0008: Offline-first RAG evaluation dataset and deterministic release gate](0008-rag-evaluation-dataset-and-release-gate.md) (Proposed)
