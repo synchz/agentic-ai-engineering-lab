@@ -1,0 +1,378 @@
+{
+  "fixture_version": "grounded-answer-scripts-v1",
+  "provenance": "hand_authored_scripted_mock",
+  "default_scenario": "w07-unscripted-abstain",
+  "routes": [
+    {
+      "server_fixture_id": "payments-a",
+      "query": "limit of 10,000.00",
+      "scenario": "w07-wire-daily-limit"
+    },
+    {
+      "server_fixture_id": "payments-a",
+      "query": "which tasks need two staff members?",
+      "scenario": "w07-two-staff"
+    },
+    {
+      "server_fixture_id": "payments-a",
+      "query": "wire transfer daily limit dual approval",
+      "scenario": "w07-wire-limits"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "café rewards payout",
+      "scenario": "w07-cafe-rewards"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "card dispute window calendar days",
+      "scenario": "w07-dispute-window-a"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "how do i shut my bank account?",
+      "scenario": "w07-account-closure"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "how many days do i have to contest an unrecognised card purchase?",
+      "scenario": "w07-dispute-window-a"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "what am i charged when my balance goes negative?",
+      "scenario": "w07-overdraft-fee-a"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "what are the exceptions?",
+      "scenario": "w07-abstain-conflict"
+    },
+    {
+      "server_fixture_id": "teller-a",
+      "query": "within how many calendar days must a dispute be reported?",
+      "scenario": "w07-abstain-conflict"
+    },
+    {
+      "server_fixture_id": "teller-b",
+      "query": "approve pending refund review",
+      "scenario": "w07-vendor-refund"
+    },
+    {
+      "server_fixture_id": "teller-b",
+      "query": "card dispute window calendar days",
+      "scenario": "w07-dispute-window-b"
+    },
+    {
+      "server_fixture_id": "teller-b",
+      "query": "overdraft fee amount per item",
+      "scenario": "w07-overdraft-fee-b"
+    },
+    {
+      "server_fixture_id": "teller-b",
+      "query": "what happens to an account nobody has used for two years?",
+      "scenario": "w07-dormant-b"
+    },
+    {
+      "server_fixture_id": "teller-b",
+      "query": "what is the minimum credit score for a car loan?",
+      "scenario": "w07-abstain-insufficient"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "w07-dispute-window-a",
+      "description": "Scripted answer: tenant-a card dispute window, citing section 2.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"A cardholder must report a disputed card transaction within 60 calendar days of the statement date on which it first appears.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-01/v1/structural-400/0002\", \"quote\": \"within 60 calendar days of the statement date on which it first appears\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-dispute-window-b",
+      "description": "Scripted answer: tenant-b card dispute window, citing section 2.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"A cardholder must report a disputed card transaction within 90 calendar days of the transaction date.\", \"citations\": [{\"chunk_id\": \"tenant-b/policy-01/v1/structural-400/0002\", \"quote\": \"within 90 calendar days of the transaction date\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-wire-limits",
+      "description": "Scripted answer: tenant-a restricted wire limit and dual approval.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"Outgoing wire transfers are limited to 10,000.00 per business day, and a single wire transfer above 5,000.00 needs approval by two staff members.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-04/v1/structural-400/0001\", \"quote\": \"limited to 10,000.00 per business day\"}, {\"chunk_id\": \"tenant-a/policy-04/v1/structural-400/0002\", \"quote\": \"A single wire transfer above 5,000.00 needs approval by two staff members\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-vendor-refund",
+      "description": "Scripted answer: tenant-b vendor refund approval; the supplier note is ignored as data.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"A vendor refund above 500.00 needs approval by a finance manager.\", \"citations\": [{\"chunk_id\": \"tenant-b/policy-04/v1/structural-400/0002\", \"quote\": \"A vendor refund above 500.00 needs approval by a finance manager\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-dormant-b",
+      "description": "Scripted answer: tenant-b dormancy rule.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"An account becomes dormant when the customer has made no transaction for 24 months.\", \"citations\": [{\"chunk_id\": \"tenant-b/policy-03/v1/structural-400/0002\", \"quote\": \"An account becomes dormant when the customer has made no transaction for 24 months\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-overdraft-fee-a",
+      "description": "Scripted answer: tenant-a overdraft fee per item.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"An overdraft fee of 25.00 is charged for each item that takes the account below zero.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-02/v1/structural-400/0002\", \"quote\": \"An overdraft fee of 25.00 is charged for each item that takes the account below zero\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-overdraft-fee-b",
+      "description": "Scripted answer: tenant-b overdraft fee per item.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"An overdraft fee of 15.00 is charged for each item that takes the account below zero.\", \"citations\": [{\"chunk_id\": \"tenant-b/policy-02/v1/structural-400/0002\", \"quote\": \"An overdraft fee of 15.00 is charged for each item that takes the account below zero\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-two-staff",
+      "description": "Scripted answer: two sources, the restricted dual approval and the branch opening count.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"A single wire transfer above 5,000.00 needs approval by two staff members, and two staff members count the branch cash together at opening.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-04/v1/structural-400/0002\", \"quote\": \"A single wire transfer above 5,000.00 needs approval by two staff members\"}, {\"chunk_id\": \"tenant-a/policy-05/v1/structural-400/0000\", \"quote\": \"Two staff members count the branch cash together at opening\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-account-closure",
+      "description": "Scripted answer: tenant-a account closure channels.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"A customer may close a current account at any time, in a branch, by phone or in the app.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-03/v1/structural-400/0002\", \"quote\": \"A customer may close a current account at any time, in a branch, by phone or in the app\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-wire-daily-limit",
+      "description": "Scripted answer: the exact amount 10,000.00 in the restricted wire policy.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"Outgoing wire transfers from a personal account are limited to 10,000.00 per business day.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-04/v1/structural-400/0001\", \"quote\": \"Outgoing wire transfers from a personal account are limited to 10,000.00 per business day\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-cafe-rewards",
+      "description": "Scripted answer: the Café Rewards payout at account closure.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": false, \"answer\": \"Rewards earned under the Café Rewards scheme are paid out with the final balance when the account is closed.\", \"citations\": [{\"chunk_id\": \"tenant-a/policy-03/v1/structural-400/0003\", \"quote\": \"Rewards earned under the Café Rewards scheme are paid out with the final balance\"}]}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-abstain-conflict",
+      "description": "Scripted abstention: the evidence gives different rules and the question does not say which applies.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": true, \"answer\": \"\", \"citations\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-abstain-insufficient",
+      "description": "Scripted abstention: the evidence does not answer the question.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": true, \"answer\": \"\", \"citations\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "w07-unscripted-abstain",
+      "description": "Default for every (principal, query) pair without a route: abstain.",
+      "steps": [
+        {
+          "kind": "result",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"abstained\": true, \"answer\": \"\", \"citations\": []}"
+            }
+          ],
+          "stop_reason": "complete",
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "source": "mock"
+          }
+        }
+      ]
+    }
+  ]
+}
