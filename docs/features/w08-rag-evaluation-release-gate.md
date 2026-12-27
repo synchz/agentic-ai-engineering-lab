@@ -1,6 +1,6 @@
 # W08: RAG evaluation and release gate
 
-Status: **In review** (pull request against `main`; not merged, not tagged and not released).
+Status: **Released** as [week-08](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08) (pull request #14, merge commit `4ab982a`).
 
 ## Requirement
 
@@ -125,7 +125,7 @@ the evaluation lab from adoption of a candidate:
 | Live provider evaluation | Not run |
 
 These are engineering states, not learner completion or publication approval. The Week 08
-code status remains **In review**.
+code status is **Released** as [week-08](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08).
 
 ## Out of scope and known limits
 
@@ -155,7 +155,7 @@ code status remains **In review**.
 - Commands, counts, the per-case holdout comparison, the gate decision, timing methodology
   and limits are recorded in [reports/week08/results.md](../../reports/week08/results.md),
   the source of the observed numbers.
-- Code status: **In review**; not merged, not tagged and not released. Learner status and
+- Code status: **Released** as [week-08](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08). Learner status and
   publication status are tracked separately and are not implied by this note.
 
 ## Follow-ups

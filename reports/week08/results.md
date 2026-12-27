@@ -32,8 +32,9 @@ RAG evaluation and release gate. See [labs/week08/README.md](../../labs/week08/R
   **Rejected**; Week 07 baseline **Default retained**; independent annotation **Deferred to
   eval-v2**; live provider evaluation **Not run**. These are engineering states, not learner
   completion or publication approval.
-- Learner status: **UNCONFIRMED** (this file is code evidence only). Code status: **In
-  review** (not merged, not tagged, not released). Publication status: **NOT_STARTED**.
+- Learner status: **UNCONFIRMED** (this file is code evidence only). Code status: **Released** as
+  [week-08](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08)
+  (pull request #14, merge commit `4ab982a`). Publication status: **NOT_STARTED**.
 - No number in this file is estimated.
 
 ## Environment
@@ -56,7 +57,8 @@ RAG evaluation and release gate. See [labs/week08/README.md](../../labs/week08/R
   request #12, the Week 07 merge). Live `main` had moved to `c920a0e`: the docs-only status
   pull request #13 (commits `4ccb4ca` and `a246575`) marks Week 07 as released in the status
   docs and changes no code, test or fixture. Week 08 is built on `c920a0e`. At the time of
-  this run, local tags `week-01` to `week-07` existed and there was no `week-08` tag.
+  this run, local tags `week-01` to `week-07` existed and there was no `week-08` tag; `week-08`
+  was created later on merge commit `4ab982a`.
 - Pre-change baseline on `c920a0e` (same machine, before any Week 08 file existed):
   `pytest -q -m 'not live and not slow'` 1660 passed, 93 skipped; `labs.week07.demo
   --no-timings` md5 `56130deaecbad38249e1df9f421593ad`. Both equal the Week 07 release values
@@ -576,10 +578,11 @@ release of the Week 08 evaluation lab from adoption of a candidate:
 
 These are engineering states, not learner completion or publication approval.
 
-- Code status: **In review**. Pull request #14 is not merged, not tagged and not released.
-  CI run 52170902815 succeeded on head `f40eee4`; the head after this documentation
-  correction, and its CI run, are recorded on the pull request. Merge, the tag `week-08` and
-  the release wait for approval of that same head.
+- Code status: **Released**. Pull request #14 is merged as `4ab982a`. CI run 52170902815
+  succeeded on head `f40eee4`; the final head after the documentation corrections is
+  `5e44b57`, and its CI run is recorded on the pull request.
+- Release: tag `week-08` is on merge commit `4ab982a`, released as
+  [week-08](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08).
 - Release gate for the named candidate: **FAIL** on the frozen holdout (recorded); the
   candidate is rejected and not adopted, and the Week 07 baseline stays the default.
 - Follow-up `eval-v2` (documented, not part of Week 08): corrected simulated reranker scores

@@ -9,6 +9,6 @@
 | 05 | 4-10 Jan 2027 | [Document ingestion and chunking](../labs/week05/README.md) | [`week-05`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-05) | Released |
 | 06 | 11-17 Jan 2027 | [Embeddings and vector retrieval](../labs/week06/README.md) | [`week-06`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06) | Released |
 | 07 | 18-24 Jan 2027 | [Hybrid retrieval, reranking and grounded answers](../labs/week07/README.md) | [`week-07`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-07) | Released |
-| 08 | 25-31 Jan 2027 | [RAG evaluation and release gate](../labs/week08/README.md) | not tagged | In review |
+| 08 | 25-31 Jan 2027 | [RAG evaluation and release gate](../labs/week08/README.md) | [`week-08`](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-08) | Released |
 
 Rows are added as each week is delivered. Links only point to delivered work.

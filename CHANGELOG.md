@@ -165,7 +165,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   for byte-identical output), lab README, results and ADR 0007.
 - Week 07: tests in `tests/week07/`, including log-capture regression tests for BM25,
   hybrid retrieval, reranking, context packing, answers, abstentions and the API.
-- Week 08: RAG evaluation and release gate, in review
+- Week 08: RAG evaluation and release gate
   ([feature note](docs/features/w08-rag-evaluation-release-gate.md)). New package
   `agentic_ai_lab.evaluation`, standard library only.
 - Week 08: `evaluation/dataset.py` with the strict `EvaluationCase` contract, label
