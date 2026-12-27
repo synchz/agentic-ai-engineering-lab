@@ -20,6 +20,8 @@ Week 05 (released as [week-05](https://github.com/synchz/agentic-ai-engineering-
 
 Week 06 (released as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06)) covers embeddings and vector retrieval over the Week 05 policies: an explicit embedding spec with revision checks, deterministic illustrative fixed vectors (no model, no download), an exact in-memory vector store and an optional local persistent Chroma store (`uv sync --locked --extra chroma`), filtering by a trusted server-side scope before any candidate is scored, fail-closed handling of stale indexes, a local opt-in `POST /retrieve` that returns IDs, cosine scores and metadata or an explicit `no_evidence`, and a 15-case lexical versus dense comparison. The principals are a local simulation, not authentication. Run it with `uv run python -m labs.week06.demo`. See [labs/week06/README.md](labs/week06/README.md).
 
+Week 07 (**In review**, not released; no `week-07` tag exists yet) covers hybrid retrieval, reranking and grounded answers over the same policies: a documented standard-library BM25 whose statistics come only from the chunks the trusted scope may see, dense plus BM25 retrieval under one server-side scope fused by reciprocal rank fusion (ranks only, native scores never added), a reranker contract with a deterministic SIMULATED fixture reranker over a bounded candidate pool, MMR selection, bounded fixture query variants that keep identifiers and months, character-budget context packing, and an opt-in `POST /answer` that uses the Week 04 scripted mock provider and returns an answer only when every citation resolves to retrieved, authorized, current evidence with an exact quote, otherwise an explicit abstention. A 20-case comparison runs vector-only, BM25-only, hybrid and simulated-rerank configurations on identical cases. No model, no key and no network. Run it with `uv run python -m labs.week07.demo`. See [labs/week07/README.md](labs/week07/README.md).
+
 ## Requirements
 
 - Python 3.12
@@ -45,7 +47,7 @@ src/agentic_ai_lab/   shared package code
 labs/                 weekly lab entry points
 tests/                test suite
 fixtures/synthetic/   synthetic data only
-fixtures/rag/         synthetic retrieval cases and fixed vectors
+fixtures/rag/         synthetic retrieval cases, fixed vectors and Week 07 fixtures
 reports/              per-week results
 docs/                 weekly index, ADRs and feature notes
 ```

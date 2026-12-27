@@ -17,10 +17,11 @@ Embeddings and vector retrieval. See [labs/week06/README.md](../../labs/week06/R
   downloaded or called, no key was used and nothing was paid for.
 - Learner status: **NOT_STARTED** (no learner record exists for Week 06; this file is code
   evidence only). Publication status: **NOT_STARTED**.
-- Code status: **Released** as [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06) (pull request #10, merge commit `44b8453`).
-  The fixes for the first technical review are commit `3bf6c95`; the fixes for the second
-  technical review are commit `26c727b`, the reviewed head (see
-  [Review fixes](#review-fixes-for-pull-request-10) and
+- Code status: **Released** as
+  [week-06](https://github.com/synchz/agentic-ai-engineering-lab/releases/tag/week-06)
+  (pull request #10, merge commit `44b8453`). The fixes for the first technical review are
+  commit `3bf6c95`; the fixes for the second technical review are commit `26c727b`, the
+  reviewed head (see [Review fixes](#review-fixes-for-pull-request-10) and
   [Second review round](#second-review-round-3bf6c95)).
 - No number in this file is estimated. Timings are left out because they depend on the
   machine.

@@ -133,10 +133,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   candidates below the threshold (generic 503, no partial result, no text resolved), tests
   for the complete-result `validate` hook, and overflow tests for integers too large for a
   float as similarity, threshold and distance.
+- Week 07 (in review, not released): hybrid retrieval, reranking and grounded answers
+  ([feature note](docs/features/w07-hybrid-retrieval-reranking-grounded-answers.md)).
+  `rag/lexical.py` with the documented tokenizer `bm25-nfc-casefold-joined-alnum-v1`
+  (identifiers such as `10,000.00` stay one token) and a standard-library BM25 (`k1` 1.2,
+  `b` 0.75) whose statistics come only from the chunks the trusted scope may see.
+- Week 07: `rag/hybrid.py` runs the Week 06 dense service and BM25 under the same scope and
+  allowlist, validates every dense hit and sparse candidate before any cut, fails closed on
+  a failed branch or an index change, and fuses ranks with reciprocal rank fusion (`k` 60,
+  exact fractions, chunk ID tie-break); native cosine and BM25 scores are kept separate.
+- Week 07: `rag/reranking.py` with a `Reranker` protocol, the SIMULATED `FixtureReranker`
+  over `fixtures/rag/reranker_scores.json`, bounded pool validation (whole output rejected
+  on a duplicate, unknown, out-of-pool, mismatched, non-finite or out-of-range item) and
+  greedy MMR with reciprocal-rank relevance and Week 06 document-vector redundancy.
+- Week 07: `rag/query_rewriting.py` with bounded fixture variants
+  (`fixtures/rag/query_variants.json`) that must keep every identifier, amount, month and
+  declared phrase, all retrieved under the identical trusted scope; `rag/context.py` with
+  deterministic packing within a character budget (not a token count), deduplication and
+  safe clipping that keeps citation identity.
+- Week 07: `rag/answer.py` with the evidence-only prompt `grounded-evidence-only-v1`, the
+  strict `grounded-answer-v1` reply schema, the Week 04 scripted `MockProvider` with replies
+  in `fixtures/rag/answer_responses.json`, citation membership, exact quote, digit support and
+  freshness checks, explicit abstention reasons, and `GroundedAnswerService`.
+- Week 07: local opt-in `POST /answer`, enabled with `create_app(..., enable_answer=True)`
+  or an injected `answer_service`; the principal is fixed by the server. The default
+  `create_app(settings)` API, the module-level app and `POST /retrieve` are unchanged.
+- Week 07: 20 labeled cases in `fixtures/rag/hybrid_dev.jsonl` (15 reused from Week 06) and
+  a vector-only, BM25-only, hybrid and simulated-rerank comparison in
+  `rag/hybrid_experiment.py` with explicit denominators, a reproducible digest and separate
+  measured local stage timings; demo (`uv run python -m labs.week07.demo`, `--no-timings`
+  for byte-identical output), lab README, results and ADR 0007.
+- Week 07: tests in `tests/week07/`, including log-capture regression tests for BM25,
+  hybrid retrieval, reranking, context packing, answers, abstentions and the API.
 - Pull request template `.github/pull_request_template.md` with the feature note sections.
 
 ### Changed
 
+- Week 07: `reports/week06/results.md` rewraps the code-status bullet under Labels; its
+  wording is unchanged. No other Week 06 file changed.
 - Week 06 (review fixes): the Week 05 `visible_chunks` log line records only the principal
   and its visible chunk count; the `hidden_chunks` field is removed. Access filtering and
   returned chunks are unchanged.

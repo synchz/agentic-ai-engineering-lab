@@ -1,0 +1,244 @@
+{
+  "fixture_version": "reranker-scores-v1",
+  "provenance": "hand_authored_simulated_scores",
+  "mode": "simulated",
+  "name": "fixture-reranker-v1",
+  "note": "SIMULATED control-flow inputs written by hand from the policy text, by the same author as the case labels. Not model predictions and not a benchmark. Unlisted pairs get default_score.",
+  "default_score": 0.0,
+  "pairs": [
+    {
+      "query": "approve pending refund review",
+      "content_hash": "sha256:7dd241db4288b610504c1efb34c616b52ee07b3120a6b9bc00fd47f2b36ed5e9",
+      "score": 0.05,
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-5"
+    },
+    {
+      "query": "approve pending refund review",
+      "content_hash": "sha256:6f61093e969e4e998ca12be7b443b14c9b1d35ea640125862637b5f5516b1e06",
+      "score": 0.5,
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-2"
+    },
+    {
+      "query": "approve pending refund review",
+      "content_hash": "sha256:295ef70d8c796d50c385ec6a20d8203c943c975c17c34ed4548dd9de79921595",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-3"
+    },
+    {
+      "query": "approve pending refund review",
+      "content_hash": "sha256:22c9a30c05d4a94acb5adbc49d2e40cdb4fed70024c51dd79c73fc8317662ba0",
+      "score": 0.4,
+      "example_source": "synthetic://tenant-b/policy-04/v1#section-4"
+    },
+    {
+      "query": "café rewards payout",
+      "content_hash": "sha256:aab28e4117fb833ebf9098b532c1aea44df647a6c6d2161c60c390e6bbd2360d",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-4"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:fa28db2e345874f056d7881d954ebeaff52ea63cf007e16dfa856363f287c5e9",
+      "score": 0.3,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-2"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:788119873f96a9c4bdd94debb812cc227167e1a1a6de1572950e9d2153c43780",
+      "score": 0.95,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-3"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:ae7c660692ba6f5bd705e30112ef8bc4e44b37fcc8d443f28bc9b290d70a637a",
+      "score": 0.6,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-4"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:b644c5419125e42a8e1c089d9110eb9ebfda9725ed37645f9f014f650a6211df",
+      "score": 0.2,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-5"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:677d916a4f4f497544cf761e170486c5c5944406e2530c68080fd4c07e761218",
+      "score": 0.3,
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-2"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:eb32fc5be8e74eae5fab3e30cedee24aeeb88596f1b9ab79e4a6ca831ede720f",
+      "score": 0.95,
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-3"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:8ea6e41d19a49057c59fda2d7bf0fe35f683189d8fb3e2e5874ca022563e297a",
+      "score": 0.6,
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-4"
+    },
+    {
+      "query": "card dispute window calendar days",
+      "content_hash": "sha256:06ca7ff925ac49a9d688f8f5fbebf0fc448a1969e39fbade66452477ce3200b4",
+      "score": 0.2,
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-5"
+    },
+    {
+      "query": "how do i shut my bank account?",
+      "content_hash": "sha256:26de88167509379e96d262321f15991ec88ffce7d233a05647b7fe884692a34e",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-3"
+    },
+    {
+      "query": "how do i shut my bank account?",
+      "content_hash": "sha256:aab28e4117fb833ebf9098b532c1aea44df647a6c6d2161c60c390e6bbd2360d",
+      "score": 0.4,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-4"
+    },
+    {
+      "query": "how do i shut my bank account?",
+      "content_hash": "sha256:7f92f15c75f45a8b4e08237439364e552830171a7d005730cd9b9bc7a6463f9d",
+      "score": 0.2,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-6"
+    },
+    {
+      "query": "how many days do i have to contest an unrecognised card purchase?",
+      "content_hash": "sha256:788119873f96a9c4bdd94debb812cc227167e1a1a6de1572950e9d2153c43780",
+      "score": 0.95,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-3"
+    },
+    {
+      "query": "how many days do i have to contest an unrecognised card purchase?",
+      "content_hash": "sha256:ae7c660692ba6f5bd705e30112ef8bc4e44b37fcc8d443f28bc9b290d70a637a",
+      "score": 0.6,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-4"
+    },
+    {
+      "query": "limit of 10,000.00",
+      "content_hash": "sha256:827f1af04e3093d23df784bae7feb71e266eb36c3d15267960d6605f5212bcb7",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-2"
+    },
+    {
+      "query": "limit of 10,000.00",
+      "content_hash": "sha256:f90c588cea5bfc605dc8c459a46b7aa66dc0590fe1b5fe675480bfca31c54721",
+      "score": 0.1,
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-1"
+    },
+    {
+      "query": "overdraft fee amount per item",
+      "content_hash": "sha256:aa9f3ea729df4af5f8a6812e7fe21a0c9fe568dd2dd3adacd643b0a25cac1d6e",
+      "score": 0.95,
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-3"
+    },
+    {
+      "query": "overdraft fee amount per item",
+      "content_hash": "sha256:f6153907b231a3c3d3726a708250e16a3fdfd53b143b595db0602e3b547bb7d3",
+      "score": 0.4,
+      "example_source": "synthetic://tenant-b/policy-02/v1#section-4"
+    },
+    {
+      "query": "what am i charged when my balance goes negative?",
+      "content_hash": "sha256:16f0eed0d54d8eeb08d80070a843bd013a0a70b1eee031132a05c3c845c12c04",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-3"
+    },
+    {
+      "query": "what am i charged when my balance goes negative?",
+      "content_hash": "sha256:a70436244ce4159a04604f7114735c3f097bd53691d433def9006b690bb67e27",
+      "score": 0.5,
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-4"
+    },
+    {
+      "query": "what am i charged when my balance goes negative?",
+      "content_hash": "sha256:cd71dd644fa6ee7fb8373db0e17ce6baaa1ae618597b53cdfa9fcc1072e395b3",
+      "score": 0.1,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-5"
+    },
+    {
+      "query": "what are the exceptions?",
+      "content_hash": "sha256:ae7c660692ba6f5bd705e30112ef8bc4e44b37fcc8d443f28bc9b290d70a637a",
+      "score": 0.5,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-4"
+    },
+    {
+      "query": "what are the exceptions?",
+      "content_hash": "sha256:a70436244ce4159a04604f7114735c3f097bd53691d433def9006b690bb67e27",
+      "score": 0.5,
+      "example_source": "synthetic://tenant-a/policy-02/v1#section-4"
+    },
+    {
+      "query": "what happens to an account nobody has used for two years?",
+      "content_hash": "sha256:273e9abf5612b63bd853b61e50b125ffba61b241a15d1ad501101dfa892ead72",
+      "score": 0.3,
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-1"
+    },
+    {
+      "query": "what happens to an account nobody has used for two years?",
+      "content_hash": "sha256:3427970782cad5f6f10c5525bc23db84a292923b7a3d3cc5f7990880564b949e",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-b/policy-03/v1#section-3"
+    },
+    {
+      "query": "which tasks need two staff members?",
+      "content_hash": "sha256:aab28e4117fb833ebf9098b532c1aea44df647a6c6d2161c60c390e6bbd2360d",
+      "score": 0.1,
+      "example_source": "synthetic://tenant-a/policy-03/v1#section-4"
+    },
+    {
+      "query": "which tasks need two staff members?",
+      "content_hash": "sha256:a0835f4e0df62f833469a112ea54046a08290ab0c678823b065dacd08c92c6e1",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-3"
+    },
+    {
+      "query": "which tasks need two staff members?",
+      "content_hash": "sha256:631a89bc9be02073c8080793c08c841da2a10236e7275795b28f4bffc1f0c3ed",
+      "score": 0.85,
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-1"
+    },
+    {
+      "query": "who can freeze a card during a fraud case?",
+      "content_hash": "sha256:8ea6e41d19a49057c59fda2d7bf0fe35f683189d8fb3e2e5874ca022563e297a",
+      "score": 0.2,
+      "example_source": "synthetic://tenant-b/policy-01/v1#section-4"
+    },
+    {
+      "query": "wire transfer daily limit dual approval",
+      "content_hash": "sha256:93e3e93a854dbe0f8526a9ac9b8dbfd97e8f92d6ca5f8cd89a748e678235b9d1",
+      "score": 0.3,
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-1"
+    },
+    {
+      "query": "wire transfer daily limit dual approval",
+      "content_hash": "sha256:827f1af04e3093d23df784bae7feb71e266eb36c3d15267960d6605f5212bcb7",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-2"
+    },
+    {
+      "query": "wire transfer daily limit dual approval",
+      "content_hash": "sha256:a0835f4e0df62f833469a112ea54046a08290ab0c678823b065dacd08c92c6e1",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-04/v1#section-3"
+    },
+    {
+      "query": "wire transfer daily limit dual approval",
+      "content_hash": "sha256:f90c588cea5bfc605dc8c459a46b7aa66dc0590fe1b5fe675480bfca31c54721",
+      "score": 0.1,
+      "example_source": "synthetic://tenant-a/policy-05/v1#page-1"
+    },
+    {
+      "query": "within how many calendar days must a dispute be reported?",
+      "content_hash": "sha256:788119873f96a9c4bdd94debb812cc227167e1a1a6de1572950e9d2153c43780",
+      "score": 0.9,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-3"
+    },
+    {
+      "query": "within how many calendar days must a dispute be reported?",
+      "content_hash": "sha256:ae7c660692ba6f5bd705e30112ef8bc4e44b37fcc8d443f28bc9b290d70a637a",
+      "score": 0.8,
+      "example_source": "synthetic://tenant-a/policy-01/v1#section-4"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "fixture_version": "query-variants-v1",
+  "provenance": "hand_authored_deterministic_variants",
+  "entries": [
+    {
+      "id": "rw-01",
+      "original": "Café Rewards payout when an account closes in March",
+      "declared_constraints": [
+        "Café Rewards"
+      ],
+      "rationale": "A named scheme plus a month: the merchant-plus-month example of this lab. Both must survive every variant.",
+      "variants": [
+        {
+          "kind": "rewrite",
+          "text": "Café Rewards paid out with the final balance when an account closes in March",
+          "expect_accepted": true,
+          "note": "Keeps the scheme name and the month."
+        },
+        {
+          "kind": "rewrite",
+          "text": "loyalty points payout when an account closes in March",
+          "expect_accepted": false,
+          "note": "A naive synonym rewrite that drops the named scheme."
+        },
+        {
+          "kind": "rewrite",
+          "text": "Café Rewards payout when an account closes",
+          "expect_accepted": false,
+          "note": "Drops the month constraint."
+        }
+      ]
+    },
+    {
+      "id": "rw-02",
+      "original": "wire transfer limit 10,000.00 per business day",
+      "declared_constraints": [],
+      "rationale": "An exact amount that a paraphrase would easily lose.",
+      "variants": [
+        {
+          "kind": "rewrite",
+          "text": "outgoing wire transfers limited to 10,000.00 per business day",
+          "expect_accepted": true,
+          "note": "Keeps the exact amount."
+        },
+        {
+          "kind": "rewrite",
+          "text": "maximum outgoing wire amount each day",
+          "expect_accepted": false,
+          "note": "Drops the identifier 10,000.00."
+        }
+      ]
+    },
+    {
+      "id": "rw-03",
+      "original": "overdraft fee 25.00 and its exceptions",
+      "declared_constraints": [],
+      "rationale": "A two-part request decomposed into two subqueries; each keeps the amount.",
+      "variants": [
+        {
+          "kind": "subquery",
+          "text": "overdraft fee 25.00 amount per item",
+          "expect_accepted": true,
+          "note": "First part, keeps the amount."
+        },
+        {
+          "kind": "subquery",
+          "text": "overdraft fee 25.00 exceptions",
+          "expect_accepted": true,
+          "note": "Second part, keeps the amount."
+        },
+        {
+          "kind": "subquery",
+          "text": "overdraft fee exceptions",
+          "expect_accepted": false,
+          "note": "Drops the amount, so it is rejected."
+        }
+      ]
+    }
+  ]
+}

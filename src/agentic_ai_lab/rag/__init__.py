@@ -1,4 +1,4 @@
-"""Weeks 05 and 06: document ingestion, chunking and scoped vector retrieval.
+"""Weeks 05 to 07: ingestion, chunking, scoped retrieval and grounded answers.
 
 Week 05, synthetic banking policies:
 
@@ -17,6 +17,16 @@ Week 06, embeddings and vector retrieval:
 - `retrieval.py`: trusted sync from the Week 05 index and the scoped `RetrievalService`.
 - `identity.py`: `RequestContext` and the server-owned simulated principals.
 - `retrieval_experiment.py`: the 15-case lexical versus dense comparison.
+
+Week 07, hybrid retrieval, reranking and grounded answers:
+
+- `lexical.py`: the documented tokenizer and a scope-local standard-library BM25.
+- `hybrid.py`: dense plus BM25 under one trusted scope, fused by reciprocal rank fusion.
+- `reranking.py`: the reranker contract, the SIMULATED fixture reranker and MMR selection.
+- `query_rewriting.py`: bounded fixture query variants that keep required constraints.
+- `context.py`: deterministic context packing within a character budget.
+- `answer.py`: evidence-only prompts, Week 04 mock generation and citation validation.
+- `hybrid_experiment.py`: the 20-case vector-only, BM25, hybrid and rerank comparison.
 
 Every module here imports without reading files or using the network.
 """

@@ -1,8 +1,8 @@
 """Application factory and the module level app used by uvicorn.
 
 Importing this module reads environment variables only. The database file is created, the
-HTTP client is opened and the Week 04 and Week 06 fixtures are read in the lifespan handler,
-never at import time.
+HTTP client is opened and the Week 04, Week 06 and Week 07 fixtures are read in the lifespan
+handler, never at import time.
 """
 
 import logging
@@ -15,13 +15,19 @@ from fastapi import FastAPI
 from agentic_ai_lab import __version__
 from agentic_ai_lab.api.errors import install_error_handlers
 from agentic_ai_lab.api.llm_routes import ExplainService, llm_router
-from agentic_ai_lab.api.rag_routes import load_retrieval_service, rag_router
+from agentic_ai_lab.api.rag_routes import (
+    answer_router,
+    load_answer_service,
+    load_retrieval_service,
+    rag_router,
+)
 from agentic_ai_lab.api.repository import SqliteTransactionRepository
 from agentic_ai_lab.api.routes import router
 from agentic_ai_lab.api.settings import Settings
 from agentic_ai_lab.api.upstream import MerchantClient
 from agentic_ai_lab.models.strict_json import FixtureError
 from agentic_ai_lab.rag.access import AccessScope
+from agentic_ai_lab.rag.answer import GroundedAnswerService
 from agentic_ai_lab.rag.identity import DEFAULT_PRINCIPAL, SIMULATED_PRINCIPALS
 from agentic_ai_lab.rag.retrieval import RetrievalService
 
@@ -38,6 +44,8 @@ def create_app(
     retrieval_service: RetrievalService | None = None,
     retrieve_principal: str | None = DEFAULT_PRINCIPAL,
     principal_directory: Mapping[str, AccessScope] | None = None,
+    enable_answer: bool = False,
+    answer_service: GroundedAnswerService | None = None,
 ) -> FastAPI:
     """Build the API. merchant_transport lets tests and the demo replace the network.
 
@@ -55,9 +63,18 @@ def create_app(
     an injected service, the Week 05 policies and the fixed vectors are loaded and synced in
     the lifespan handler; if that fails, `/retrieve` answers 503 and every other route keeps
     working.
+
+    Week 07: `enable_answer=True` (or passing `answer_service`) adds the local `POST /answer`
+    route, also off by default, so the default API and OpenAPI document are unchanged. It
+    uses the same server-side `retrieve_principal` and `principal_directory` as
+    `/retrieve`; the request can never choose them. Without an injected service, the Week 05
+    policies, the fixed vectors, the simulated reranker scores and the scripted mock answers
+    are loaded in the lifespan handler; if that fails, `/answer` answers 503 and every other
+    route keeps working. `/retrieve` is registered only when it is enabled itself.
     """
     explain_enabled = enable_explain or explain_service is not None
     retrieve_enabled = enable_retrieve or retrieval_service is not None
+    answer_enabled = enable_answer or answer_service is not None
     directory = SIMULATED_PRINCIPALS if principal_directory is None else principal_directory
 
     @asynccontextmanager
@@ -81,6 +98,10 @@ def create_app(
                 app.state.retrieve_principal = retrieve_principal
                 app.state.principal_directory = directory
                 app.state.retrieval_service = retrieval_service or load_retrieval_service()
+            if answer_enabled:
+                app.state.retrieve_principal = retrieve_principal
+                app.state.principal_directory = directory
+                app.state.answer_service = answer_service or load_answer_service()
             yield
 
     app = FastAPI(
@@ -98,6 +119,8 @@ def create_app(
         app.include_router(llm_router)
     if retrieve_enabled:
         app.include_router(rag_router)
+    if answer_enabled:
+        app.include_router(answer_router)
     return app
 
 
