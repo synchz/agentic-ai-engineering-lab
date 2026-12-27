@@ -64,22 +64,19 @@ class AccessScope(BaseModel):
 
 
 def visible_chunks(index: DocumentIndex, scope: AccessScope) -> tuple[Chunk, ...]:
-    """Chunks the scope may see, sorted by chunk ID. Everything else is never returned."""
+    """Chunks the scope may see, sorted by chunk ID. Everything else is never returned.
+
+    The log line is principal-scoped, so it records only what this scope may see. It never
+    counts, names or describes chunks outside the scope: a count of hidden chunks would
+    tell an operator reading one principal's log how much of the corpus is withheld.
+    """
     visible: list[Chunk] = []
-    hidden = 0
     for record in index.records():
         current = record.document.version
         for chunk in record.chunks:
             if record.status == "active" and chunk.version == current and scope.allows(chunk):
                 visible.append(chunk)
-            else:
-                hidden += 1
-    _LOG.info(
-        "access principal=%s visible_chunks=%d hidden_chunks=%d",
-        scope.principal_id,
-        len(visible),
-        hidden,
-    )
+    _LOG.info("access principal=%s visible_chunks=%d", scope.principal_id, len(visible))
     return tuple(sorted(visible, key=lambda chunk: chunk.chunk_id))
 
 

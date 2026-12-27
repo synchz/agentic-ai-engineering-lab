@@ -1,5 +1,15 @@
 # W06: Embeddings and vector retrieval
 
+Status: **In review** (pull request #10, branch `feat/w06-embeddings-vector-retrieval`); not
+released.
+
+## Summary
+
+Dense retrieval over the Week 05 synthetic policies with an explicit embedding spec,
+illustrative fixed vectors, an exact in-memory store and an optional local Chroma store, all
+filtered by a trusted server-side scope before any candidate is scored, behind a local
+opt-in `POST /retrieve`.
+
 ## Requirement
 
 Retrieve ranked, source-referenced chunks of the Week 05 synthetic policies for a query,
@@ -35,6 +45,9 @@ an optional extra with its own evidence. There is no generation in this week.
 - The trusted scope and the current allowlist reach the store before candidates exist; a
   contract-breaking backend result fails closed before any text is resolved; forbidden IDs,
   counts, text and metadata never appear in responses, errors or logs.
+- Every candidate score is a finite cosine in [-1, 1] (within a 1e-5 tolerance), checked by
+  the shared candidate contract and again by the service; a malformed or inconsistent Chroma
+  result is rejected as a whole, before the threshold, with a typed error.
 - Request fields, headers and query parameters cannot change the scope; unknown or missing
   principals get 403; malformed requests get 422; stale or broken indexes get 503.
 - Exactly 15 labeled cases run with both methods, with explicit denominators, zero forbidden
@@ -60,6 +73,18 @@ an optional extra with its own evidence. There is no generation in this week.
   and `fixtures/rag/retrieval_dev.jsonl`; the optional extra `chroma = ["chromadb==1.5.9"]`.
 - `labs/week06/demo.py` (`--store chroma` optional), the beginner guide, ADR 0006 and the
   Week 06 results.
+- Review fixes for pull request #10:
+  - B01: `rag/access.py` `visible_chunks` logs only the principal and its visible count;
+    hidden-chunk statistics are no longer logged. Filtering and results are unchanged.
+  - B02: `is_valid_similarity` and a `VectorCandidate` validator enforce finite cosines in
+    [-1, 1]; `RetrievalService` re-checks every candidate's type and score.
+  - B03: `ChromaVectorStore.query` validates the complete result before the threshold and
+    raises `BackendResultError` with no partial result.
+  - N01: `ChromaVectorStore.records` and `projection_problems` reject malformed stored rows
+    and invalid vectors with typed errors.
+  - N02: `check_min_score` is shared by the stores and the service constructor.
+  - B04, N03, N04: status docs show In review; the guide's dense-embedding definition and
+    the offline evidence wording were corrected.
 
 ## Out of scope and known limits
 
@@ -70,17 +95,25 @@ an optional extra with its own evidence. There is no generation in this week.
   illustrate mechanics only. Unlisted queries get a reserved vector and no hit.
 - Principals are fixed server configuration, not authentication. Chroma persistence is local
   and single-process, with no transaction across the index and the store.
-- The Week 05 access log records visible and hidden chunk counts per principal on the server
-  (not in any response); unchanged this week.
+- The namespace run shows that the Chroma tests and demo succeed with no usable network; it
+  does not prove that native code never attempted a connection (no system call tracer was
+  available to measure that).
 
 ## Tests and evidence
 
 - Tests: `tests/week06/test_embeddings.py`, `test_vector_store.py` (both backends, Chroma
   cases skipped with a reason when the extra is absent), `test_retrieval_api.py`,
-  `test_retrieval_experiment.py`, `test_week06_demo.py`.
-- Recorded locally: default environment 1363 passed and 27 skipped (all Chroma-only) for
-  `pytest -q -m 'not live and not slow'`; with the extra 165 of 165 Week 06 tests passed and
-  the Chroma demo exited 0, also inside a network namespace with no interface.
+  `test_retrieval_logging.py`, `test_retrieval_experiment.py`, `test_week06_demo.py`.
+- Recorded locally after the review fixes: default environment 1409 passed and 79 skipped
+  (all Chroma-only, one reason) for `pytest -q -m 'not live and not slow'`; with the extra
+  263 of 263 Week 06 tests and 1488 tests in total passed, and the Chroma demo exited 0 with
+  the same output digest as before the fixes. Inside a network namespace with only a down
+  loopback interface, 263 Week 06 tests passed and the Chroma demo output was byte-identical.
+  That shows the runs succeed without a network; native connection attempts were not
+  traced.
+- Of the 83 tests added to `test_retrieval_api.py` and `test_vector_store.py` by the review
+  fixes, 45 failed against the earlier `vector_store.py` and `retrieval.py`; the 15 logging
+  tests all failed against the earlier `access.py`. All pass with the fixes.
 - 15-case comparison: lexical source hit@3 11/11, correct abstention 0/4; dense hit@3 9/11,
   correct abstention 2/4; forbidden results 0 for both in 15 cases.
 - Evidence and labels: [reports/week06/results.md](../../reports/week06/results.md).
@@ -93,4 +126,5 @@ an optional extra with its own evidence. There is no generation in this week.
 - Week 08: a proper evaluation set with holdout cases and independent labels.
 - A pinned local embedding model adapter with its own spec revision and evidence, if the
   budget allows.
-- A security review of server-side access logging (hidden chunk counts).
+- A system call trace of the Chroma runs, if a tracer is available, to measure native
+  connection attempts directly.

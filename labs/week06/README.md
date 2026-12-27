@@ -32,7 +32,7 @@ What this week builds:
 
 Ground rules for this week:
 
-- **Offline and free.** No API key, no model download, no network after the one-time install.
+- **Offline and free.** No API key, no model download, and nothing needs the network after the one-time install.
 - **Synthetic data only.** Every bank, policy and principal is invented for this lab.
 - **Simulated identity.** The "principals" are a local simulation, not real authentication.
 
@@ -59,17 +59,25 @@ This guide is for complete beginners. Every term is explained at first use and c
 ```bash
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
+git fetch --tags
+# Once the week-06 tag exists, check it out:
 git checkout week-06
+# Until then (Week 06 is in review), check out the pull request branch instead:
+#   git checkout feat/w06-embeddings-vector-retrieval
 uv python install 3.12
 uv sync --locked
 uv run --locked python -m labs.week06.demo
 uv run --locked pytest -q tests/week06
 ```
 
-`git checkout week-06` checks out the `week-06` tag, the snapshot of the code as it was when
-Week 06 was finished. Git prints a "detached HEAD" note; that is expected when you only read
-and run the code. Before the Week 06 pull request is merged and tagged, reviewers check out
-the pull request branch instead.
+**Status: In review.** Week 06 is in review in pull request #10 and is not released yet. The
+`week-06` tag is created only after the pull request is approved and merged. To see whether
+it exists in your clone, run `git fetch --tags` and then `git tag --list week-06`: if that
+prints `week-06`, use `git checkout week-06`; if it prints nothing, use
+`git checkout feat/w06-embeddings-vector-retrieval` (or the exact reviewed commit named in the
+pull request). `git checkout week-06` checks out the tag, the snapshot of the code as it was
+when Week 06 was finished. Git prints a "detached HEAD" note; that is expected when you only
+read and run the code.
 
 ## Key words
 
@@ -80,9 +88,13 @@ the pull request branch instead.
   not text and not a fact; it is a position in a space that only means something together
   with the rules (the model) that produced it.
 - **Dimension**: how many numbers a vector has. This lab uses 11.
-- **Embedding**: a vector made from a text. A **dense** embedding uses every coordinate (as
-  opposed to a sparse list of word IDs). A real embedding model learns its coordinates from
-  data; this lab's fixture vectors are written by hand.
+- **Embedding**: a vector made from a text. A **dense** embedding is a fixed-length list
+  with a value stored for every coordinate of a model-specific space, and the coordinates
+  are not tied to individual words. Some of those values may be zero: the fixture vectors in
+  this lab contain many zeros (see the example above) and are still dense vectors. The
+  contrast is a **sparse** representation, which stores only the non-zero entries of a very
+  long vector in which each position stands for one word or term ID. A real embedding model
+  learns its coordinates from data; this lab's fixture vectors are written by hand.
 - **Embedding spec**: everything that defines the space: model ID, revision, dimension,
   metric, normalization, and the encoder used for queries and for documents. A new revision
   means a new space, so every stored vector must be re-embedded (**re-indexed**).
@@ -164,7 +176,9 @@ Run these from a terminal, one at a time.
 git clone https://github.com/synchz/agentic-ai-engineering-lab.git
 cd agentic-ai-engineering-lab
 
-# 2. Check out Week 06 (reviewers before merge: check out the pull request branch instead)
+# 2. Check out Week 06: the week-06 tag once it exists (git tag --list week-06 prints it);
+#    until then, the pull request branch feat/w06-embeddings-vector-retrieval
+git fetch --tags
 git checkout week-06
 
 # 3. Install Python and the exact versions from uv.lock (needs internet once)
@@ -195,8 +209,12 @@ uv run --locked --extra chroma python -m labs.week06.demo --store chroma
 uv sync --locked
 ```
 
-To prove the runs are offline after installing, add `--offline --no-sync`, for example
-`uv run --locked --offline --no-sync python -m labs.week06.demo`.
+To check that the runs need no network after installing, add `--offline --no-sync`, for
+example `uv run --locked --offline --no-sync python -m labs.week06.demo`. That stops uv from
+downloading anything. It shows that the run succeeds offline; it does not by itself show
+that no library tried to open a connection. The Week 06 tests also block Python-level
+connections, and the results report records a run inside a network namespace with no usable
+interface and explains what that does and does not prove.
 
 ### One request, in process
 
@@ -365,6 +383,16 @@ scope's labels and `embedding_spec` equal to the store's spec identity. It is op
 converts `similarity = 1 - distance` and rejects non-finite or out-of-range values. Reopening
 a collection made for another spec raises `CollectionSpecMismatchError`; nothing is reset.
 
+The adapter does not trust Chroma's filters alone. Before it applies the threshold it checks
+the whole result: one inner list each for `ids`, `metadatas` and `distances`, of equal
+length, and no documents or vectors; then, for every row, a unique ID inside the allowlist,
+metadata for that ID with this store's spec, tenant and access label inside the scope, and a
+valid distance. One bad row, even a row the threshold would drop, raises
+`BackendResultError` and nothing is returned. Every candidate must also satisfy the shared
+rule in `VectorCandidate`: its similarity is a finite number in [-1, 1] (within
+`SCORE_TOLERANCE`, 1e-5). `records()`, used to verify a reopened store, checks every stored
+row and vector in the same way.
+
 ### `src/agentic_ai_lab/rag/retrieval.py`: sync and the scoped service
 
 `sync_vector_store` writes the ready marker only at the very end. `RetrievalService.retrieve`
@@ -384,6 +412,17 @@ if (
     self._log(scope, "backend_inconsistent", 0)
     raise RetrievalUnavailableError("backend_inconsistent")
 ```
+
+Before that, the service checks each candidate's type and score itself (it does not rely
+on the backend having built a valid `VectorCandidate`): a score that is NaN, infinite or
+outside [-1, 1] makes retrieval unavailable, because NaN would slip through a plain
+`abs(a - b) > tolerance` comparison. The service's own threshold `min_score` is checked on
+construction with the same rule as the stores.
+
+The service log lines are principal-scoped and record only what the principal may see, for
+example `access principal=teller-a visible_chunks=21` and
+`retrieve principal=teller-a outcome=ok hits=3`. They never count, name or describe chunks
+outside the scope.
 
 `retrieve_context` is the seam a later week can use for text: it calls the text resolver
 only after every check passed, and labels the text untrusted.
@@ -417,7 +456,8 @@ correct abstention over the 4 that expect none, and forbidden results over all 1
 
 The demo checks every expected outcome before printing and exits 1 on any surprise. The
 tests: `test_embeddings.py` (D01), `test_vector_store.py` (D02, both backends),
-`test_retrieval_api.py` (D03 and D04: ranking, boundary spies, lifecycle, API),
+`test_retrieval_api.py` (D03 and D04: ranking, boundary spies, invalid scores, lifecycle,
+API), `test_retrieval_logging.py` (principal-scoped logs carry no hidden-chunk statistics),
 `test_retrieval_experiment.py` (the 15 cases) and `test_week06_demo.py`. Every Week 06 test
 fails if Python code tries to open a network connection.
 
@@ -599,9 +639,9 @@ The targeted tests in the default environment:
 
 ```text
 $ uv run --locked pytest -q tests/week06
-138 passed, 27 skipped
+184 passed, 79 skipped
 $ uv run --locked --extra chroma pytest -q tests/week06
-165 passed
+263 passed
 ```
 
 (The "in N seconds" part of the pytest line depends on the machine and is left out.)
@@ -612,8 +652,10 @@ $ uv run --locked --extra chroma pytest -q tests/week06
   with `pyproject.toml`.
 - **`uv: command not found` or a Python other than 3.12**: install uv from the link in
   [Prerequisites](#prerequisites), then run `uv python install 3.12` and `uv sync --locked`.
-- **`pathspec 'week-06' did not match`**: your clone is older than the tag. Run
-  `git fetch --tags` and try again. Before the release, reviewers use the pull request branch.
+- **`pathspec 'week-06' did not match`**: your clone has no `week-06` tag. Run
+  `git fetch --tags` and try again. If `git tag --list week-06` still prints nothing, the tag
+  has not been created yet (Week 06 is in review): check out the pull request branch
+  `feat/w06-embeddings-vector-retrieval` instead.
 - **`error: the Chroma store needs the optional extra`** (exit code 2): you ran
   `--store chroma` without the extra. Run `uv sync --locked --extra chroma` and add
   `--extra chroma` to `uv run`. The demo never falls back to another store silently.

@@ -32,7 +32,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Any, Final, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from agentic_ai_lab.models.similarity import cosine_similarity
 from agentic_ai_lab.rag.access import MAX_TOP_K, AccessScope
@@ -62,6 +62,29 @@ SCORE_TOLERANCE: Final = 1e-5
 the same vectors. Chroma stores float32 numbers, so its scores differ in the last digits."""
 
 SearchKind = Literal["exact", "approximate"]
+
+
+def is_valid_similarity(value: object) -> bool:
+    """True for a real, finite number inside [-1, 1] widened by `SCORE_TOLERANCE`.
+
+    NaN fails every comparison, so a plain tolerance comparison alone would let it through;
+    finiteness is therefore checked explicitly. Bools are rejected even though Python treats
+    them as integers.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    number = float(value)
+    return math.isfinite(number) and -1.0 - SCORE_TOLERANCE <= number <= 1.0 + SCORE_TOLERANCE
+
+
+def check_min_score(min_score: object) -> float:
+    """The threshold rule shared by every store and the retrieval service: a finite number
+    in [-1, 1]. Raises `ValueError`."""
+    if isinstance(min_score, bool) or not isinstance(min_score, (int, float)):
+        raise ValueError("min_score must be a number")
+    if not math.isfinite(min_score) or not -1.0 <= min_score <= 1.0:
+        raise ValueError("min_score must be a finite number between -1 and 1")
+    return float(min_score)
 
 
 class VectorStoreError(Exception):
@@ -182,6 +205,13 @@ class VectorCandidate(BaseModel):
     metadata: RecordMetadata
     similarity: float
 
+    @field_validator("similarity")
+    @classmethod
+    def _finite_cosine(cls, value: float) -> float:
+        if not is_valid_similarity(value):
+            raise ValueError("similarity must be a finite cosine in [-1, 1]")
+        return value
+
     @property
     def chunk_id(self) -> str:
         return self.metadata.chunk_id
@@ -246,10 +276,7 @@ def check_query_arguments(
     finite threshold in [-1, 1]."""
     if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= MAX_TOP_K:
         raise ValueError(f"top_k must be an integer between 1 and {MAX_TOP_K}")
-    if isinstance(min_score, bool) or not isinstance(min_score, (int, float)):
-        raise ValueError("min_score must be a number")
-    if not math.isfinite(min_score) or not -1.0 <= min_score <= 1.0:
-        raise ValueError("min_score must be a finite number between -1 and 1")
+    check_min_score(min_score)
     return validate_vector(query_vector, spec.dimension, "query vector")
 
 
@@ -402,6 +429,11 @@ class ChromaVectorStore:
       `metadatas` and `distances`).
     - Chroma reports cosine distance `1 - cosine`; `similarity = 1 - distance` is checked to
       be finite and inside [-1, 1] within `SCORE_TOLERANCE`.
+    - A query result is validated as a whole before the threshold is applied: its shape
+      (one inner list each for ids, metadatas and distances, of equal length, no documents
+      or vectors), and for every row a unique ID inside the eligible set, metadata of that
+      ID, this store's embedding spec and the requested tenants and access labels, and a
+      valid distance. Any violation raises `BackendResultError` and nothing is returned.
 
     Open with `ChromaVectorStore.open(path, spec)` and `close()` when done. Reopening an
     existing collection checks the stored spec and metric; a mismatch raises
@@ -493,18 +525,29 @@ class ChromaVectorStore:
         return frozenset(self._get_all(include=[])["ids"])
 
     def records(self) -> dict[str, VectorRecord]:
-        """Every stored row with its vector, for trusted synchronization and verification."""
+        """Every stored row with its vector, for trusted synchronization and verification.
+
+        Every row is checked before anything is returned: a string ID that matches its
+        metadata, no repeated ID, metadata of this store's embedding spec and a valid vector
+        of the spec's dimension. Any malformed row raises `BackendResultError`; no partial
+        mapping is returned.
+        """
         result = self._get_all(include=["embeddings", "metadatas"])
+        ids, vectors, metadatas = result["ids"], result["embeddings"], result["metadatas"]
+        if not len(ids) == len(vectors) == len(metadatas):
+            raise BackendResultError("the backend returned rows of inconsistent length")
         records: dict[str, VectorRecord] = {}
-        for chunk_id, vector, raw in zip(
-            result["ids"], result["embeddings"], result["metadatas"], strict=True
-        ):
+        for chunk_id, vector, raw in zip(ids, vectors, metadatas, strict=True):
+            if not isinstance(chunk_id, str) or chunk_id in records:
+                raise BackendResultError("a stored row has an invalid or repeated ID")
             metadata = _parse_metadata(raw)
-            if metadata.chunk_id != chunk_id:
+            if metadata.chunk_id != chunk_id or metadata.embedding_spec != self._spec.identity:
                 raise BackendResultError("a stored row has inconsistent metadata")
-            records[chunk_id] = VectorRecord(
-                metadata=metadata, vector=tuple(float(v) for v in vector)
-            )
+            try:
+                checked = validate_vector(_as_list(vector), self._spec.dimension, "stored vector")
+            except InvalidVectorError:
+                raise BackendResultError("a stored row has an invalid vector") from None
+            records[chunk_id] = VectorRecord(metadata=metadata, vector=checked)
         return records
 
     def stored_document_count(self) -> int:
@@ -563,30 +606,35 @@ class ChromaVectorStore:
             result = self._collection.query(**arguments)
         except Exception as err:
             raise BackendResultError(f"the Chroma query failed ({type(err).__name__})") from None
-        ids = result.get("ids") or [[]]
-        metadatas = result.get("metadatas") or [[]]
-        distances = result.get("distances") or [[]]
-        if result.get("documents") is not None:
-            raise BackendResultError("the backend returned document text")
-        if len(ids) != 1 or len(ids[0]) != len(metadatas[0]) or len(ids[0]) != len(distances[0]):
-            raise BackendResultError("the backend returned a malformed result")
+        rows = _query_rows(result)
+        if len(rows) > len(allowed):
+            raise BackendResultError("the backend returned more rows than were requested")
+        # The complete batch is validated before the threshold is applied: one row outside
+        # the contract rejects the whole result, even a row that would be filtered out.
         candidates: list[VectorCandidate] = []
         seen: set[str] = set()
-        for chunk_id, raw, distance in zip(ids[0], metadatas[0], distances[0], strict=True):
-            if chunk_id in seen:
-                raise BackendResultError("the backend returned a duplicate candidate")
+        for chunk_id, raw, distance in rows:
+            if not isinstance(chunk_id, str) or chunk_id in seen:
+                raise BackendResultError("the backend returned an invalid or duplicate ID")
             seen.add(chunk_id)
+            if chunk_id not in eligible_chunk_ids:
+                raise BackendResultError("the backend returned a candidate outside the allowlist")
             metadata = _parse_metadata(raw)
-            if metadata.chunk_id != chunk_id:
-                raise BackendResultError("a candidate has inconsistent metadata")
+            if (
+                metadata.chunk_id != chunk_id
+                or metadata.embedding_spec != self._spec.identity
+                or metadata.tenant_id not in scope.tenant_ids
+                or metadata.access_label not in scope.access_labels
+            ):
+                raise BackendResultError("a candidate is inconsistent with the requested scope")
             similarity = _similarity_from_distance(distance)
-            # Keep candidates within float32 tolerance of the threshold; the service makes
-            # the final inclusive decision with the exact cosine.
-            if similarity >= min_score - SCORE_TOLERANCE:
-                candidates.append(VectorCandidate(metadata=metadata, similarity=similarity))
-        # Every candidate is returned, ordered: float32 scores cannot settle near ties, so
-        # the service applies the exact cosine, the canonical order and top_k.
-        return rank(candidates, len(candidates))
+            candidates.append(VectorCandidate(metadata=metadata, similarity=similarity))
+        # Keep candidates within float32 tolerance of the threshold; the service makes the
+        # final inclusive decision with the exact cosine. Every qualifying candidate is
+        # returned, ordered: float32 scores cannot settle near ties, so the service applies
+        # the exact cosine, the canonical order and top_k.
+        kept = [c for c in candidates if c.similarity >= min_score - SCORE_TOLERANCE]
+        return rank(kept, len(kept))
 
     def _get_all(self, include: list[str]) -> dict[str, list[Any]]:
         merged: dict[str, list[Any]] = {
@@ -597,13 +645,21 @@ class ChromaVectorStore:
         }
         offset = 0
         while True:
-            page = self._collection.get(include=include, limit=_PAGE_SIZE, offset=offset)
-            page_ids = list(page.get("ids") or [])
+            try:
+                page = self._collection.get(include=include, limit=_PAGE_SIZE, offset=offset)
+            except Exception as err:
+                raise BackendResultError(f"the Chroma read failed ({type(err).__name__})") from None
+            if not isinstance(page, Mapping):
+                raise BackendResultError("the backend returned a malformed page")
+            page_ids = _as_list(page.get("ids"))
+            if page_ids is None:
+                raise BackendResultError("the backend returned a page without IDs")
             merged["ids"] += page_ids
-            for key in ("embeddings", "metadatas", "documents"):
-                values = page.get(key)
-                if key in include:
-                    merged[key] += list(values if values is not None else [])
+            for key in include:
+                values = _as_list(page.get(key))
+                if values is None or len(values) != len(page_ids):
+                    raise BackendResultError("the backend returned a malformed page")
+                merged[key] += values
             if len(page_ids) < _PAGE_SIZE:
                 return merged
             offset += _PAGE_SIZE
@@ -642,6 +698,43 @@ def _check_collection(collection: Any, spec: EmbeddingSpec) -> None:
         raise CollectionSpecMismatchError("the collection has an embedding function attached")
 
 
+def _as_list(value: Any) -> list[Any] | None:
+    """A list copy of a list, tuple or NumPy array; None for anything else (including None
+    and strings), so callers can reject it."""
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    if type(value).__module__ == "numpy" and hasattr(value, "tolist"):
+        converted = value.tolist()
+        return converted if isinstance(converted, list) else None
+    return None
+
+
+def _query_rows(result: Any) -> list[tuple[Any, Any, Any]]:
+    """The (id, metadata, distance) rows of a one-query Chroma result, or
+    `BackendResultError` when the structure is not exactly what was requested: a mapping
+    with one inner list each for ids, metadatas and distances, all of the same length, and
+    no documents or embeddings."""
+    if not isinstance(result, Mapping):
+        raise BackendResultError("the backend returned a malformed result")
+    if result.get("documents") is not None:
+        raise BackendResultError("the backend returned document text")
+    if result.get("embeddings") is not None:
+        raise BackendResultError("the backend returned stored vectors")
+    columns: list[list[Any]] = []
+    for key in ("ids", "metadatas", "distances"):
+        outer = _as_list(result.get(key))
+        if outer is None or len(outer) != 1:
+            raise BackendResultError("the backend returned a malformed result")
+        inner = _as_list(outer[0])
+        if inner is None:
+            raise BackendResultError("the backend returned a malformed result")
+        columns.append(inner)
+    ids, metadatas, distances = columns
+    if not len(ids) == len(metadatas) == len(distances):
+        raise BackendResultError("the backend returned a malformed result")
+    return list(zip(ids, metadatas, distances, strict=True))
+
+
 def _parse_metadata(raw: Any) -> RecordMetadata:
     if not isinstance(raw, Mapping):
         raise BackendResultError("a candidate has no metadata")
@@ -655,9 +748,7 @@ def _similarity_from_distance(distance: Any) -> float:
     if isinstance(distance, bool) or not isinstance(distance, (int, float)):
         raise BackendResultError("the backend returned a non-numeric distance")
     similarity = 1.0 - float(distance)
-    if not math.isfinite(similarity) or not (
-        -1.0 - SCORE_TOLERANCE <= similarity <= 1.0 + SCORE_TOLERANCE
-    ):
+    if not is_valid_similarity(similarity):
         raise BackendResultError("the backend returned an invalid distance")
     return max(-1.0, min(1.0, similarity))
 

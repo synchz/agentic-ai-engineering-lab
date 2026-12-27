@@ -19,6 +19,7 @@ from agentic_ai_lab.rag.vector_store import InMemoryVectorStore, VectorCandidate
 REPO_ROOT = Path(__file__).resolve().parents[2]
 POLICY_DIR = REPO_ROOT / "fixtures" / "synthetic" / "policies"
 RAG_DIR = REPO_ROOT / "fixtures" / "rag"
+API_KEY = "week06-test-key-not-secret"
 
 TELLER_A = SIMULATED_PRINCIPALS["teller-a"]
 PAYMENTS_A = SIMULATED_PRINCIPALS["payments-a"]

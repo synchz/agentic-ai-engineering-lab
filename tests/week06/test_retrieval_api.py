@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +12,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from week06_support import (
+    API_KEY,
     DISPUTE_QUERY,
     ESCALATION_QUERY,
     PAYMENTS_A,
@@ -31,8 +32,6 @@ from week06_support import (
 )
 
 from agentic_ai_lab.api import rag_routes
-from agentic_ai_lab.api.main import create_app
-from agentic_ai_lab.api.settings import Settings
 from agentic_ai_lab.models.similarity import cosine_similarity
 from agentic_ai_lab.rag.access import AccessScope, visible_chunks
 from agentic_ai_lab.rag.embeddings import (
@@ -56,7 +55,6 @@ from agentic_ai_lab.rag.retrieval import (
 )
 from agentic_ai_lab.rag.vector_store import InMemoryVectorStore, VectorCandidate
 
-API_KEY = "week06-test-key-not-secret"
 RESTRICTED_CHUNK = "tenant-a/policy-04/v1/structural-400/0003"
 
 
@@ -237,6 +235,96 @@ def test_duplicate_and_mis_scored_candidates_fail_closed(
         service.retrieve(STAFF_QUERY, TELLER_A)
 
 
+INVALID_SCORES = [
+    pytest.param(float("nan"), id="nan"),
+    pytest.param(float("inf"), id="+inf"),
+    pytest.param(float("-inf"), id="-inf"),
+    pytest.param(1.5, id="above-1"),
+    pytest.param(-1.5, id="below-minus-1"),
+    pytest.param(1.0 + 2e-5, id="above-1-beyond-tolerance"),
+    pytest.param(-1.0 - 2e-5, id="below-minus-1-beyond-tolerance"),
+    pytest.param("0.9", id="string"),
+    pytest.param(True, id="bool"),
+    pytest.param(None, id="none"),
+]
+
+
+@pytest.mark.parametrize("score", INVALID_SCORES)
+def test_invalid_candidate_scores_fail_closed_at_the_service_boundary(
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    score: Any,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A backend that skips `VectorCandidate` validation (here `model_copy`, which does not
+    validate) still cannot get a non-finite or out-of-range score past the service."""
+    resolved: list[str] = []
+    service, store = _spied(
+        index, fixed, text_resolver=lambda chunk: resolved.append(chunk.chunk_id) or ""
+    )
+    found = store.query(
+        fixed.embed_query(STAFF_QUERY).vector,
+        scope=TELLER_A,
+        eligible_chunk_ids=frozenset(c.chunk_id for c in visible_chunks(index, TELLER_A)),
+        top_k=3,
+        min_score=0.25,
+    )
+    # A valid first candidate followed by the bad one: nothing partial may come back.
+    store.replace = (found[0], found[1].model_copy(update={"similarity": score}))
+    caplog.set_level(logging.DEBUG)
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve_context(STAFF_QUERY, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+    assert resolved == []
+    assert caplog.records[-1].getMessage() == (
+        "retrieve principal=teller-a outcome=backend_inconsistent hits=0"
+    )
+
+
+@pytest.mark.parametrize("score", INVALID_SCORES[:7])
+def test_vector_candidate_contract_rejects_invalid_scores(
+    index: DocumentIndex, fixed: FixedVectorEmbedder, score: float
+) -> None:
+    service, store = _spied(index, fixed)
+    metadata = next(iter(store.records().values())).metadata
+    with pytest.raises(ValueError, match="finite cosine"):
+        VectorCandidate(metadata=metadata, similarity=score)
+    edge = VectorCandidate(metadata=metadata, similarity=1.0 + 5e-6)  # inside the tolerance
+    assert edge.similarity == 1.0 + 5e-6
+
+
+def test_non_candidate_results_fail_closed(
+    index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    service, store = _spied(index, fixed)
+    record = next(iter(store.records().values()))
+    for bad in ((record,), (VectorCandidate.model_construct(metadata={}, similarity=0.5),)):
+        store.replace = bad  # type: ignore[assignment]
+        with pytest.raises(RetrievalUnavailableError) as caught:
+            service.retrieve(STAFF_QUERY, TELLER_A)
+        assert caught.value.reason == "backend_inconsistent"
+
+
+@pytest.mark.parametrize(
+    "min_score", [float("nan"), float("inf"), float("-inf"), 1.5, -1.01, True, "0.25", None]
+)
+def test_service_threshold_is_validated_on_construction(
+    index: DocumentIndex, fixed: FixedVectorEmbedder, min_score: Any
+) -> None:
+    with pytest.raises(ValueError, match="min_score"):
+        RetrievalService(index, InMemoryVectorStore(fixed.spec), fixed, min_score=min_score)
+
+
+def test_service_threshold_accepts_the_store_range(
+    index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    for min_score in (-1.0, 0, 0.25, 1.0):
+        service = RetrievalService(
+            index, InMemoryVectorStore(fixed.spec), fixed, min_score=min_score
+        )
+        assert service.min_score == float(min_score)
+
+
 def test_context_is_resolved_only_for_permitted_hits(service: RetrievalService) -> None:
     result, context = service.retrieve_context(DISPUTE_QUERY, TELLER_A)
     assert [c.chunk_id for c in context] == [h.chunk_id for h in result.hits]
@@ -395,33 +483,6 @@ def test_request_context_comes_from_the_server_directory_only() -> None:
 
 
 # --- API ---------------------------------------------------------------------------------
-
-
-@pytest.fixture
-def make_client(tmp_path: Path) -> Iterator[Callable[..., TestClient]]:
-    clients: list[TestClient] = []
-
-    def factory(**app_options: Any) -> TestClient:
-        def merchant(request: httpx.Request) -> httpx.Response:
-            return httpx.Response(
-                200, json={"name": "Corner Grocer", "category": "groceries", "country": "GB"}
-            )
-
-        settings = Settings(
-            db_path=tmp_path / f"lab-{len(clients)}.sqlite3",
-            api_key=API_KEY,
-            merchant_service_url="http://merchants.test",
-            upstream_retry_delay_s=0.0,
-        )
-        app = create_app(settings, merchant_transport=httpx.MockTransport(merchant), **app_options)
-        client = TestClient(app, raise_server_exceptions=False)
-        client.__enter__()
-        clients.append(client)
-        return client
-
-    yield factory
-    for client in clients:
-        client.__exit__(None, None, None)
 
 
 def _error(response: httpx.Response, status: int, code: str) -> dict[str, Any]:

@@ -123,9 +123,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ADR 0006.
 - Optional dependency extra `chroma = ["chromadb==1.5.9"]` (Apache-2.0), locked in `uv.lock`
   with 56 new packages; not installed by `uv sync --locked`. No default dependency changed.
+- Week 06 (review fixes, In review in pull request #10): log-capture regression tests in
+  `tests/week06/test_retrieval_logging.py` for dense retrieval, lexical retrieval and
+  no-evidence outcomes; service-boundary tests for non-finite and out-of-range candidate
+  scores with both backends; Chroma contract tests for malformed and inconsistent query
+  results and malformed stored rows, through the store, the service and the API.
+- Pull request template `.github/pull_request_template.md` with the feature note sections.
 
 ### Changed
 
+- Week 06 (review fixes): the Week 05 `visible_chunks` log line records only the principal
+  and its visible chunk count; the `hidden_chunks` field is removed. Access filtering and
+  returned chunks are unchanged.
+- Week 06 (review fixes): `VectorCandidate` rejects a similarity that is not a finite number
+  in [-1, 1] (within the documented 1e-5 tolerance), and `RetrievalService` checks every
+  candidate's type and score again, so NaN and infinite scores fail closed as
+  `backend_inconsistent`. `RetrievalService` validates `min_score` on construction with the
+  store rule.
+- Week 06 (review fixes): `ChromaVectorStore.query` validates the complete result (shape,
+  lengths, no documents or vectors, unique IDs inside the allowlist, metadata, spec, tenant,
+  access label and distance) before the threshold, and raises `BackendResultError` with no
+  partial result. `ChromaVectorStore.records` rejects malformed stored rows and invalid
+  vectors with `BackendResultError`, and verification reports them as
+  `backend_inconsistent`.
+- Week 06 status docs (`README.md`, `docs/weekly-index.md`, `labs/week06/README.md`) mark
+  Week 06 as In review, not released, with checkout steps for before and after tagging.
 - Default pytest runs exclude tests marked `live`; opt in with `uv run pytest -m live`.
 - API title is now "Agentic AI Lab: transactions and explain API" and the description
   mentions the optional Week 04 `POST /explain` route; `docs/openapi-week02.json` was

@@ -8,6 +8,7 @@ fresh client for every reopen.
 
 from __future__ import annotations
 
+import copy
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -554,3 +555,280 @@ def test_chroma_invalid_distances_are_rejected(
             top_k=3,
             min_score=0.25,
         )
+
+
+# --- B02/B03: complete validation of Chroma query results (service and API boundary) -------
+
+STAFF = "Which tasks need two staff members?"
+GENERIC_UNAVAILABLE = "the retrieval index is not available"
+
+
+def _set(result: dict[str, Any], key: str, value: Any) -> dict[str, Any]:
+    result[key] = value
+    return result
+
+
+def _meta(result: dict[str, Any], row: int, **changes: Any) -> dict[str, Any]:
+    result["metadatas"][0][row] = {**result["metadatas"][0][row], **changes}
+    return result
+
+
+def _drop_meta_key(result: dict[str, Any], key: str) -> dict[str, Any]:
+    del result["metadatas"][0][0][key]
+    return result
+
+
+def _append_row(result: dict[str, Any], chunk_id: Any, meta: Any, distance: Any) -> dict[str, Any]:
+    result["ids"][0].append(chunk_id)
+    result["metadatas"][0].append(meta)
+    result["distances"][0].append(distance)
+    return result
+
+
+def _last_row(result: dict[str, Any], distance: Any, **changes: Any) -> dict[str, Any]:
+    """Change the lowest-ranked row, which the threshold would otherwise filter out."""
+    result["distances"][0][-1] = distance
+    if changes:
+        _meta(result, len(result["ids"][0]) - 1, **changes)
+    return result
+
+
+RESTRICTED = "tenant-a/policy-04/v1/structural-400/0003"
+Mutation = Callable[[dict[str, Any], dict[str, Any]], Any]
+MALFORMED_RESULTS: list[Any] = [
+    # The result structure itself.
+    pytest.param(lambda r, rows: None, id="result-none"),
+    pytest.param(lambda r, rows: [r], id="result-list"),
+    pytest.param(lambda r, rows: _set(r, "ids", None), id="ids-none"),
+    pytest.param(lambda r, rows: _set(r, "metadatas", None), id="metadatas-none"),
+    pytest.param(lambda r, rows: _set(r, "distances", None), id="distances-none"),
+    pytest.param(lambda r, rows: {k: v for k, v in r.items() if k != "distances"}, id="no-key"),
+    pytest.param(lambda r, rows: _set(r, "ids", []), id="ids-no-query"),
+    pytest.param(lambda r, rows: _set(r, "ids", r["ids"] * 2), id="ids-two-queries"),
+    pytest.param(lambda r, rows: _set(r, "ids", ["abc"]), id="ids-inner-string"),
+    pytest.param(lambda r, rows: _set(r, "ids", "abc"), id="ids-string"),
+    pytest.param(lambda r, rows: _set(r, "metadatas", [None]), id="metadatas-inner-none"),
+    pytest.param(
+        lambda r, rows: _set(r, "metadatas", [r["metadatas"][0][:-1]]), id="metadatas-short"
+    ),
+    pytest.param(
+        lambda r, rows: _set(r, "distances", [[*r["distances"][0], 0.1]]), id="distances-long"
+    ),
+    pytest.param(
+        lambda r, rows: _set(r, "documents", [["text"] * len(r["ids"][0])]), id="documents"
+    ),
+    pytest.param(
+        lambda r, rows: _set(r, "embeddings", [[[0.1] * 11] * len(r["ids"][0])]), id="vectors"
+    ),
+    # Bad metadata on one row.
+    pytest.param(lambda r, rows: _set_row_meta(r, 0, None), id="meta-none"),
+    pytest.param(lambda r, rows: _set_row_meta(r, 0, {}), id="meta-empty"),
+    pytest.param(lambda r, rows: _set_row_meta(r, 0, "meta"), id="meta-string"),
+    pytest.param(lambda r, rows: _drop_meta_key(r, "tenant_id"), id="meta-missing-key"),
+    pytest.param(lambda r, rows: _meta(r, 0, text="chunk text"), id="meta-extra-key"),
+    pytest.param(lambda r, rows: _meta(r, 0, version="1"), id="meta-wrong-type"),
+    # Rows inconsistent with the request.
+    pytest.param(lambda r, rows: _set_id(r, 0, 7), id="id-not-a-string"),
+    pytest.param(
+        lambda r, rows: _append_row(r, r["ids"][0][0], r["metadatas"][0][0], r["distances"][0][0]),
+        id="duplicate-id",
+    ),
+    pytest.param(
+        lambda r, rows: _append_row(r, RESTRICTED, rows[RESTRICTED], 0.0), id="outside-allowlist"
+    ),
+    pytest.param(lambda r, rows: _meta(r, 0, chunk_id=r["ids"][0][1]), id="id-metadata-mismatch"),
+    pytest.param(lambda r, rows: _meta(r, 0, tenant_id="tenant-b"), id="other-tenant"),
+    pytest.param(lambda r, rows: _meta(r, 0, access_label="restricted"), id="restricted-label"),
+    pytest.param(lambda r, rows: _meta(r, 0, embedding_spec="other-model@r9"), id="other-spec"),
+    # A bad row that the threshold would drop is still rejected: the batch is validated
+    # completely before the threshold is applied.
+    pytest.param(lambda r, rows: _last_row(r, 1.9, tenant_id="tenant-b"), id="low-row-tenant"),
+    pytest.param(lambda r, rows: _last_row(r, 1.9, embedding_spec="x@1"), id="low-row-spec"),
+    pytest.param(lambda r, rows: _last_row(r, "1.9"), id="low-row-distance-string"),
+    # B02 for Chroma: non-finite and out-of-range scores (similarity = 1 - distance).
+    pytest.param(lambda r, rows: _set_distance(r, float("nan")), id="distance-nan"),
+    pytest.param(lambda r, rows: _set_distance(r, float("inf")), id="distance-+inf"),
+    pytest.param(lambda r, rows: _set_distance(r, float("-inf")), id="distance--inf"),
+    pytest.param(lambda r, rows: _set_distance(r, 2.5), id="similarity-below-minus-1"),
+    pytest.param(lambda r, rows: _set_distance(r, -0.5), id="similarity-above-1"),
+    pytest.param(lambda r, rows: _set_distance(r, None), id="distance-none"),
+]
+
+
+def _set_row_meta(result: dict[str, Any], row: int, value: Any) -> dict[str, Any]:
+    result["metadatas"][0][row] = value
+    return result
+
+
+def _set_id(result: dict[str, Any], row: int, value: Any) -> dict[str, Any]:
+    result["ids"][0][row] = value
+    return result
+
+
+def _set_distance(result: dict[str, Any], value: Any) -> dict[str, Any]:
+    result["distances"][0][0] = value
+    return result
+
+
+@needs_chroma
+@pytest.mark.parametrize("mutate", MALFORMED_RESULTS)
+def test_chroma_inconsistent_results_make_retrieval_unavailable_without_text(
+    mutate: Mutation,
+    open_store: StoreFactory,
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    make_client: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from agentic_ai_lab.rag.vector_store import BackendResultError
+
+    store = open_store("chroma")
+    resolved: list[str] = []
+    service = RetrievalService(
+        index, store, fixed, text_resolver=lambda chunk: resolved.append(chunk.chunk_id) or ""
+    )
+    service.sync()
+    assert service.retrieve(STAFF, TELLER_A).status == "ok"
+    assert store.last_query is not None
+    real = store._collection.query(**store.last_query)  # type: ignore[attr-defined]
+    assert len(real["ids"][0]) >= 2
+    rows = {r.chunk_id: r.metadata.scalars() for r in store.records().values()}
+    broken = mutate(copy.deepcopy(dict(real)), rows)
+    monkeypatch.setattr(store._collection, "query", lambda **kwargs: broken)  # type: ignore[attr-defined]
+
+    with pytest.raises(BackendResultError):
+        store.query(
+            fixed.embed_query(STAFF).vector,
+            scope=TELLER_A,
+            eligible_chunk_ids=frozenset(store.last_query["ids"]),
+            top_k=3,
+            min_score=0.25,
+        )
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        service.retrieve_context(STAFF, TELLER_A)
+    assert caught.value.reason == "backend_inconsistent"
+    assert resolved == []
+
+    response = make_client(retrieval_service=service).post("/retrieve", json={"query": STAFF})
+    assert response.status_code == 503
+    body = response.json()
+    assert body == {
+        "ok": False,
+        "error": {"code": "retrieval_unavailable", "message": GENERIC_UNAVAILABLE, "details": []},
+    }
+    assert resolved == []
+
+
+# --- N01: persistent projection verification rejects malformed stored rows ----------------
+
+
+def _first(page: dict[str, Any], key: str, value: Any) -> dict[str, Any]:
+    page[key][0] = value
+    return page
+
+
+STORED_ROW_DEFECTS: list[Any] = [
+    pytest.param(lambda p: _first(p, "embeddings", [float("nan")] * 11), id="vector-nan"),
+    pytest.param(lambda p: _first(p, "embeddings", [float("inf")] * 11), id="vector-inf"),
+    pytest.param(lambda p: _first(p, "embeddings", [0.0] * 11), id="vector-zero"),
+    pytest.param(lambda p: _first(p, "embeddings", [0.5] * 4), id="vector-dimension"),
+    pytest.param(lambda p: _first(p, "embeddings", None), id="vector-none"),
+    pytest.param(lambda p: _first(p, "embeddings", ["a"] * 11), id="vector-strings"),
+    pytest.param(lambda p: _set(p, "embeddings", None), id="embeddings-none"),
+    pytest.param(lambda p: _set(p, "embeddings", p["embeddings"][:-1]), id="embeddings-short"),
+    pytest.param(lambda p: _first(p, "metadatas", None), id="metadata-none"),
+    pytest.param(
+        lambda p: _first(p, "metadatas", {**p["metadatas"][0], "embedding_spec": "x@1"}),
+        id="metadata-other-spec",
+    ),
+    pytest.param(lambda p: _first(p, "ids", p["ids"][1]), id="id-mismatch-or-duplicate"),
+    pytest.param(lambda p: _first(p, "ids", 7), id="id-not-a-string"),
+    pytest.param(lambda p: _set(p, "ids", None), id="ids-none"),
+    pytest.param(lambda p: None, id="page-none"),
+]
+
+
+@needs_chroma
+@pytest.mark.parametrize("mutate", STORED_ROW_DEFECTS)
+def test_chroma_verify_rejects_malformed_stored_rows_with_typed_errors(
+    mutate: Callable[[dict[str, Any]], Any],
+    open_store: StoreFactory,
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from agentic_ai_lab.rag.vector_store import BackendResultError
+
+    store = open_store("chroma")
+    _service(index, store, fixed).sync()
+    _service(index, store, fixed).verify()  # the unmodified store verifies
+    collection = store._collection  # type: ignore[attr-defined]
+    original = collection.get
+
+    def corrupted(**kwargs: Any) -> Any:
+        page = original(**kwargs)
+        if "embeddings" not in kwargs.get("include", []):
+            return page
+        data = {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in page.items()}
+        data = {k: (list(v) if isinstance(v, list) else v) for k, v in data.items()}
+        return mutate(copy.deepcopy(data))
+
+    monkeypatch.setattr(collection, "get", corrupted)
+    with pytest.raises(BackendResultError):
+        store.records()
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        _service(index, store, fixed).verify()
+    assert caught.value.reason == "backend_inconsistent"
+
+
+@needs_chroma
+def test_chroma_read_failure_is_a_typed_error(
+    open_store: StoreFactory,
+    index: DocumentIndex,
+    fixed: FixedVectorEmbedder,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from agentic_ai_lab.rag.vector_store import BackendResultError
+
+    store = open_store("chroma")
+    _service(index, store, fixed).sync()
+
+    def failing(**kwargs: Any) -> Any:
+        raise RuntimeError("disk error /private/path")
+
+    monkeypatch.setattr(store._collection, "get", failing)  # type: ignore[attr-defined]
+    with pytest.raises(BackendResultError) as caught:
+        store.ids()
+    assert "/private/path" not in str(caught.value)
+    with pytest.raises(RetrievalUnavailableError) as unavailable:
+        _service(index, store, fixed).verify()
+    assert unavailable.value.reason == "backend_inconsistent"
+
+
+@pytest.mark.parametrize(
+    "vector",
+    [
+        pytest.param((float("nan"),) * 11, id="nan"),
+        pytest.param((float("inf"),) * 11, id="inf"),
+        pytest.param((0.0,) * 11, id="zero"),
+        pytest.param((0.5,) * 4, id="dimension"),
+    ],
+)
+def test_verify_rejects_an_invalid_stored_vector_in_the_exact_store(
+    vector: tuple[float, ...], index: DocumentIndex, fixed: FixedVectorEmbedder
+) -> None:
+    from agentic_ai_lab.rag.retrieval import expected_projection, projection_problems
+
+    store = InMemoryVectorStore(fixed.spec)
+    _service(index, store, fixed).sync()
+    chunk_id, record = sorted(store.records().items())[0]
+    # Simulate a corrupted row that bypassed upsert validation.
+    store._records[chunk_id] = VectorRecord.model_construct(  # type: ignore[attr-defined]
+        metadata=record.metadata, vector=vector
+    )
+    assert projection_problems(store, expected_projection(index, fixed)) == [
+        "a stored vector is invalid"
+    ]
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        _service(index, store, fixed).verify()
+    assert caught.value.reason == "backend_inconsistent"

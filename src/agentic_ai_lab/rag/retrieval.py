@@ -57,19 +57,24 @@ from agentic_ai_lab.rag.embeddings import (
     FixedVectorEmbedder,
     IncompatibleEmbeddingError,
     InvalidQueryError,
+    InvalidVectorError,
     check_compatible,
+    validate_vector,
 )
 from agentic_ai_lab.rag.ingestion import DocumentIndex
 from agentic_ai_lab.rag.vector_store import (
     SCORE_TOLERANCE,
     BackendResultError,
     InMemoryVectorStore,
+    RecordMetadata,
     SearchKind,
     StoreMarker,
     VectorCandidate,
     VectorRecord,
     VectorStore,
     VectorStoreError,
+    check_min_score,
+    is_valid_similarity,
 )
 
 _LOG = logging.getLogger(__name__)
@@ -231,17 +236,29 @@ def expected_projection(index: DocumentIndex, embedder: Embedder) -> dict[str, V
 
 
 def projection_problems(store: VectorStore, expected: Mapping[str, VectorRecord]) -> list[str]:
-    """Differences between the store and the expected projection (empty when equal)."""
+    """Differences between the store and the expected projection (empty when equal).
+
+    Each stored row must be a `VectorRecord` with a valid vector (finite, non-zero, of the
+    spec's dimension) before it is compared with the fixture vector. An invalid stored
+    vector is reported as a problem, never compared approximately. A store that cannot
+    read its rows raises `VectorStoreError`.
+    """
     stored = store.records()
+    dimension = store.spec.dimension
     problems: list[str] = []
     if set(stored) != set(expected):
         problems.append("stored chunk IDs differ from the authoritative index")
     for chunk_id in sorted(set(stored) & set(expected)):
         have, want = stored[chunk_id], expected[chunk_id]
-        if have.metadata != want.metadata:
+        if not isinstance(have, VectorRecord) or have.metadata != want.metadata:
             problems.append("stored metadata differs from the authoritative index")
             break
-        if any(abs(a - b) > SCORE_TOLERANCE for a, b in zip(have.vector, want.vector, strict=True)):
+        try:
+            vector = validate_vector(have.vector, dimension, "stored vector")
+        except InvalidVectorError:
+            problems.append("a stored vector is invalid")
+            break
+        if any(abs(a - b) > SCORE_TOLERANCE for a, b in zip(vector, want.vector, strict=True)):
             problems.append("a stored vector differs from the fixture")
             break
     return problems
@@ -316,6 +333,9 @@ class _Ready:
 class RetrievalService:
     """Dense retrieval for one trusted scope per call, over one index, store and embedder.
 
+    `min_score` is checked on construction with the store rule (a finite number in
+    [-1, 1]); an invalid threshold raises `ValueError` before any query runs.
+
     `sync()` (or `verify()` for a reopened persistent store) must succeed before
     `retrieve` answers. Every query first checks that the index snapshot fingerprint still
     equals the synchronized one; if trusted code changed the index (update, delete, block,
@@ -338,7 +358,7 @@ class RetrievalService:
         self._index = index
         self._store = store
         self._embedder = embedder
-        self._min_score = min_score
+        self._min_score = check_min_score(min_score)  # the same rule as every store
         self._text_resolver = text_resolver
         self._ready: _Ready | None = None
         self._lock = threading.RLock()
@@ -517,10 +537,26 @@ class RetrievalService:
         query_vector: tuple[float, ...],
     ) -> list[tuple[float, str]]:
         """Every candidate must be allowed, unique, match the projection and its score.
-        One failure rejects the whole batch before any text or hit exists."""
+        One failure rejects the whole batch before any text or hit exists.
+
+        The service does not rely on the backend having built a valid `VectorCandidate`: the
+        type and the score are checked again here. A score must be a finite real number
+        inside [-1, 1] (within `SCORE_TOLERANCE`) before it is compared with the exact
+        cosine, because NaN passes a tolerance comparison that is written as `> tolerance`.
+        """
+        if not isinstance(candidates, (tuple, list)):
+            self._log(scope, "backend_inconsistent", 0)
+            raise RetrievalUnavailableError("backend_inconsistent")
         seen: set[str] = set()
         scored: list[tuple[float, str]] = []
         for candidate in candidates:
+            if (
+                not isinstance(candidate, VectorCandidate)
+                or not isinstance(candidate.metadata, RecordMetadata)
+                or not is_valid_similarity(candidate.similarity)
+            ):
+                self._log(scope, "backend_inconsistent", 0)
+                raise RetrievalUnavailableError("backend_inconsistent")
             chunk_id = candidate.chunk_id
             expected = ready.projection.get(chunk_id)
             meta = candidate.metadata
@@ -537,7 +573,7 @@ class RetrievalService:
                 raise RetrievalUnavailableError("backend_inconsistent")
             seen.add(chunk_id)
             exact = cosine_similarity(query_vector, expected.vector)
-            if abs(exact - candidate.similarity) > SCORE_TOLERANCE:
+            if not abs(exact - candidate.similarity) <= SCORE_TOLERANCE:
                 self._log(scope, "backend_inconsistent", 0)
                 raise RetrievalUnavailableError("backend_inconsistent")
             scored.append((exact, chunk_id))
